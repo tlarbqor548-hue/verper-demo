@@ -7,7 +7,7 @@ browser. The full editable source — `index.html`, `styles.css`, `script.js` wi
 design tokens, every section banner and the complete customisation / Figma import guide —
 ships with the kit.
 
-- Full source & licence on Gumroad: https://larbqor.gumroad.com
+- Full source & licence on Gumroad: https://larbqor.gumroad.com/l/vesper-dark-saas-kit
 - Demo brand, people, logos, prices and metrics are fictional placeholder content.
 - Fonts are served from Google Fonts (SIL OFL 1.1); everything else is self-contained.
 

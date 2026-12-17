@@ -1,0 +1,1188 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MARGIN — twelve landing-page sections for AI-built products</title>
+    <meta
+      name="description"
+      content="Twelve hand-built landing-page sections in plain HTML and CSS: editorial hero, bento grid, feature split, interactive tabs, pricing matrix, customer stories, FAQ accordion, stats, changelog, comparison table, CTA banner and footer. Tokens included, no build step."
+    />
+    <link rel="stylesheet" href="assets/tokens.css" />
+    <link rel="stylesheet" href="assets/fonts.css" />
+    <link rel="stylesheet" href="assets/base.css" />
+    <link rel="stylesheet" href="assets/sections.css" />
+    <style>
+      /* demo chrome — not part of the pack */
+      .mg-demo-badge {
+        position: fixed; right: 18px; bottom: 18px; z-index: 50;
+        display: inline-flex; gap: 10px; align-items: center;
+        padding: 9px 12px; border: 1px solid var(--mg-line-strong); border-radius: 6px;
+        background: rgba(8, 9, 10, 0.86);
+        font-family: var(--mg-font-mono); font-size: 9.5px; letter-spacing: 0.1em;
+        text-transform: uppercase; color: var(--mg-text-2);
+        transition: border-color 180ms var(--mg-ease), color 180ms var(--mg-ease);
+      }
+      .mg-demo-badge-k { color: var(--mg-accent); }
+      .mg-demo-badge:hover { border-color: var(--mg-accent); color: var(--mg-text); }
+      .mg-footer-bottom { padding-bottom: 64px; }
+      @media (max-width: 560px) {
+        .mg-demo-badge { right: 10px; bottom: 10px; font-size: 8.5px; padding: 7px 9px; }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="mg-sr-only" href="#section-01">Skip to content</a>
+    <main>
+<section class="mg-hero" id="section-01" aria-labelledby="mg-hero-title">
+  <div class="mg-hero-rules" aria-hidden="true">
+    <div class="mg-container"><div class="mg-hero-rules-inner"></div></div>
+  </div>
+
+  <div class="mg-container">
+    <div class="mg-hero-top">
+      <p class="mg-eyebrow">
+        <span class="mg-eyebrow-tag">V2.4</span>
+        <span>A section library for AI-built products</span>
+      </p>
+      <p class="mg-hero-edition">Seoul — 2026</p>
+    </div>
+
+    <h1 class="mg-display mg-hero-title" id="mg-hero-title">
+      Interfaces that don’t<br />
+      look <em>generated.</em>
+    </h1>
+
+    <div class="mg-hero-row">
+      <div class="mg-hero-copy">
+        <p class="mg-lead">
+          MARGIN is a set of twelve landing-page sections written by hand in plain
+          HTML and CSS — exact type scales, one-pixel rules, and spacing that holds
+          at any width. Drop one in and the page stops looking like a template.
+        </p>
+
+        <div class="mg-hero-actions">
+          <a class="mg-btn mg-btn-primary" href="#section-03">
+            Get the section pack
+            <svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true">
+              <path d="M2 11 11 2M11 2H4.5M11 2v6.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="square" />
+            </svg>
+          </a>
+          <a class="mg-btn mg-btn-ghost" href="#section-02">Read the system</a>
+        </div>
+
+        <p class="mg-hero-claim">
+          No framework, no build step, no CDN. Copy a file, keep the tokens,
+          delete the rest.
+        </p>
+      </div>
+
+      <nav class="mg-hero-index" aria-label="Sections in this release">
+        <p class="mg-hero-index-head"><span>In this release</span><span>12 of 12</span></p>
+        <a href="#section-01"><span class="n">01</span><span>Editorial hero</span><span class="i" aria-hidden="true">↗</span></a>
+        <a href="#section-02"><span class="n">02</span><span>Bento feature grid</span><span class="i" aria-hidden="true">↗</span></a>
+        <a href="#section-03"><span class="n">03</span><span>Pricing matrix</span><span class="i" aria-hidden="true">↗</span></a>
+        <a href="#section-04"><span class="n">04</span><span>Customer stories</span><span class="i" aria-hidden="true">↗</span></a>
+        <a href="#section-05"><span class="n">05</span><span>CTA banner</span><span class="i" aria-hidden="true">↗</span></a>
+        <a href="#section-06"><span class="n">06</span><span>Multi-column footer</span><span class="i" aria-hidden="true">↗</span></a>
+        <a href="#section-07"><span class="n">07</span><span>Feature split</span><span class="i" aria-hidden="true">↗</span></a>
+        <a href="#section-08"><span class="n">08</span><span>Interactive tabs</span><span class="i" aria-hidden="true">↗</span></a>
+        <a href="#section-09"><span class="n">09</span><span>FAQ accordion</span><span class="i" aria-hidden="true">↗</span></a>
+        <a href="#section-10"><span class="n">10</span><span>Stats & metrics</span><span class="i" aria-hidden="true">↗</span></a>
+        <a href="#section-11"><span class="n">11</span><span>Changelog timeline</span><span class="i" aria-hidden="true">↗</span></a>
+        <a href="#section-12"><span class="n">12</span><span>Comparison table</span><span class="i" aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </div>
+
+  <div class="mg-container">
+    <div class="mg-metrics" data-reveal>
+      <div class="mg-metric">
+        <p class="mg-metric-k">At a glance</p>
+        <p class="mg-metric-intro">
+          Twelve sections ship in one release — from the editorial hero to the
+          changelog — every one a standalone file on the same tokens.
+        </p>
+      </div>
+      <div class="mg-metric">
+        <p class="mg-metric-k">Sections</p>
+        <p class="mg-metric-v"><span data-count="12">12</span></p>
+        <p class="mg-metric-c">Each one a standalone file with its own preview.</p>
+      </div>
+      <div class="mg-metric">
+        <p class="mg-metric-k">Dependencies</p>
+        <p class="mg-metric-v"><span data-count="0">0</span></p>
+        <p class="mg-metric-c">Vanilla JS for the toggle and reveals. That is all.</p>
+      </div>
+      <div class="mg-metric">
+        <p class="mg-metric-k">CSS per section</p>
+        <p class="mg-metric-v"><span data-count="1.3">1.3</span><small>KB</small></p>
+        <p class="mg-metric-c">Gzipped, section CSS only — no utility classes.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="mg-bento mg-section" id="section-02" aria-labelledby="mg-bento-title">
+  <span id="section-02-anchor" class="mg-sr-only"></span>
+  <div class="mg-container">
+    <div class="mg-bento-head" data-reveal>
+      <div>
+        <p class="mg-eyebrow"><span class="mg-eyebrow-tag">02</span><span>The system</span></p>
+        <h2 class="mg-title" id="mg-bento-title">
+          Built like a product,<br />
+          not a <em>template.</em>
+        </h2>
+      </div>
+      <p class="mg-lead">
+        Every value is named and reused. Change four tokens and the twelve sections
+        below re-typeset themselves — the grid, the hairlines and the rhythm stay
+        intact.
+      </p>
+    </div>
+
+    <div class="mg-bento-grid">
+      <!-- A · type -->
+      <article class="mg-card mg-card-a" data-reveal>
+        <div class="mg-card-top"><span>01 / Type</span><span class="mg-card-arrow" aria-hidden="true">↗</span></div>
+        <h3 class="mg-card-title">Type carries the page, so we set it once.</h3>
+        <p class="mg-card-body">
+          One sans for structure, one serif italic for emphasis. Weight never
+          above 500, tracking tightened by hand at every size.
+        </p>
+        <ul class="mg-spec-families">
+          <li><span>Inter Tight</span><span class="r">Sans · UI</span></li>
+          <li><span>Instrument Serif</span><span class="r">Display · Italic</span></li>
+          <li><span>JetBrains Mono</span><span class="r">Labels · Data</span></li>
+        </ul>
+        <div class="mg-card-viz">
+          <p class="mg-spec-line">Ship the <em>page</em>, keep the rules.</p>
+          <div class="mg-spec">
+            <p class="mg-spec-glyph" aria-hidden="true"><span>A</span><span class="b">a</span></p>
+            <ul class="mg-spec-list">
+              <li><span>Display</span><span class="v">92 / 0.97</span></li>
+              <li><span>Heading</span><span class="v">50 / 1.04</span></li>
+              <li><span>Body</span><span class="v">16 / 1.55</span></li>
+              <li><span>Tracking</span><span class="v">−3.5%</span></li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <!-- B · hairlines -->
+      <article class="mg-card mg-card-b" data-reveal style="--mg-d: 70ms">
+        <div class="mg-card-top"><span>02 / Edges</span><span class="mg-card-arrow" aria-hidden="true">↗</span></div>
+        <h3 class="mg-card-title">Hairlines, not shadows</h3>
+        <p class="mg-card-body">Three weights of one-pixel rule do the work that blur usually does.</p>
+        <div class="mg-card-viz">
+          <ul class="mg-hair-list">
+            <li><span class="mg-hair-line" style="--a: 0.07"></span><span class="mg-hair-label">--mg-line-2</span></li>
+            <li><span class="mg-hair-line" style="--a: 0.13"></span><span class="mg-hair-label">--mg-line</span></li>
+            <li><span class="mg-hair-line" style="--a: 0.3"></span><span class="mg-hair-label">--mg-line-strong</span></li>
+          </ul>
+        </div>
+      </article>
+
+      <!-- C · motion -->
+      <article class="mg-card mg-card-c" data-reveal style="--mg-d: 120ms">
+        <div class="mg-card-top"><span>03 / Motion</span><span class="mg-card-arrow" aria-hidden="true">↗</span></div>
+        <h3 class="mg-card-title">Motion you can switch off</h3>
+        <p class="mg-card-body">Two easings, four durations. Reveals retire immediately under reduced-motion.</p>
+        <div class="mg-card-viz">
+          <div class="mg-curve">
+            <svg viewBox="0 0 240 96" fill="none" aria-hidden="true" focusable="false">
+              <path d="M8 88V6M8 88h224" stroke="currentColor" stroke-opacity=".14" />
+              <path d="M8 60h224M8 33h224" stroke="currentColor" stroke-opacity=".06" stroke-dasharray="2 5" />
+              <path d="M8 88C43.8 10 75.2 10 232 10" stroke="var(--mg-accent)" stroke-width="1.25" />
+              <path d="M8 88h6M232 10v6M232 10h-6" stroke="currentColor" stroke-opacity=".3" />
+            </svg>
+            <div class="mg-curve-meta"><span>cubic-bezier(.16,1,.3,1)</span><span>700ms</span></div>
+          </div>
+        </div>
+      </article>
+
+      <!-- D · breakpoints -->
+      <article class="mg-card mg-card-d" data-reveal style="--mg-d: 70ms">
+        <div class="mg-card-top"><span>04 / Width</span><span class="mg-card-arrow" aria-hidden="true">↗</span></div>
+        <h3 class="mg-card-title">Four widths, no broken rows</h3>
+        <p class="mg-card-body">Twelve-column desktop, two-column tablet, single column phone.</p>
+        <div class="mg-card-viz">
+          <div class="mg-bp">
+            <div class="mg-bp-row"><span>1440</span><span class="mg-bp-bar" style="--w: 100%"></span></div>
+            <div class="mg-bp-row"><span>1024</span><span class="mg-bp-bar" style="--w: 71%"></span></div>
+            <div class="mg-bp-row"><span>768</span><span class="mg-bp-bar" style="--w: 53%"></span></div>
+            <div class="mg-bp-row"><span>390</span><span class="mg-bp-bar" style="--w: 27%"></span></div>
+          </div>
+        </div>
+      </article>
+
+      <!-- E · code -->
+      <article class="mg-card mg-card-e" data-reveal style="--mg-d: 120ms">
+        <div class="mg-card-top"><span>05 / Delivery</span><span class="mg-card-arrow" aria-hidden="true">↗</span></div>
+        <h3 class="mg-card-title">Copy one file, keep the tokens</h3>
+        <p class="mg-card-body">
+          Each section is a single document with its own styles. Paste the markup,
+          paste the block above it, done.
+        </p>
+        <div class="mg-card-viz">
+          <div class="mg-code">
+            <div class="mg-code-bar"><span>sections/05-cta-banner.html</span><span>4.4 KB</span></div>
+            <pre><code><span class="c">&lt;!-- no build step, no imports --&gt;</span>
+<span class="t">&lt;section</span> <span class="k">class</span>=<span class="s">"mg-cta"</span><span class="t">&gt;</span>
+  <span class="t">&lt;h2</span> <span class="k">class</span>=<span class="s">"mg-title"</span><span class="t">&gt;</span>Twelve sections.<span class="t">&lt;/h2&gt;</span>
+  <span class="t">&lt;a</span> <span class="k">class</span>=<span class="s">"mg-btn mg-btn-primary"</span> <span class="k">href</span>=<span class="s">"#"</span><span class="t">&gt;</span>
+    Get the pack
+  <span class="t">&lt;/a&gt;</span>
+<span class="t">&lt;/section&gt;</span></code></pre>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="mg-split mg-section" id="section-07" aria-labelledby="mg-split-title">
+  <div class="mg-container">
+    <div class="mg-split-head" data-reveal>
+      <div>
+        <p class="mg-eyebrow"><span class="mg-eyebrow-tag">07</span><span>Anatomy</span></p>
+        <h2 class="mg-title" id="mg-split-title">
+          Every section is a<br />
+          small <em>system.</em>
+        </h2>
+      </div>
+      <p class="mg-lead">
+        A section is never a file of loose styling. It is a type scale, a spacing
+        rhythm, a set of hairlines and a width rule — decided once, then reused in
+        the next eleven.
+      </p>
+    </div>
+
+    <div class="mg-split-rows">
+      <!-- A · type -->
+      <article class="mg-split-row" data-reveal>
+        <div class="mg-split-copy">
+          <p class="mg-note">01 / Type</p>
+          <h3 class="mg-split-title">A scale you can hold in <em>your head.</em></h3>
+          <p class="mg-split-body">
+            Four steps — display, title, lead and label — cover every line of copy
+            in the pack. Weight stays at 400; emphasis is one serif italic word,
+            never bold and never coloured.
+          </p>
+          <dl class="mg-split-spec">
+            <div><dt>Display</dt><dd>clamp(42px, 6.6vw, 92px)</dd></div>
+            <div><dt>Title</dt><dd>clamp(30px, 3.5vw, 50px)</dd></div>
+            <div><dt>Body</dt><dd>13 – 16px / 1.55</dd></div>
+            <div><dt>Label</dt><dd>9.5 – 10.5px mono</dd></div>
+          </dl>
+        </div>
+        <div class="mg-split-viz mg-split-viz-type" aria-hidden="true">
+          <div class="mg-split-baselines"></div>
+          <p class="mg-split-specimen">Ag<em>a</em></p>
+          <div class="mg-split-ruler">
+            <span>0</span>
+            <span>92 / 0.97 / −3.5%</span>
+            <span>92</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- B · spacing -->
+      <article class="mg-split-row is-flip" data-reveal>
+        <div class="mg-split-copy">
+          <p class="mg-note">02 / Space</p>
+          <h3 class="mg-split-title">Spacing comes from one <em>ladder.</em></h3>
+          <p class="mg-split-body">
+            Seven steps, from a four-pixel nudge to a forty-eight-pixel breath.
+            Because every section climbs the same ladder, two blocks from different
+            files sit together without a single override.
+          </p>
+          <dl class="mg-split-spec">
+            <div><dt>Base unit</dt><dd>4px</dd></div>
+            <div><dt>Container</dt><dd>1240px max</dd></div>
+            <div><dt>Gutter</dt><dd>clamp(20px, 4vw, 56px)</dd></div>
+            <div><dt>Section rhythm</dt><dd>clamp(76px, 9vw, 136px)</dd></div>
+          </dl>
+        </div>
+        <div class="mg-split-viz mg-split-viz-space" aria-hidden="true">
+          <div class="mg-split-space"><span class="k">4</span><span class="mg-split-space-track"><span class="mg-split-space-bar" style="--w: 7%"></span></span></div>
+          <div class="mg-split-space"><span class="k">8</span><span class="mg-split-space-track"><span class="mg-split-space-bar" style="--w: 13%"></span></span></div>
+          <div class="mg-split-space"><span class="k">12</span><span class="mg-split-space-track"><span class="mg-split-space-bar" style="--w: 19%"></span></span></div>
+          <div class="mg-split-space is-key"><span class="k">16</span><span class="mg-split-space-track"><span class="mg-split-space-bar" style="--w: 27%"></span></span></div>
+          <div class="mg-split-space"><span class="k">24</span><span class="mg-split-space-track"><span class="mg-split-space-bar" style="--w: 40%"></span></span></div>
+          <div class="mg-split-space"><span class="k">32</span><span class="mg-split-space-track"><span class="mg-split-space-bar" style="--w: 56%"></span></span></div>
+          <div class="mg-split-space"><span class="k">48</span><span class="mg-split-space-track"><span class="mg-split-space-bar" style="--w: 78%"></span></span></div>
+        </div>
+      </article>
+
+      <!-- C · width -->
+      <article class="mg-split-row" data-reveal>
+        <div class="mg-split-copy">
+          <p class="mg-note">03 / Width</p>
+          <h3 class="mg-split-title">Twelve columns that <em>let go</em> cleanly.</h3>
+          <p class="mg-split-body">
+            One grid: twelve columns on desktop, two on tablet, one on phone. Nothing
+            is absolutely positioned, so a long headline pushes instead of colliding
+            — and there is no horizontal scroll at 390.
+          </p>
+          <dl class="mg-split-spec">
+            <div><dt>1440</dt><dd>12 columns</dd></div>
+            <div><dt>1024</dt><dd>6 columns</dd></div>
+            <div><dt>768</dt><dd>2 columns</dd></div>
+            <div><dt>390</dt><dd>1 column</dd></div>
+          </dl>
+        </div>
+        <div class="mg-split-viz mg-split-viz-grid" aria-hidden="true">
+          <div class="mg-split-cols">
+            <span></span><span></span><span></span><span></span><span></span><span></span>
+            <span></span><span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <div class="mg-split-grid-meta">
+            <span>1240 container · 12 columns</span>
+            <span>span 4 / 12</span>
+          </div>
+          <div class="mg-split-scale">
+            <div><span class="n">1440</span><span class="k">12 col</span></div>
+            <div><span class="n">1024</span><span class="k">6 col</span></div>
+            <div><span class="n">768</span><span class="k">2 col</span></div>
+            <div><span class="n">390</span><span class="k">1 col</span></div>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="mg-tabs mg-section" id="section-08" aria-labelledby="mg-tabs-title">
+  <div class="mg-container">
+    <div class="mg-tabs-head" data-reveal>
+      <div>
+        <p class="mg-eyebrow"><span class="mg-eyebrow-tag">08</span><span>Workflow</span></p>
+        <h2 class="mg-title" id="mg-tabs-title">
+          One prompt library,<br />
+          every <em>tool.</em>
+        </h2>
+      </div>
+      <p class="mg-lead">
+        Cursor, Claude or v0 — the wording is the same. Paste the system prompt
+        once, then the section prompt for the block you need. Arrow keys move
+        between the tabs.
+      </p>
+    </div>
+
+    <div class="mg-tabs-body" data-reveal>
+      <div class="mg-tabs-list" role="tablist" aria-label="How to use the prompts by tool" aria-orientation="vertical">
+        <button
+          class="mg-tabs-tab"
+          type="button"
+          role="tab"
+          id="mg-tab-cursor"
+          aria-controls="mg-panel-cursor"
+          aria-selected="true"
+          tabindex="0"
+        >
+          <span class="n">01</span>
+          <span class="t">
+            <span class="name">Cursor</span>
+            <span class="desc">Composer · rules in chat</span>
+          </span>
+          <span class="i" aria-hidden="true">→</span>
+        </button>
+        <button
+          class="mg-tabs-tab"
+          type="button"
+          role="tab"
+          id="mg-tab-claude"
+          aria-controls="mg-panel-claude"
+          aria-selected="false"
+          tabindex="-1"
+        >
+          <span class="n">02</span>
+          <span class="t">
+            <span class="name">Claude</span>
+            <span class="desc">Project knowledge · ask by number</span>
+          </span>
+          <span class="i" aria-hidden="true">→</span>
+        </button>
+        <button
+          class="mg-tabs-tab"
+          type="button"
+          role="tab"
+          id="mg-tab-v0"
+          aria-controls="mg-panel-v0"
+          aria-selected="false"
+          tabindex="-1"
+        >
+          <span class="n">03</span>
+          <span class="t">
+            <span class="name">v0</span>
+            <span class="desc">Single message · React + Tailwind</span>
+          </span>
+          <span class="i" aria-hidden="true">→</span>
+        </button>
+      </div>
+
+      <div class="mg-tabs-panels">
+        <div class="mg-tabs-panel" role="tabpanel" id="mg-panel-cursor" aria-labelledby="mg-tab-cursor">
+          <p class="mg-tabs-panel-head"><span>Cursor — two pastes</span><span>≈ 4 min</span></p>
+          <pre class="mg-tabs-code"><code><span class="c"># 1 · once per chat — 00-system-prompt.md</span>
+You are a senior product designer who writes
+hand-finished HTML and CSS. [rules follow…]
+
+<span class="c"># 2 · then one section prompt</span>
+Build <span class="s">section 03</span> for [PRODUCT]: a three-plan
+pricing matrix with a monthly / annual toggle.
+Keep every hairline. No gradient badges.</code></pre>
+          <ul class="mg-tabs-facts">
+            <li><span class="k">Setup</span><span class="v">Paste the system prompt once</span></li>
+            <li><span class="k">Then</span><span class="v">One section prompt per block</span></li>
+            <li><span class="k">Output</span><span class="v">Plain HTML + CSS</span></li>
+          </ul>
+        </div>
+
+        <div class="mg-tabs-panel" role="tabpanel" id="mg-panel-claude" aria-labelledby="mg-tab-claude" hidden>
+          <p class="mg-tabs-panel-head"><span>Claude — project knowledge</span><span>≈ 3 min</span></p>
+          <pre class="mg-tabs-code"><code><span class="c"># project knowledge</span>
+  /prompts/00-system-prompt.md
+  /prompts/03-pricing-matrix.md
+
+<span class="c"># then ask</span>
+Replace the three plans with [PRODUCT]'s
+tiers. Keep the two-line note so every CTA
+lines up. <span class="s">Do not add shadows.</span></code></pre>
+          <ul class="mg-tabs-facts">
+            <li><span class="k">Setup</span><span class="v">Upload /prompts to the project</span></li>
+            <li><span class="k">Then</span><span class="v">Ask for a section by number</span></li>
+            <li><span class="k">Output</span><span class="v">HTML + one style block</span></li>
+          </ul>
+        </div>
+
+        <div class="mg-tabs-panel" role="tabpanel" id="mg-panel-v0" aria-labelledby="mg-tab-v0" hidden>
+          <p class="mg-tabs-panel-head"><span>v0 — single message</span><span>≈ 5 min</span></p>
+          <pre class="mg-tabs-code"><code><span class="c"># one message — system prompt + section prompt</span>
+"Use the MARGIN system prompt above and build
+<span class="s">section 10</span> for [PRODUCT] in React + Tailwind.
+Translate the CSS tokens one-to-one and keep
+the 1px rules. No gradients on badges."</code></pre>
+          <ul class="mg-tabs-facts">
+            <li><span class="k">Setup</span><span class="v">Both prompts in one message</span></li>
+            <li><span class="k">Then</span><span class="v">Refine by line, not by regen</span></li>
+            <li><span class="k">Output</span><span class="v">React + Tailwind optional</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="mg-stats mg-section" id="section-10" aria-labelledby="mg-stats-title">
+  <div class="mg-container">
+    <div class="mg-stats-head" data-reveal>
+      <div>
+        <p class="mg-eyebrow"><span class="mg-eyebrow-tag">10</span><span>By the numbers</span></p>
+        <h2 class="mg-title" id="mg-stats-title">
+          Measured on the<br />
+          shipped <em>files.</em>
+        </h2>
+      </div>
+      <p class="mg-note">Tokens, prompts and breakpoints — counted, not claimed</p>
+    </div>
+
+    <div class="mg-stats-grid" data-reveal>
+      <div class="mg-stat">
+        <p class="mg-stat-k">Sections</p>
+        <p class="mg-stat-v"><span data-count="12">12</span></p>
+        <p class="mg-stat-c">Each a standalone file with its own prompt and preview.</p>
+      </div>
+      <div class="mg-stat">
+        <p class="mg-stat-k">Prompts</p>
+        <p class="mg-stat-v"><span data-count="13">13</span></p>
+        <p class="mg-stat-c">One system prompt and twelve section prompts.</p>
+      </div>
+      <div class="mg-stat">
+        <p class="mg-stat-k">Tokens</p>
+        <p class="mg-stat-v"><span data-count="25">25</span></p>
+        <p class="mg-stat-c">Colour, type, spacing, hairlines and motion in one file.</p>
+      </div>
+      <div class="mg-stat">
+        <p class="mg-stat-k">Dependencies</p>
+        <p class="mg-stat-v"><span data-count="0">0</span></p>
+        <p class="mg-stat-c">No framework, no build step, no CDN requests.</p>
+      </div>
+    </div>
+
+    <ul class="mg-stats-strip" data-reveal>
+      <li><span class="k">Tested at</span><span class="v">1440 · 1024 · 768 · 390</span></li>
+      <li><span class="k">Type</span><span class="v">Inter Tight · Instrument Serif · JetBrains Mono</span></li>
+      <li><span class="k">Fonts</span><span class="v">Self-hosted · SIL OFL · 105 KB</span></li>
+      <li><span class="k">Stylesheet</span><span class="v">About 1.3 KB gzipped per section</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="mg-compare mg-section" id="section-12" data-filter="all" aria-labelledby="mg-compare-title">
+  <div class="mg-container">
+    <div class="mg-compare-head" data-reveal>
+      <div>
+        <p class="mg-eyebrow"><span class="mg-eyebrow-tag">12</span><span>Comparison</span></p>
+        <h2 class="mg-title" id="mg-compare-title">
+          Filed under<br />
+          <em>“where it fits.”</em>
+        </h2>
+      </div>
+      <div class="mg-compare-side">
+        <div class="mg-toggle" role="group" aria-label="Filter comparison rows">
+          <button type="button" data-compare-btn="all" aria-pressed="true">All rows</button>
+          <button type="button" data-compare-btn="diff" aria-pressed="false">Differences only</button>
+        </div>
+        <p class="mg-note">Measured against a typical template marketplace and a one-shot AI output</p>
+      </div>
+    </div>
+
+    <div class="mg-compare-scroll" data-reveal tabindex="0" role="region" aria-label="Comparison table, scroll horizontally on small screens">
+      <table class="mg-compare-table">
+        <caption class="mg-sr-only">
+          MARGIN compared with a template marketplace and a one-shot AI output
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col" class="mg-compare-corner"><span>What you get</span></th>
+            <th scope="col" class="is-featured">
+              <span class="name">MARGIN</span>
+              <span class="sub">This pack</span>
+            </th>
+            <th scope="col">
+              <span class="name">Template marketplace</span>
+              <span class="sub">Subscription or licence</span>
+            </th>
+            <th scope="col">
+              <span class="name">One-shot AI output</span>
+              <span class="sub">A chat window</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr data-same="true">
+            <th scope="row">Editable markup you own</th>
+            <td class="is-featured"><span class="mg-compare-mark is-yes">✓<span class="mg-sr-only">Yes</span></span></td>
+            <td><span class="mg-compare-mark is-yes">✓<span class="mg-sr-only">Yes</span></span></td>
+            <td><span class="mg-compare-mark is-yes">✓<span class="mg-sr-only">Yes</span></span></td>
+          </tr>
+          <tr data-same="true">
+            <th scope="row">Files work without a subscription</th>
+            <td class="is-featured"><span class="mg-compare-mark is-yes">✓<span class="mg-sr-only">Yes</span></span></td>
+            <td><span class="mg-compare-mark is-yes">✓<span class="mg-sr-only">Yes</span></span></td>
+            <td><span class="mg-compare-mark is-yes">✓<span class="mg-sr-only">Yes</span></span></td>
+          </tr>
+          <tr>
+            <th scope="row">One-pixel rule system, no shadows</th>
+            <td class="is-featured"><span class="mg-compare-mark is-yes">✓<span class="mg-sr-only">Yes</span></span></td>
+            <td><span class="mg-compare-mark is-no">—<span class="mg-sr-only">No</span></span></td>
+            <td><span class="mg-compare-mark is-no">—<span class="mg-sr-only">No</span></span></td>
+          </tr>
+          <tr>
+            <th scope="row">Every value behind a token</th>
+            <td class="is-featured"><span class="mg-compare-mark is-yes">✓<span class="mg-sr-only">Yes</span></span></td>
+            <td><span class="mg-compare-mark is-part">Partial</span></td>
+            <td><span class="mg-compare-mark is-no">—<span class="mg-sr-only">No</span></span></td>
+          </tr>
+          <tr>
+            <th scope="row">Reusable AI prompts per section</th>
+            <td class="is-featured"><span class="mg-compare-mark is-yes">✓<span class="mg-sr-only">Yes</span></span></td>
+            <td><span class="mg-compare-mark is-no">—<span class="mg-sr-only">No</span></span></td>
+            <td><span class="mg-compare-mark is-no">—<span class="mg-sr-only">No</span></span></td>
+          </tr>
+          <tr>
+            <th scope="row">Hover, focus and keyboard states included</th>
+            <td class="is-featured"><span class="mg-compare-mark is-yes">✓<span class="mg-sr-only">Yes</span></span></td>
+            <td><span class="mg-compare-mark is-part">Partial</span></td>
+            <td><span class="mg-compare-mark is-no">—<span class="mg-sr-only">No</span></span></td>
+          </tr>
+          <tr>
+            <th scope="row">No build step or framework required</th>
+            <td class="is-featured"><span class="mg-compare-mark is-yes">✓<span class="mg-sr-only">Yes</span></span></td>
+            <td><span class="mg-compare-mark is-no">—<span class="mg-sr-only">No</span></span></td>
+            <td><span class="mg-compare-mark is-part">Partial</span></td>
+          </tr>
+          <tr>
+            <th scope="row">Live demo before you buy</th>
+            <td class="is-featured"><span class="mg-compare-mark is-yes">✓<span class="mg-sr-only">Yes</span></span></td>
+            <td><span class="mg-compare-mark is-part">Partial</span></td>
+            <td><span class="mg-compare-mark is-no">—<span class="mg-sr-only">No</span></span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="mg-compare-foot">
+      <span class="mg-compare-hint">↔ Swipe the table to see every column</span>
+      <span>✓ included · Partial partly · — not included</span>
+      <span>Based on the files in this release</span>
+    </p>
+    <p class="mg-sr-only" role="status" data-compare-status>Showing all rows.</p>
+  </div>
+</section>
+
+<section class="mg-pricing mg-section" id="section-03" data-billing="monthly" aria-labelledby="mg-pricing-title">
+  <div class="mg-container">
+    <div class="mg-pricing-head" data-reveal>
+      <div>
+        <p class="mg-eyebrow"><span class="mg-eyebrow-tag">03</span><span>Pricing</span></p>
+        <h2 class="mg-title" id="mg-pricing-title">
+          Three ways to<br />
+          work <em>inside it.</em>
+        </h2>
+      </div>
+
+      <div class="mg-pricing-side">
+        <div class="mg-toggle" role="group" aria-label="Billing period">
+          <button type="button" data-billing-btn="monthly" aria-pressed="true">Monthly</button>
+          <button type="button" data-billing-btn="annual" aria-pressed="false">
+            Annual <span class="mg-toggle-tag">−2 mo</span>
+          </button>
+        </div>
+        <p class="mg-note bill-m">Switch to annual and pay for ten months</p>
+        <p class="mg-note bill-a">Two months free, billed yearly</p>
+      </div>
+    </div>
+
+    <div class="mg-plans" data-reveal>
+      <!-- Solo -->
+      <article class="mg-plan">
+        <div class="mg-plan-top">
+          <p class="mg-plan-name">Solo</p>
+        </div>
+        <p class="mg-plan-price">
+          <span class="cur">$</span><span class="amt" data-monthly="16" data-annual="13">16</span><span class="per">/mo</span>
+        </p>
+        <p class="mg-plan-note bill-m">One designer, one project at a time. Cancel any month.</p>
+        <p class="mg-plan-note bill-a">Billed yearly at $156. One project at a time.</p>
+        <a class="mg-btn mg-btn-ghost mg-plan-cta" href="#section-05">Start with Solo</a>
+        <ul class="mg-plan-list">
+          <li><span>Sections per project</span><span class="v">3</span></li>
+          <li><span>AI rebuild prompts</span><span class="v">10 / month</span></li>
+          <li><span>Figma token sync</span><span class="v is-no">—</span></li>
+          <li><span>Editor seats</span><span class="v">1</span></li>
+          <li><span>Version history</span><span class="v">7 days</span></li>
+          <li><span>Support</span><span class="v">Docs</span></li>
+        </ul>
+      </article>
+
+      <!-- Studio -->
+      <article class="mg-plan is-featured">
+        <div class="mg-plan-top">
+          <p class="mg-plan-name">Studio</p>
+          <span class="mg-plan-flag">Most chosen</span>
+        </div>
+        <p class="mg-plan-price">
+          <span class="cur">$</span><span class="amt" data-monthly="32" data-annual="27">32</span><span class="per">/mo</span>
+        </p>
+        <p class="mg-plan-note bill-m">For teams shipping with AI every day. Five seats included.</p>
+        <p class="mg-plan-note bill-a">Billed yearly at $324. Five seats included.</p>
+        <a class="mg-btn mg-btn-primary mg-plan-cta" href="#section-05">Choose Studio</a>
+        <ul class="mg-plan-list">
+          <li><span>Sections per project</span><span class="v">Unlimited</span></li>
+          <li><span>AI rebuild prompts</span><span class="v">200 / month</span></li>
+          <li><span>Figma token sync</span><span class="v is-yes">✓</span></li>
+          <li><span>Editor seats</span><span class="v">5</span></li>
+          <li><span>Version history</span><span class="v">1 year</span></li>
+          <li><span>Support</span><span class="v">Email</span></li>
+        </ul>
+      </article>
+
+      <!-- Scale -->
+      <article class="mg-plan">
+        <div class="mg-plan-top">
+          <p class="mg-plan-name">Scale</p>
+        </div>
+        <p class="mg-plan-price">
+          <span class="cur">$</span><span class="amt" data-monthly="72" data-annual="60">72</span><span class="per">/mo</span>
+        </p>
+        <p class="mg-plan-note bill-m">Multiple products, one system. Priority reviews.</p>
+        <p class="mg-plan-note bill-a">Billed yearly at $720. Priority reviews.</p>
+        <a class="mg-btn mg-btn-ghost mg-plan-cta" href="#section-05">Talk to us</a>
+        <ul class="mg-plan-list">
+          <li><span>Sections per project</span><span class="v">Unlimited</span></li>
+          <li><span>AI rebuild prompts</span><span class="v">Unlimited</span></li>
+          <li><span>Figma token sync</span><span class="v is-yes">✓</span></li>
+          <li><span>Editor seats</span><span class="v">20</span></li>
+          <li><span>Version history</span><span class="v">Unlimited</span></li>
+          <li><span>Support</span><span class="v">Priority</span></li>
+        </ul>
+      </article>
+    </div>
+
+    <div class="mg-pricing-foot">
+      <p>Every plan ships the token file, all twelve prompts and the standalone section files.</p>
+      <p>Prices in USD, excluding VAT · <a href="#section-03">Compare every feature ↗</a></p>
+    </div>
+
+    <p class="mg-sr-only" role="status" data-billing-status></p>
+  </div>
+</section>
+
+<section class="mg-stories mg-section" id="section-04" aria-labelledby="mg-stories-title">
+  <div class="mg-container">
+    <div class="mg-stories-head" data-reveal>
+      <div>
+        <p class="mg-eyebrow"><span class="mg-eyebrow-tag">04</span><span>Proof</span></p>
+        <h2 class="mg-title" id="mg-stories-title">
+          Used where the<br />
+          details <em>matter.</em>
+        </h2>
+      </div>
+      <div class="mg-stories-aside">
+        <p class="mg-note">Five teams · three continents · one set of rules</p>
+        <a class="mg-link" href="#section-04">Read every story <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+
+    <ul class="mg-logos" aria-label="Teams using MARGIN" data-reveal>
+      <li><span class="mg-logo-serif">Kessa</span></li>
+      <li><span class="mg-logo-mono">Northwind</span></li>
+      <li><span class="mg-logo-sans">plainworks</span></li>
+      <li><span class="mg-logo-mono">Arcline</span></li>
+      <li><span class="mg-logo-serif">Overt</span></li>
+    </ul>
+
+    <div class="mg-story-grid">
+      <!-- A · long quote + metrics -->
+      <article class="mg-story mg-story-a" data-reveal>
+        <div class="mg-story-top"><span>01 / Case</span><span>Northwind</span></div>
+        <blockquote class="mg-quote-l">
+          We replaced four pages of generated markup with six files. The first
+          design review after that was the <em>shortest</em> we have ever had.
+        </blockquote>
+        <div class="mg-author">
+          <span class="mg-avatar" aria-hidden="true">JM</span>
+          <span>
+            <span class="mg-author-name">Julia Moreau</span>
+            <span class="mg-author-role">Design lead, Northwind</span>
+          </span>
+        </div>
+        <div class="mg-story-metrics">
+          <div class="mg-story-metric"><p class="n">+38%</p><p class="k">Activation</p></div>
+          <div class="mg-story-metric"><p class="n">2.1×</p><p class="k">Faster shipping</p></div>
+          <div class="mg-story-metric"><p class="n">−61%</p><p class="k">Bounce rate</p></div>
+        </div>
+      </article>
+
+      <!-- B · compact -->
+      <article class="mg-story mg-story-b" data-reveal style="--mg-d: 80ms">
+        <div class="mg-story-top"><span>02 / Case</span><span>Kessa</span></div>
+        <blockquote class="mg-quote-l">
+          “It reads like a studio built it, <em>not a prompt.</em>”
+        </blockquote>
+        <p class="mg-story-b-body">
+          Kessa ships a landing page per client, per week. Three of the four
+          reviews last month came back with no layout notes at all.
+        </p>
+        <div class="mg-author">
+          <span class="mg-avatar" aria-hidden="true">EB</span>
+          <span>
+            <span class="mg-author-name">Elias Braun</span>
+            <span class="mg-author-role">Founder, Kessa</span>
+          </span>
+        </div>
+        <dl class="mg-story-facts">
+          <div><dt>Scope</dt><dd>Landing + pricing</dd></div>
+          <div><dt>Stack</dt><dd>Next.js · Tailwind</dd></div>
+        </dl>
+        <div class="mg-story-foot"><span>Design time <b>−52%</b></span><span>3 days to launch</span></div>
+        <a class="mg-story-link" href="#section-04">Full story <span aria-hidden="true">→</span></a>
+      </article>
+
+      <!-- C · wide editorial strip -->
+      <article class="mg-story mg-story-c" data-reveal style="--mg-d: 140ms">
+        <div class="mg-story-top">
+          <span>03 / Field note</span>
+          <span>Arcline · 12 sections · 3 days</span>
+        </div>
+        <div class="mg-story-c-inner">
+          <div>
+            <span class="mg-avatar" aria-hidden="true">PR</span>
+            <p class="mg-author-name" style="margin-top: 12px">Priya Raman</p>
+            <p class="mg-author-role">Staff engineer, Arcline</p>
+          </div>
+          <div>
+            <blockquote class="mg-quote-s">
+              “The prompts are the part nobody else ships. I hand one to Claude on a
+              page it has never seen and it keeps the same rules — the 1px rules, the
+              Regular headings, the spacing. We stopped rewriting the basics on every
+              project, and the pages finally look like they came from the same studio.”
+            </blockquote>
+            <a class="mg-story-link" href="#section-04">Read the field note <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="mg-faq mg-section" id="section-09" aria-labelledby="mg-faq-title">
+  <div class="mg-container">
+    <div class="mg-faq-layout">
+      <div class="mg-faq-head" data-reveal>
+        <p class="mg-eyebrow"><span class="mg-eyebrow-tag">09</span><span>Questions</span></p>
+        <h2 class="mg-title" id="mg-faq-title">
+          Asked before<br />
+          the <em>first paste.</em>
+        </h2>
+        <p class="mg-lead">
+          Six answers cover almost everything that lands in the inbox. Anything
+          else is one short email away.
+        </p>
+        <a class="mg-link" href="#section-06">Write to the studio <span aria-hidden="true">↗</span></a>
+      </div>
+
+      <div class="mg-faq-list" data-reveal>
+        <article class="mg-faq-item is-open">
+          <h3 class="mg-faq-q">
+            <button type="button" aria-expanded="true" aria-controls="mg-faq-a1" id="mg-faq-b1">
+              <span class="n">01</span>
+              <span class="q">Do I need a build step, a framework or npm?</span>
+              <span class="x" aria-hidden="true"></span>
+            </button>
+          </h3>
+          <div class="mg-faq-a" id="mg-faq-a1" role="region" aria-labelledby="mg-faq-b1">
+            <div class="mg-faq-a-inner">
+              <p>
+                No. Every section is plain HTML and CSS with a few lines of vanilla
+                JavaScript — no build step, no framework and no CDN. Open the file,
+                copy the section and its style block, and edit the copy.
+              </p>
+            </div>
+          </div>
+        </article>
+
+        <article class="mg-faq-item">
+          <h3 class="mg-faq-q">
+            <button type="button" aria-expanded="false" aria-controls="mg-faq-a2" id="mg-faq-b2">
+              <span class="n">02</span>
+              <span class="q">Can I use the sections for client work?</span>
+              <span class="x" aria-hidden="true"></span>
+            </button>
+          </h3>
+          <div class="mg-faq-a" id="mg-faq-a2" role="region" aria-labelledby="mg-faq-b2">
+            <div class="mg-faq-a-inner">
+              <p>
+                Yes. The licence covers unlimited personal and commercial projects,
+                including client sites and products you sell. The only thing it does
+                not allow is reselling the files themselves as a template, UI kit or
+                prompt pack.
+              </p>
+            </div>
+          </div>
+        </article>
+
+        <article class="mg-faq-item">
+          <h3 class="mg-faq-q">
+            <button type="button" aria-expanded="false" aria-controls="mg-faq-a3" id="mg-faq-b3">
+              <span class="n">03</span>
+              <span class="q">How do the AI prompts actually work?</span>
+              <span class="x" aria-hidden="true"></span>
+            </button>
+          </h3>
+          <div class="mg-faq-a" id="mg-faq-a3" role="region" aria-labelledby="mg-faq-b3">
+            <div class="mg-faq-a-inner">
+              <p>
+                Paste <code>00-system-prompt.md</code> into Cursor, Claude or v0 once
+                per chat. It fixes the tokens, the type scale, the hairlines and the
+                forbidden patterns. Then paste the prompt for the section you want
+                and replace the bracketed values. Every prompt ends with an
+                acceptance check you can quote back to the model.
+              </p>
+            </div>
+          </div>
+        </article>
+
+        <article class="mg-faq-item">
+          <h3 class="mg-faq-q">
+            <button type="button" aria-expanded="false" aria-controls="mg-faq-a4" id="mg-faq-b4">
+              <span class="n">04</span>
+              <span class="q">Do the sections work in React, Next.js or Tailwind?</span>
+              <span class="x" aria-hidden="true"></span>
+            </button>
+          </h3>
+          <div class="mg-faq-a" id="mg-faq-a4" role="region" aria-labelledby="mg-faq-b4">
+            <div class="mg-faq-a-inner">
+              <p>
+                The markup is plain HTML and CSS under one <code>mg-</code> class
+                prefix, so it drops into any stack. For Tailwind, translate the six
+                colour tokens and the type scale one-to-one — the system prompt
+                already tells the model to do exactly that.
+              </p>
+            </div>
+          </div>
+        </article>
+
+        <article class="mg-faq-item">
+          <h3 class="mg-faq-q">
+            <button type="button" aria-expanded="false" aria-controls="mg-faq-a5" id="mg-faq-b5">
+              <span class="n">05</span>
+              <span class="q">What fonts are used, and can I change them?</span>
+              <span class="x" aria-hidden="true"></span>
+            </button>
+          </h3>
+          <div class="mg-faq-a" id="mg-faq-a5" role="region" aria-labelledby="mg-faq-b5">
+            <div class="mg-faq-a-inner">
+              <p>
+                Inter Tight, Instrument Serif and JetBrains Mono — self-hosted in
+                <code>assets/fonts</code> under the SIL Open Font License, 105 KB in
+                total. Swap the three <code>--mg-font-*</code> variables in
+                <code>tokens.css</code> and every section follows.
+              </p>
+            </div>
+          </div>
+        </article>
+
+        <article class="mg-faq-item">
+          <h3 class="mg-faq-q">
+            <button type="button" aria-expanded="false" aria-controls="mg-faq-a6" id="mg-faq-b6">
+              <span class="n">06</span>
+              <span class="q">What happens when a new section ships?</span>
+              <span class="x" aria-hidden="true"></span>
+            </button>
+          </h3>
+          <div class="mg-faq-a" id="mg-faq-a6" role="region" aria-labelledby="mg-faq-b6">
+            <div class="mg-faq-a-inner">
+              <p>
+                Updates are free for everyone who bought the pack. New sections
+                arrive in the same numbered sequence with their own prompt and join
+                the same download — no new purchase, no subscription.
+              </p>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="mg-changelog mg-section" id="section-11" aria-labelledby="mg-changelog-title">
+  <div class="mg-container">
+    <div class="mg-changelog-head" data-reveal>
+      <div>
+        <p class="mg-eyebrow"><span class="mg-eyebrow-tag">11</span><span>Changelog</span></p>
+        <h2 class="mg-title" id="mg-changelog-title">
+          Shipped first,<br />
+          <em>talked</em> about second.
+        </h2>
+      </div>
+      <p class="mg-note">Five releases · semver · free updates</p>
+    </div>
+
+    <ol class="mg-changelog-list" data-reveal>
+      <li class="mg-cl-item is-latest">
+        <div class="mg-cl-date">
+          <span class="d">18 Dec 2026</span>
+          <span class="v">v2.4</span>
+        </div>
+        <div class="mg-cl-body">
+          <h3 class="mg-cl-title">Twelve sections, one system</h3>
+          <p class="mg-cl-text">
+            Sections 07–12 join the pack: feature split, interactive tabs, FAQ
+            accordion, stats, changelog and comparison table — each with its own
+            prompt and standalone preview.
+          </p>
+          <ul class="mg-cl-tags"><li>New</li><li>6 sections</li><li>6 prompts</li></ul>
+        </div>
+      </li>
+
+      <li class="mg-cl-item">
+        <div class="mg-cl-date">
+          <span class="d">09 Sep 2026</span>
+          <span class="v">v2.3</span>
+        </div>
+        <div class="mg-cl-body">
+          <h3 class="mg-cl-title">The prompt library</h3>
+          <p class="mg-cl-text">
+            Thirteen prompts ship with the pack — one system prompt and one per
+            section, each closed by an acceptance check you can quote back to the
+            model.
+          </p>
+          <ul class="mg-cl-tags"><li>New</li><li>Prompts</li></ul>
+        </div>
+      </li>
+
+      <li class="mg-cl-item">
+        <div class="mg-cl-date">
+          <span class="d">21 Jul 2026</span>
+          <span class="v">v2.2</span>
+        </div>
+        <div class="mg-cl-body">
+          <h3 class="mg-cl-title">Light theme, same rules</h3>
+          <p class="mg-cl-text">
+            Two surface tokens, three ink tokens and one accent — enough to flip the
+            whole pack to paper without touching a single hairline.
+          </p>
+          <ul class="mg-cl-tags"><li>Theme</li><li>Tokens</li></ul>
+        </div>
+      </li>
+
+      <li class="mg-cl-item">
+        <div class="mg-cl-date">
+          <span class="d">02 Jun 2026</span>
+          <span class="v">v2.1</span>
+        </div>
+        <div class="mg-cl-body">
+          <h3 class="mg-cl-title">Motion you can switch off</h3>
+          <p class="mg-cl-text">
+            Reveals, count-ups and one easing curve. Everything retires under
+            <code>prefers-reduced-motion</code>, and nothing depends on animation to
+            be readable.
+          </p>
+          <ul class="mg-cl-tags"><li>Motion</li><li>A11y</li></ul>
+        </div>
+      </li>
+
+      <li class="mg-cl-item">
+        <div class="mg-cl-date">
+          <span class="d">14 May 2026</span>
+          <span class="v">v2.0</span>
+        </div>
+        <div class="mg-cl-body">
+          <h3 class="mg-cl-title">First release — six sections</h3>
+          <p class="mg-cl-text">
+            Editorial hero, bento grid, pricing matrix, customer stories, CTA banner
+            and multi-column footer, all on the same token file.
+          </p>
+          <ul class="mg-cl-tags"><li>Release</li></ul>
+        </div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<section class="mg-cta-section" id="section-05" aria-labelledby="mg-cta-title">
+  <div class="mg-container">
+    <div class="mg-cta" data-reveal>
+      <div class="mg-cta-grid" aria-hidden="true"></div>
+
+      <p class="mg-eyebrow"><span class="mg-eyebrow-tag">05</span><span>Get the pack</span></p>
+
+      <h2 class="mg-cta-title" id="mg-cta-title">
+        Twelve sections.<br />
+        One <em>afternoon.</em>
+      </h2>
+
+      <p class="mg-lead">
+        Download the files, drop the tokens into your project and start from a
+        page that already looks finished. The prompt library keeps every AI
+        rewrite inside the same rules.
+      </p>
+
+      <div class="mg-cta-actions">
+        <a class="mg-btn mg-btn-primary" href="#section-03">
+          Get the pack · $7
+          <svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true">
+            <path d="M2 11 11 2M11 2H4.5M11 2v6.5" stroke="currentColor" stroke-width="1.2" stroke-linecap="square" />
+          </svg>
+        </a>
+        <a class="mg-link" href="#section-06">Read the licence</a>
+      </div>
+
+      <ul class="mg-cta-meta">
+        <li>One-time payment</li>
+        <li>Launch price $7 · regular $9</li>
+        <li>Lifetime updates</li>
+        <li>HTML · CSS · PROMPTS</li>
+      </ul>
+
+      <div class="mg-cta-mark" aria-hidden="true">
+        <svg viewBox="0 0 230 230" fill="none" focusable="false">
+          <path d="M26 204 204 26" stroke="currentColor" stroke-width="1.4" />
+          <path d="M204 26h-46M204 26v46" stroke="currentColor" stroke-width="1.4" />
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="mg-footer" id="section-06">
+  <div class="mg-container">
+    <div class="mg-footer-top">
+      <div class="mg-footer-brand">
+        <a class="mg-footer-logo" href="#section-01" aria-label="MARGIN — back to top">MARGIN<sup>®</sup></a>
+        <p class="mg-footer-tagline">
+          Landing-page sections for products built with AI and finished by hand.
+        </p>
+
+        <form class="mg-sub" data-sub-form novalidate>
+          <div class="mg-sub-field">
+            <label class="mg-sr-only" for="mg-sub-email">Email address</label>
+            <input id="mg-sub-email" name="email" type="email" autocomplete="email" placeholder="you@studio.com" required />
+            <button type="submit" aria-label="Subscribe to the letter">
+              <svg width="13" height="13" viewBox="0 0 13 13" fill="none" aria-hidden="true">
+                <path d="M2 6.5h9M7.5 2.5 11 6.5l-3.5 4" stroke="currentColor" stroke-width="1.2" stroke-linecap="square" />
+              </svg>
+            </button>
+          </div>
+          <p class="mg-sub-note" data-sub-note>One letter a month — new sections and nothing else.</p>
+        </form>
+      </div>
+
+      <nav class="mg-footer-cols" aria-label="Footer">
+        <div class="mg-footer-col">
+          <h3>Product</h3>
+          <ul>
+            <li><a href="#section-02">The system</a></li>
+            <li><a href="#section-03">Pricing</a></li>
+            <li><a href="#section-05">Section pack</a></li>
+            <li><a href="#section-04">Customer stories</a></li>
+          </ul>
+        </div>
+        <div class="mg-footer-col">
+          <h3>Sections</h3>
+          <ul>
+            <li><a href="#section-07">Feature split</a></li>
+            <li><a href="#section-08">Interactive tabs</a></li>
+            <li><a href="#section-09">FAQ accordion</a></li>
+            <li><a href="#section-12">Comparison table <span class="tag">NEW</span></a></li>
+          </ul>
+        </div>
+        <div class="mg-footer-col">
+          <h3>Resources</h3>
+          <ul>
+            <li><a href="#section-08">Prompt library</a></li>
+            <li><a href="#section-07">Token reference</a></li>
+            <li><a href="#section-11">Changelog</a></li>
+            <li><a href="#section-06">Licence</a></li>
+          </ul>
+        </div>
+        <div class="mg-footer-col">
+          <h3>Studio</h3>
+          <ul>
+            <li><a href="#section-04">About</a></li>
+            <li><a href="#section-04">Contact</a></li>
+            <li><a href="#section-06">Privacy</a></li>
+            <li><a href="#section-06">Terms</a></li>
+          </ul>
+        </div>
+      </nav>
+    </div>
+
+    <div class="mg-footer-bottom">
+      <p>© 2026 MARGIN Studio. All rights reserved.</p>
+      <p class="locale">Seoul · Berlin — EN / USD</p>
+      <div class="mg-footer-social">
+        <a href="#section-06">X</a>
+        <a href="#section-06">GitHub</a>
+        <a href="#section-06">Pinterest</a>
+        <a href="#section-06">Dribbble</a>
+      </div>
+      <a class="mg-footer-top-link" href="#section-01">Back to top <span aria-hidden="true">↑</span></a>
+    </div>
+  </div>
+
+  <div class="mg-footer-mark" aria-hidden="true">MARGIN</div>
+</footer>
+    </main>
+    <script src="assets/app.js" defer></script>
+
+  <a class="mg-demo-badge" href="https://larbqor.gumroad.com/l/margin-ui-section-pack" target="_blank" rel="noopener">
+    <span class="mg-demo-badge-k">LIVE DEMO</span>
+    <span>Full pack on Gumroad — $7</span>
+  </a>
+  </body>
+</html>

@@ -12,3 +12,10 @@ ships with the kit.
 - Fonts are served from Google Fonts (SIL OFL 1.1); everything else is self-contained.
 
 Not licensed for redistribution of the source files. See the licence inside the kit.
+
+## Demos in this repository
+
+| Path | Demo | Source on Gumroad |
+|---|---|---|
+| `/` | Vesper — Dark SaaS Landing Kit | https://larbqor.gumroad.com/l/vesper-dark-saas-kit |
+| `/margin-ui-section-pack/` | MARGIN — 12 UI sections + 13 AI prompts | https://larbqor.gumroad.com/l/margin-ui-section-pack |

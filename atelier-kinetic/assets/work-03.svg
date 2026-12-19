@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 800" width="640" height="800" role="img" aria-label="Pollen — packaging and art direction artwork">
+  <defs>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.5 0"/>
+    </filter>
+  </defs>
+  <rect width="640" height="800" fill="#F1EDE4"/>
+
+  <!-- corner discs -->
+  <circle cx="74" cy="118" r="30" fill="#DCD3C2"/>
+  <circle cx="586" cy="668" r="46" fill="#DCD3C2"/>
+
+  <!-- rosette -->
+  <g transform="translate(320 372)">
+    <g fill="#F04E23">
+      <ellipse cx="0" cy="-142" rx="56" ry="140" transform="rotate(45)"/>
+      <ellipse cx="0" cy="-142" rx="56" ry="140" transform="rotate(135)"/>
+      <ellipse cx="0" cy="-142" rx="56" ry="140" transform="rotate(225)"/>
+      <ellipse cx="0" cy="-142" rx="56" ry="140" transform="rotate(315)"/>
+    </g>
+    <g fill="#111110">
+      <ellipse cx="0" cy="-142" rx="56" ry="140"/>
+      <ellipse cx="0" cy="-142" rx="56" ry="140" transform="rotate(90)"/>
+      <ellipse cx="0" cy="-142" rx="56" ry="140" transform="rotate(180)"/>
+      <ellipse cx="0" cy="-142" rx="56" ry="140" transform="rotate(270)"/>
+    </g>
+    <circle r="62" fill="#F1EDE4" stroke="#111110" stroke-width="1.5"/>
+    <circle r="20" fill="#111110"/>
+    <circle r="7" fill="#F04E23"/>
+  </g>
+
+  <!-- small orbiting beans -->
+  <g fill="#111110">
+    <ellipse cx="112" cy="612" rx="10" ry="24" transform="rotate(-38 112 612)"/>
+    <ellipse cx="556" cy="148" rx="10" ry="24" transform="rotate(32 556 148)"/>
+  </g>
+  <circle cx="92" cy="300" r="6" fill="#F04E23"/>
+  <circle cx="560" cy="470" r="6" fill="#111110"/>
+
+  <g font-family="Helvetica, Arial, sans-serif" font-size="11" letter-spacing="1.8" fill="#111110">
+    <text x="28" y="40" font-weight="700">POLLEN</text>
+    <text x="612" y="40" text-anchor="end">PACKAGING — ART DIRECTION / 2025</text>
+    <text x="28" y="780">03 / 05</text>
+    <text x="612" y="780" text-anchor="end">ATELIER KINETIC</text>
+  </g>
+
+  <rect width="640" height="800" filter="url(#grain)" opacity=".42"/>
+</svg>

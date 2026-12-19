@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 800" width="640" height="800" role="img" aria-label="Solace — identity and motion artwork">
+  <defs>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.55 0"/>
+    </filter>
+  </defs>
+  <rect width="640" height="800" fill="#E9E2D4"/>
+
+  <!-- horizon rules -->
+  <line x1="0" y1="300" x2="640" y2="300" stroke="#111110" stroke-width="1" opacity=".55"/>
+  <line x1="0" y1="612" x2="640" y2="612" stroke="#111110" stroke-width="1" opacity=".28"/>
+  <line x1="0" y1="716" x2="640" y2="716" stroke="#111110" stroke-width="1" opacity=".28"/>
+  <line x1="0" y1="748" x2="640" y2="748" stroke="#111110" stroke-width="1" opacity=".16"/>
+
+  <!-- sun -->
+  <circle cx="320" cy="306" r="178" fill="#F04E23"/>
+
+  <!-- arch -->
+  <path d="M204 800 V436 A116 116 0 0 1 436 436 V800 Z" fill="#111110"/>
+  <path d="M236 800 V452 A84 84 0 0 1 404 452 V800" fill="none" stroke="#E9E2D4" stroke-width="1" opacity=".28"/>
+  <rect x="316" y="452" width="8" height="348" fill="#F04E23"/>
+
+  <!-- fine cross marks -->
+  <path d="M48 100h20M58 90v20" stroke="#111110" stroke-width="1"/>
+  <path d="M572 690h20M582 680v20" stroke="#111110" stroke-width="1"/>
+
+  <!-- captions -->
+  <g font-family="Helvetica, Arial, sans-serif" font-size="11" letter-spacing="1.8" fill="#111110">
+    <text x="28" y="40" font-weight="700">SOLACE</text>
+    <text x="612" y="40" text-anchor="end">IDENTITY — MOTION / 2026</text>
+    <text x="28" y="780">01 / 05</text>
+    <text x="612" y="780" text-anchor="end">ATELIER KINETIC</text>
+  </g>
+
+  <rect width="640" height="800" filter="url(#grain)" opacity=".42"/>
+</svg>

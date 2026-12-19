@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 800" width="640" height="800" role="img" aria-label="Halcyon — digital experience artwork">
+  <defs>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.4 0"/>
+    </filter>
+  </defs>
+  <rect width="640" height="800" fill="#111110"/>
+
+  <!-- moon -->
+  <circle cx="478" cy="196" r="58" fill="#EFEAE0"/>
+
+  <!-- wind lines — cream -->
+  <g fill="none" stroke="#EFEAE0" stroke-linecap="round">
+    <path d="M-40 716 C 130 700 200 548 322 528 C 444 508 516 384 700 250" stroke-width="2"/>
+    <path d="M-40 738 C 130 722 200 570 322 550 C 444 530 516 406 700 272" stroke-width="1.4" opacity=".85"/>
+    <path d="M-40 760 C 130 744 200 592 322 572 C 444 552 516 428 700 294" stroke-width="1.4" opacity=".65"/>
+    <path d="M-40 782 C 130 766 200 614 322 594 C 444 574 516 450 700 316" stroke-width="1.2" opacity=".45"/>
+    <path d="M-40 694 C 130 678 200 526 322 506 C 444 486 516 362 700 228" stroke-width="1.4" opacity=".85"/>
+    <path d="M-40 672 C 130 656 200 504 322 484 C 444 464 516 340 700 206" stroke-width="1.2" opacity=".7"/>
+    <path d="M-40 650 C 130 634 200 482 322 462 C 444 442 516 318 700 184" stroke-width="1.2" opacity=".5"/>
+    <path d="M-40 628 C 130 612 200 460 322 440 C 444 420 516 296 700 162" stroke-width="1" opacity=".35"/>
+    <path d="M-40 606 C 130 590 200 438 322 418 C 444 398 516 274 700 140" stroke-width="1" opacity=".22"/>
+  </g>
+
+  <!-- wind lines — vermilion cross-current -->
+  <g fill="none" stroke="#F04E23" stroke-linecap="round">
+    <path d="M-40 214 C 150 250 230 396 336 452 C 442 508 522 598 700 622" stroke-width="20"/>
+    <path d="M-40 214 C 150 250 230 396 336 452 C 442 508 522 598 700 622" stroke-width="42" opacity=".14"/>
+    <path d="M-40 250 C 150 286 230 432 336 488 C 442 544 522 634 700 658" stroke-width="1.6"/>
+    <path d="M-40 180 C 150 216 230 362 336 418 C 442 474 522 564 700 588" stroke-width="1.6" opacity=".6"/>
+  </g>
+
+  <!-- small ticks -->
+  <g stroke="#EFEAE0" stroke-width="1" opacity=".5">
+    <line x1="48" y1="120" x2="48" y2="152"/>
+    <line x1="56" y1="120" x2="56" y2="140"/>
+    <line x1="64" y1="120" x2="64" y2="160"/>
+    <line x1="72" y1="120" x2="72" y2="134"/>
+  </g>
+
+  <g font-family="Helvetica, Arial, sans-serif" font-size="11" letter-spacing="1.8" fill="#EFEAE0">
+    <text x="28" y="40" font-weight="700">HALCYON</text>
+    <text x="612" y="40" text-anchor="end">DIGITAL — WEBGL / 2026</text>
+    <text x="28" y="780">02 / 05</text>
+    <text x="612" y="780" text-anchor="end">ATELIER KINETIC</text>
+  </g>
+
+  <rect width="640" height="800" filter="url(#grain)" opacity=".5"/>
+</svg>

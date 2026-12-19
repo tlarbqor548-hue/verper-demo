@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 800" width="640" height="800" role="img" aria-label="Nightform — film and 3D artwork">
+  <defs>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.38 0"/>
+    </filter>
+  </defs>
+  <rect width="640" height="800" fill="#131311"/>
+
+  <!-- grid -->
+  <g stroke="#EFEAE0" stroke-width="1" opacity=".18">
+    <line x1="160" y1="0" x2="160" y2="800"/>
+    <line x1="480" y1="0" x2="480" y2="800"/>
+    <line x1="0" y1="200" x2="640" y2="200"/>
+    <line x1="0" y1="620" x2="640" y2="620"/>
+  </g>
+
+  <!-- vermilion disc -->
+  <circle cx="556" cy="206" r="100" fill="#F04E23"/>
+
+  <!-- huge italic N -->
+  <text x="320" y="600" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-weight="700" font-size="560" fill="#EFEAE0">N</text>
+
+  <!-- vermilion strike -->
+  <rect x="0" y="452" width="640" height="10" fill="#F04E23"/>
+
+  <!-- orbital ring -->
+  <circle cx="176" cy="640" r="72" fill="none" stroke="#EFEAE0" stroke-width="1" opacity=".55"/>
+  <circle cx="176" cy="640" r="8" fill="#EFEAE0"/>
+
+  <g font-family="Helvetica, Arial, sans-serif" font-size="11" letter-spacing="1.8" fill="#EFEAE0">
+    <text x="28" y="40" font-weight="700">NIGHTFORM</text>
+    <text x="612" y="40" text-anchor="end">FILM — 3D / 2025</text>
+    <text x="28" y="780">04 / 05</text>
+    <text x="612" y="780" text-anchor="end">ATELIER KINETIC</text>
+  </g>
+
+  <rect width="640" height="800" filter="url(#grain)" opacity=".5"/>
+</svg>

@@ -25,3 +25,4 @@ Not licensed for redistribution of the source files. See the licence inside the 
 | `/reed-fluted-glass/` | REED — Fluted-glass visual monograph template (WebGL edge refraction) | https://larbqor.gumroad.com/l/reed-fluted-glass |
 | `/kord-hardware-homepage/` | KORD — Swiss-industrial hardware & audio homepage template (Canvas 2D oscilloscope & EQ) | https://larbqor.gumroad.com/l/kord-hardware-homepage |
 | `/refract-optical-studio/` | REFRACT — Optical Glass & Shader Studio (browser WebGL tool: 4 glass layers, 12 presets, PNG / WebM / embed export) | https://larbqor.gumroad.com/l/refract-optical-studio |
+| `/axon-isometric-archive/` | AXON — Isometric Architecture & Hyper-Metric Spatial Archive (orthographic Three.js diorama, 4 view modes, live 3D→2D SVG dimensions) | https://larbqor.gumroad.com/l/axon-isometric-archive |

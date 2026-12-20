@@ -1,0 +1,27 @@
+/* REFRACT — self-hosted fonts (zero external requests)
+   · DM Sans (variable wght 300–700)   SIL Open Font License 1.1
+   · DM Mono (400, 500)                SIL Open Font License 1.1 */
+
+@font-face {
+  font-family: 'DM Sans';
+  src: url('./fonts/dm-sans-latin.woff2') format('woff2');
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'DM Mono';
+  src: url('./fonts/dm-mono-400-latin.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'DM Mono';
+  src: url('./fonts/dm-mono-500-latin.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}

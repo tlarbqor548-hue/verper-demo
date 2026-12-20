@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>REFRACT — Optical Glass &amp; Shader Studio</title>
+  <meta name="description" content="REFRACT is a browser-based optical glass and GLSL shader studio. Fluted glass, liquid distortion, prism dispersion and frosted grain — mixed live, exported as PNG, WebM loops and embed code. Runs 100% locally.">
+  <meta name="theme-color" content="#0B0B0C">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/fonts.css">
+  <link rel="stylesheet" href="styles.css">
+  <!-- ── Demo badge (demo chrome only — not part of the studio ZIP) ── -->
+  <style>
+    .refract-demo-badge {
+      position: fixed; right: 16px; bottom: 16px; z-index: 40;
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 8px 11px; border: 1px solid rgba(237, 237, 235, 0.32); border-radius: 3px;
+      background: rgba(11, 11, 12, 0.88); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+      font-family: var(--mono); font-weight: 500; font-size: 9px; letter-spacing: 0.14em; text-transform: uppercase;
+      color: var(--text); text-decoration: none; white-space: nowrap;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+    .refract-demo-badge .k { color: var(--amber); }
+    .refract-demo-badge:hover { border-color: rgba(237, 237, 235, 0.72); }
+    /* keep the inspector output block and toasts clear of the fixed badge */
+    .inspector { padding-bottom: 50px; }
+    .toast { bottom: 62px; }
+    .is-embed .refract-demo-badge { display: none; }
+    @media (max-width: 1150px) {
+      .refract-demo-badge { right: 12px; font-size: 8px; padding: 6px 8px; letter-spacing: 0.08em; gap: 5px; }
+    }
+    @media (max-width: 820px) {
+      .refract-demo-badge { right: 10px; bottom: 10px; font-size: 8px; padding: 6px 8px; letter-spacing: 0.12em; }
+    }
+  </style>
+</head>
+<body>
+<div class="app" id="app" data-mtab="effects">
+
+  <!-- ───────────────────────── TOP BAR ───────────────────────── -->
+  <header class="topbar">
+    <div class="brand" aria-label="REFRACT — Optical Glass and Shader Studio">
+      <svg class="brand__mark" viewBox="0 0 28 18" aria-hidden="true">
+        <rect x="0" y="0" width="2.6" height="18"/>
+        <rect x="5.4" y="0" width="2.6" height="18" opacity=".72"/>
+        <rect x="10.8" y="0" width="2.6" height="18" opacity=".48"/>
+        <rect x="16.2" y="0" width="2.6" height="18" opacity=".28"/>
+        <rect x="21.6" y="0" width="2.6" height="18" opacity=".14"/>
+      </svg>
+      <span class="brand__name">REFRACT</span>
+      <span class="brand__sub">Optical Studio</span>
+    </div>
+
+    <div class="topbar__mid">
+      <span class="live-dot" id="tbDot"></span>
+      <span class="topbar__preset" id="tbPreset">Reed Monograph</span>
+      <span class="topbar__mod" id="tbMod" hidden>Modified</span>
+    </div>
+
+    <div class="topbar__actions">
+      <button class="btn btn--ghost btn--top" id="btnRandom" type="button" title="Randomize the look (R)">Randomize</button>
+      <button class="btn btn--primary btn--top" id="btnExport" type="button" title="Export PNG, WebM loop or embed code (E)">Export</button>
+    </div>
+  </header>
+
+  <div class="workspace">
+
+    <!-- ───────────────────────── LEFT RAIL ───────────────────────── -->
+    <aside class="rail" id="rail" aria-label="Source and presets">
+      <section class="panel-sec" data-rail="source">
+        <div class="sec-head">
+          <span class="micro">01 — Source</span>
+          <span class="micro sec-head__meta" id="srcMeta">2560 × 1440</span>
+        </div>
+
+        <div class="seg seg--2" id="modeSeg" role="tablist" aria-label="Source mode">
+          <button class="seg__btn is-active" data-mode="plate" role="tab" aria-selected="true" type="button">Plate</button>
+          <button class="seg__btn" data-mode="type" role="tab" aria-selected="false" type="button">Type</button>
+        </div>
+
+        <!-- Plate source -->
+        <div class="src-panel" id="platePanel">
+          <div class="plates" id="plateGrid"></div>
+          <label class="drop" id="dropZone" for="fileInput">
+            <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp" hidden>
+            <span class="drop__plus" aria-hidden="true">+</span>
+            <span class="drop__txt">
+              <span><strong>Drop an image</strong> or browse</span>
+              <em>PNG · JPG · WEBP · local only</em>
+            </span>
+          </label>
+        </div>
+
+        <!-- Typography source -->
+        <div class="src-panel type-panel" id="typePanel" hidden>
+          <label class="field">
+            <span class="micro">Headline</span>
+            <textarea id="typeText" rows="2" spellcheck="false" autocomplete="off">GLASS
+IN MOTION</textarea>
+          </label>
+          <label class="field">
+            <span class="micro">Caption</span>
+            <input id="typeCaption" type="text" spellcheck="false" autocomplete="off" value="OPTICAL TYPE STUDY — 01">
+          </label>
+          <div class="field-row">
+            <label class="field">
+              <span class="micro">Typeface</span>
+              <select id="typeFont">
+                <option value="sans">DM Sans</option>
+                <option value="mono">DM Mono</option>
+              </select>
+            </label>
+            <label class="field">
+              <span class="micro">Weight</span>
+              <select id="typeWeight">
+                <option value="300">Light · 300</option>
+                <option value="400">Regular · 400</option>
+                <option value="500">Medium · 500</option>
+              </select>
+            </label>
+          </div>
+          <div id="typeSliders"></div>
+          <div class="field-row field-row--center">
+            <div class="field">
+              <span class="micro">Align</span>
+              <div class="seg seg--3 seg--sm" id="typeAlign" role="group" aria-label="Text alignment">
+                <button class="seg__btn is-active" data-align="left" type="button" aria-label="Align left">L</button>
+                <button class="seg__btn" data-align="center" type="button" aria-label="Align center">C</button>
+                <button class="seg__btn" data-align="right" type="button" aria-label="Align right">R</button>
+              </div>
+            </div>
+            <label class="check">
+              <input type="checkbox" id="typeMarks" checked>
+              <span>Studio marks</span>
+            </label>
+          </div>
+          <div class="field-stack">
+            <div class="field">
+              <span class="micro">Background</span>
+              <div class="swatches" id="typeBgSwatches"></div>
+            </div>
+            <div class="field">
+              <span class="micro">Text</span>
+              <div class="swatches" id="typeColorSwatches"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel-sec panel-sec--grow" data-rail="presets">
+        <div class="sec-head">
+          <span class="micro">02 — Presets</span>
+          <span class="micro sec-head__meta">12 looks</span>
+        </div>
+        <ol class="presets" id="presetList"></ol>
+        <div class="pair">
+          <button class="btn btn--ghost btn--sm" id="btnSavePreset" type="button">Save JSON</button>
+          <button class="btn btn--ghost btn--sm" id="btnLoadPreset" type="button">Load JSON</button>
+          <input type="file" id="presetFile" accept="application/json,.json" hidden>
+        </div>
+        <p class="rail__note micro">100% local — no uploads, no tracking, no network</p>
+      </section>
+    </aside>
+
+    <!-- ───────────────────────── STAGE ───────────────────────── -->
+    <main class="stage" id="stage" aria-label="Preview">
+      <div class="stage__head">
+        <div class="stage__title">
+          <span class="micro" id="stageIdx">PRESET 01</span>
+          <h1 id="stageName">Reed Monograph</h1>
+          <span class="tag" id="stageMod" hidden>Modified</span>
+        </div>
+        <div class="stage__meta mono" id="stageMeta">1280 × 720 · 16:9</div>
+      </div>
+
+      <div class="stage__body" id="stageBody">
+        <div class="frame backdrop-checker" id="frame">
+          <div class="canvas-wrap" id="canvasWrap">
+            <canvas id="gl" width="1280" height="720" aria-label="REFRACT live preview"></canvas>
+
+            <!-- WebGL fallback -->
+            <div class="fallback" id="fallback" hidden>
+              <div class="fallback__art" id="fallbackArt" aria-hidden="true"></div>
+              <div class="fallback__card">
+                <span class="micro">WebGL unavailable</span>
+                <p id="fallbackMsg">REFRACT is showing a static CSS preview. Enable hardware acceleration or open this file in a current Chrome, Edge, Firefox or Safari to unlock the live shader and exports.</p>
+              </div>
+            </div>
+
+            <!-- Before / After split -->
+            <div class="split" id="splitOverlay" hidden>
+              <div class="split__line" id="splitLine"><span class="split__grip" aria-hidden="true"></span></div>
+              <span class="split__tag split__tag--l">Before · Raw</span>
+              <span class="split__tag split__tag--r">After · Refract</span>
+            </div>
+
+            <div class="hud hud--tl"><span class="live-dot" id="hudDot"></span><span id="hudPreset">Reed Monograph</span></div>
+            <div class="hud hud--tr" id="hudInfo">WEBGL · — FPS</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage__bar">
+        <div class="bar__group">
+          <span class="micro">Backdrop</span>
+          <div class="seg seg--3 seg--sm" id="bgSeg" role="group" aria-label="Preview backdrop">
+            <button class="seg__btn is-active" data-bg="checker" type="button">Checker</button>
+            <button class="seg__btn" data-bg="dark" type="button">Dark</button>
+            <button class="seg__btn" data-bg="light" type="button">Light</button>
+          </div>
+        </div>
+        <div class="bar__group bar__group--right">
+          <button class="chip" id="btnSplit" type="button" aria-pressed="false" title="Before / after split (B)">
+            <svg viewBox="0 0 16 12" aria-hidden="true"><rect x=".5" y=".5" width="15" height="11" rx="1" fill="none" stroke="currentColor"/><path d="M8 .5v11" stroke="currentColor"/></svg>
+            <span>Split view</span>
+          </button>
+          <button class="chip" id="btnMotion" type="button" aria-pressed="true" title="Pause or resume motion (Space)">
+            <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7-4.5z" fill="currentColor"/></svg>
+            <span id="btnMotionLabel">Motion on</span>
+          </button>
+        </div>
+      </div>
+
+      <nav class="mtabs" aria-label="Panels">
+        <button class="mtabs__btn is-active" data-mtab="effects" type="button">Effects</button>
+        <button class="mtabs__btn" data-mtab="source" type="button">Source</button>
+        <button class="mtabs__btn" data-mtab="presets" type="button">Presets</button>
+      </nav>
+    </main>
+
+    <!-- ───────────────────────── INSPECTOR ───────────────────────── -->
+    <aside class="inspector" id="inspector" aria-label="Effect controls">
+      <div class="insp-head">
+        <span class="micro">Inspector</span>
+        <button class="link" id="btnResetAll" type="button">Reset all</button>
+      </div>
+      <div class="insp-scroll" id="inspScroll">
+        <div class="layers" id="layers"></div>
+
+        <section class="layer layer--grade" data-group="grade">
+          <header class="layer__head">
+            <div class="layer__title"><span class="micro layer__idx">G</span><h2>Grade</h2></div>
+            <button class="layer__reset micro" data-reset="grade" type="button">Reset</button>
+          </header>
+          <div class="layer__body" id="gradeBody"></div>
+        </section>
+
+        <section class="insp-out">
+          <span class="micro">Output</span>
+          <div class="out-grid">
+            <button class="out-btn" data-open-export="png" type="button"><strong>PNG</strong><span class="micro">1× · 2× · 4K</span></button>
+            <button class="out-btn" data-open-export="webm" type="button"><strong>WebM</strong><span class="micro">3s · 5s · loop</span></button>
+            <button class="out-btn" data-open-export="embed" type="button"><strong>Embed</strong><span class="micro">HTML · React · GLSL</span></button>
+          </div>
+        </section>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ───────────────────────── EXPORT MODAL ───────────────────────── -->
+  <div class="modal" id="exportModal" hidden>
+    <div class="modal__scrim" data-close-modal></div>
+    <div class="modal__panel" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <header class="modal__head">
+        <div class="modal__heading">
+          <span class="micro">Output</span>
+          <h2 id="modalTitle">Export</h2>
+        </div>
+        <button class="icon-btn" id="modalClose" type="button" aria-label="Close export">
+          <svg viewBox="0 0 14 14" aria-hidden="true"><path d="M1.5 1.5l11 11M12.5 1.5l-11 11" stroke="currentColor" stroke-width="1.2"/></svg>
+        </button>
+      </header>
+
+      <nav class="modal__tabs" role="tablist" aria-label="Export format">
+        <button class="mtab is-active" data-tab="png" role="tab" aria-selected="true" type="button">PNG Frame</button>
+        <button class="mtab" data-tab="webm" role="tab" aria-selected="false" type="button">Loop Video</button>
+        <button class="mtab" data-tab="embed" role="tab" aria-selected="false" type="button">Embed Code</button>
+      </nav>
+
+      <div class="modal__body">
+
+        <!-- PNG -->
+        <section class="tab-pane" data-pane="png">
+          <div class="opt">
+            <div class="opt__head"><span class="micro">Frame size</span><span class="opt__val mono" id="pngDims">2560 × 1440</span></div>
+            <div class="seg seg--3 seg--xl" id="pngSize" role="group" aria-label="PNG frame size">
+              <button class="seg__btn" data-size="1" type="button">1×<em>1280 × 720</em></button>
+              <button class="seg__btn is-active" data-size="2" type="button">2×<em>2560 × 1440</em></button>
+              <button class="seg__btn" data-size="4k" type="button">4K<em>3840 × 2160</em></button>
+            </div>
+          </div>
+          <div class="opt">
+            <div class="opt__head"><span class="micro">Background</span><span class="opt__val mono" id="pngBgVal">Studio canvas</span></div>
+            <div class="seg seg--3 seg--xl" id="pngBg" role="group" aria-label="PNG background">
+              <button class="seg__btn is-active" data-bgpng="canvas" type="button">Canvas</button>
+              <button class="seg__btn" data-bgpng="solid" type="button">Solid</button>
+              <button class="seg__btn" data-bgpng="alpha" type="button">Transparent</button>
+            </div>
+            <div class="opt__sub" id="pngSolidRow" hidden>
+              <input type="color" id="pngBgColor" value="#0B0B0C" aria-label="Solid background colour">
+              <span class="mono micro" id="pngBgHex">#0B0B0C</span>
+            </div>
+            <p class="hint micro" id="pngHint">Lossless PNG · sRGB · split view is ignored on export. The current frame is rendered at the chosen size straight from the WebGL buffer.</p>
+          </div>
+          <div class="opt__actions">
+            <button class="btn btn--primary btn--wide" id="btnPngExport" type="button">Export PNG</button>
+          </div>
+          <p class="modal__result mono" id="pngResult" role="status"></p>
+        </section>
+
+        <!-- WebM -->
+        <section class="tab-pane" data-pane="webm" hidden>
+          <div class="opt">
+            <div class="opt__head"><span class="micro">Duration</span><span class="opt__val mono" id="webmMeta">1920 × 1080 · 30 fps · WebM</span></div>
+            <div class="seg seg--3 seg--xl" id="webmDur" role="group" aria-label="Clip duration">
+              <button class="seg__btn" data-dur="3" type="button">3 sec<em>quick clip</em></button>
+              <button class="seg__btn is-active" data-dur="5" type="button">5 sec<em>short share</em></button>
+              <button class="seg__btn" data-dur="loop" type="button">6 sec loop<em>seamless</em></button>
+            </div>
+            <p class="hint micro" id="webmLoopHint">Loop records exactly one 6-second breathing cycle — the first and last frame meet, so any player can repeat it forever. All motion layers breathe in a 6 s period.</p>
+          </div>
+          <div class="notice" id="webmNotice" hidden></div>
+          <div class="opt__actions">
+            <button class="btn btn--primary btn--wide" id="btnWebmExport" type="button">Record WebM</button>
+          </div>
+          <p class="modal__result mono" id="webmResult" role="status"></p>
+        </section>
+
+        <!-- Embed -->
+        <section class="tab-pane" data-pane="embed" hidden>
+          <div class="opt">
+            <div class="opt__head"><span class="micro">Format</span><span class="opt__val mono" id="embedMeta">—</span></div>
+            <div class="seg seg--3 seg--xl" id="embedFmt" role="group" aria-label="Embed format">
+              <button class="seg__btn is-active" data-fmt="html" type="button">HTML<em>iframe</em></button>
+              <button class="seg__btn" data-fmt="react" type="button">React<em>JSX</em></button>
+              <button class="seg__btn" data-fmt="standalone" type="button">Standalone<em>HTML + GLSL</em></button>
+            </div>
+          </div>
+          <label class="field" id="embedHostRow">
+            <span class="micro">Host URL — where you upload the studio folder</span>
+            <input id="embedHost" type="text" spellcheck="false" autocomplete="off">
+          </label>
+          <div class="code">
+            <div class="code__head">
+              <span class="micro" id="codeLang">HTML</span>
+              <button class="link micro" id="btnCopyCodeTop" type="button">Copy code</button>
+            </div>
+            <pre class="code__pre" id="codePre" tabindex="0"><code id="codeBox"></code></pre>
+          </div>
+          <p class="hint micro" id="embedNote"></p>
+          <div class="opt__actions opt__actions--split">
+            <button class="btn btn--primary" id="btnCopyCode" type="button">Copy code</button>
+            <button class="btn btn--ghost" id="btnDownloadEmbed" type="button">Download file</button>
+          </div>
+          <p class="modal__result mono" id="embedResult" role="status"></p>
+        </section>
+
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</div>
+
+<script src="vendor/three.min.js"></script>
+<script src="shaders.js"></script>
+<script src="presets.js"></script>
+<script src="app.js"></script>
+
+<a class="refract-demo-badge" href="https://larbqor.gumroad.com/l/refract-optical-studio" target="_blank" rel="noopener">
+  <span class="k">LIVE DEMO</span>
+  <span>·</span>
+  <span>Full studio on Gumroad — $19</span>
+</a>
+</body>
+</html>

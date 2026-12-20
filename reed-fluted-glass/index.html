@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>REED — Optical Motion &amp; Visual Monograph</title>
+  <meta name="description" content="REED — an ultra-minimal visual monograph. Every edge, gently bent through real-time fluted glass.">
+  <meta name="theme-color" content="#131614">
+  <meta property="og:title" content="REED — Optical Motion &amp; Visual Monograph">
+  <meta property="og:description" content="Every edge, gently bent. A fluted-glass visual monograph template.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <!-- Fonts: self-hosted .woff2 over http(s); an embedded data-URI copy under file:// so the
+       page opens with its true typography even where local font requests are blocked. -->
+  <script>
+    (function () {
+      var file = location.protocol === 'file:';
+      if (!file) {
+        document.write('<link rel="preload" href="assets/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin>');
+        document.write('<link rel="preload" href="assets/fonts/cormorant-garamond-italic.woff2" as="font" type="font/woff2" crossorigin>');
+      }
+      document.write('<link rel="stylesheet" href="assets/' + (file ? 'fonts-inline.css' : 'fonts.css') + '">');
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css">
+  <noscript>
+    <style>
+      .reveal { opacity: 1; transform: none; }
+      .reed__img { opacity: 1; }
+    </style>
+  </noscript>
+  <!-- ── Demo badge (demo chrome only — not part of the kit) ── -->
+  <style>
+    .reed-demo-badge {
+      position: fixed; right: 18px; bottom: 18px; z-index: 60;
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 9px 12px; border: 1px solid rgba(235, 232, 226, 0.40); background: var(--ink);
+      font-family: var(--font-ui); font-weight: 400; font-size: 9.5px; letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--ivory); text-decoration: none; white-space: nowrap;
+      transition: border-color 0.2s var(--ease), background-color 0.2s var(--ease);
+    }
+    .reed-demo-badge .k { color: var(--ivory-45); }
+    .reed-demo-badge:hover { border-color: var(--ivory); background: var(--sage); }
+    .reed-demo-badge:hover .k { color: var(--ivory); }
+    .hero__base { padding-bottom: 80px; }
+    .foot { padding-bottom: 88px; }
+    @media (max-width: 760px) {
+      .reed-demo-badge { right: 10px; bottom: 10px; font-size: 8.5px; padding: 7px 9px; letter-spacing: 0.14em; }
+      .hero__base { padding: 0 var(--pad) 80px; }
+      .foot { padding: 82px var(--pad) 84px; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#hero">Skip to the plates</a>
+
+  <!-- ── Fixed minimal HUD ─────────────────────────────────────────── -->
+  <header class="hud" id="hud">
+    <a class="hud__mark" href="#hero" aria-label="REED — back to top">REED</a>
+    <nav class="hud__nav" aria-label="Primary">
+      <button class="hud__btn" id="btnIndex" type="button" aria-expanded="false" aria-controls="indexOverlay">INDEX</button>
+      <button class="hud__btn" id="btnMotion" type="button" aria-pressed="true" title="Idle breathing motion">MOTION<span class="hud__state" id="motionState">ON</span></button>
+      <button class="hud__btn" id="btnContact" type="button">CONTACT</button>
+    </nav>
+  </header>
+
+  <main id="main">
+
+    <!-- ── 00 — Hero ─────────────────────────────────────────────── -->
+    <section class="hero" id="hero" data-reed-scope aria-label="REED — plate 01, Silhouette">
+      <div class="reed reed--hero" data-reed>
+        <img class="reed__img" draggable="false" src="assets/plates/01-hero-silhouette.webp"
+             alt="Side-profile silhouette lit by warm bronze rim light against a dark sage studio"
+             fetchpriority="high" decoding="async">
+        <canvas class="reed__canvas" id="heroCanvas" data-reed-canvas data-reed-hero data-reed-drag
+                data-src="assets/plates/01-hero-silhouette.webp"
+                data-ribs="82" data-angle="0" data-strength="1" data-bend="0.95"
+                data-focus="0.44,0.46" data-vignette="0.4" data-grain="0.03" data-spec="1"
+                data-speed="1" aria-hidden="true"></canvas>
+        <div class="reed__css" aria-hidden="true"></div>
+      </div>
+      <div class="hero__veil" aria-hidden="true"></div>
+
+      <div class="hero__base">
+        <div class="hero__lead">
+          <p class="micro"><span class="n">01</span> / 06 — Silhouette</p>
+          <p class="hero__motto">Every edge, <em>gently bent.</em></p>
+        </div>
+
+        <div class="ctlbar" aria-label="Glass controls">
+          <div class="ctl" role="group" aria-label="Glass refraction">
+            <span class="ctl__k">GLASS</span>
+            <button class="ctl__b" type="button" data-glass="0.4" aria-pressed="false">0.4</button>
+            <button class="ctl__b is-on" type="button" data-glass="1" aria-pressed="true">1.0</button>
+            <button class="ctl__b" type="button" data-glass="raw" aria-pressed="false">RAW</button>
+          </div>
+          <div class="ctl" role="group" aria-label="Rib density">
+            <span class="ctl__k">RIBS</span>
+            <button class="ctl__b" type="button" data-ribs="bold" aria-pressed="false">BOLD</button>
+            <button class="ctl__b is-on" type="button" data-ribs="std" aria-pressed="true">STD</button>
+            <button class="ctl__b" type="button" data-ribs="fine" aria-pressed="false">FINE</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero__scroll" aria-hidden="true"></div>
+    </section>
+
+    <!-- ── 01 — Fluted plate sequence (02 – 05) ──────────────────── -->
+    <div class="plates" id="plates">
+
+      <!-- 02 — full bleed -->
+      <article class="plate plate--full" id="plate-02" data-reed-scope data-parallax>
+        <div class="reed" data-reed>
+          <img class="reed__img" draggable="false" src="assets/plates/02-arch-light.webp"
+               alt="Afternoon sunlight falling through a concrete arch and tall glass wall" loading="lazy" decoding="async">
+          <canvas class="reed__canvas" data-reed-canvas
+                  data-src="assets/plates/02-arch-light.webp"
+                  data-ribs="74" data-angle="0" data-strength="1" data-bend="0.95"
+                  data-focus="0.5,0.5" data-vignette="0.42" data-grain="0.032" data-spec="1"
+                  data-speed="0.9" aria-hidden="true"></canvas>
+          <div class="reed__css" aria-hidden="true"></div>
+        </div>
+        <div class="plate__shade" aria-hidden="true"></div>
+        <button class="plate__hit" type="button" data-lightbox="02" aria-label="Open plate 02 — Noon Shaft"></button>
+        <div class="plate__cap reveal">
+          <p class="plate__idx micro"><span class="plate__n">02</span><span class="plate__rule" aria-hidden="true"></span>Light</p>
+          <h2 class="plate__name">Noon Shaft</h2>
+        </div>
+        <span class="plate__open micro" aria-hidden="true">OPEN</span>
+      </article>
+
+      <!-- 03 — split right -->
+      <article class="plate plate--split plate--right" id="plate-03" data-reed-scope data-parallax>
+        <div class="plate__side">
+          <div class="plate__cap reveal">
+            <p class="plate__idx micro"><span class="plate__n">03</span><span class="plate__rule" aria-hidden="true"></span>Still Life</p>
+            <h2 class="plate__name">Smoked Vessel</h2>
+          </div>
+        </div>
+        <div class="plate__frame">
+          <div class="reed" data-reed>
+            <img class="reed__img" draggable="false" src="assets/plates/03-glass-vessels.webp"
+                 alt="Smoked amber glass vessels with a wisp of smoke on a dark slate surface" loading="lazy" decoding="async">
+            <canvas class="reed__canvas" data-reed-canvas
+                    data-src="assets/plates/03-glass-vessels.webp"
+                    data-ribs="76" data-angle="7" data-strength="1" data-bend="1.05"
+                    data-focus="0.5,0.5" data-vignette="0.4" data-grain="0.032" data-spec="1"
+                    data-speed="1.1" aria-hidden="true"></canvas>
+            <div class="reed__css" aria-hidden="true"></div>
+          </div>
+          <button class="plate__hit" type="button" data-lightbox="03" aria-label="Open plate 03 — Smoked Vessel"></button>
+          <span class="plate__open micro" aria-hidden="true">OPEN</span>
+        </div>
+      </article>
+
+      <!-- 04 — full bleed, wider ribs -->
+      <article class="plate plate--full" id="plate-04" data-reed-scope data-parallax>
+        <div class="reed" data-reed>
+          <img class="reed__img" draggable="false" src="assets/plates/04-shadow-drape.webp"
+               alt="Dark olive linen drape folded in low bronze light" loading="lazy" decoding="async">
+          <canvas class="reed__canvas" data-reed-canvas
+                  data-src="assets/plates/04-shadow-drape.webp"
+                  data-ribs="88" data-angle="-6" data-strength="1" data-bend="0.88"
+                  data-focus="0.5,0.5" data-vignette="0.46" data-grain="0.034" data-spec="1"
+                  data-speed="0.8" aria-hidden="true"></canvas>
+          <div class="reed__css" aria-hidden="true"></div>
+        </div>
+        <div class="plate__shade" aria-hidden="true"></div>
+        <button class="plate__hit" type="button" data-lightbox="04" aria-label="Open plate 04 — Still Drape"></button>
+        <div class="plate__cap reveal">
+          <p class="plate__idx micro"><span class="plate__n">04</span><span class="plate__rule" aria-hidden="true"></span>Texture</p>
+          <h2 class="plate__name">Still Drape</h2>
+        </div>
+        <span class="plate__open micro" aria-hidden="true">OPEN</span>
+      </article>
+
+      <!-- 05 — split left -->
+      <article class="plate plate--split plate--left" id="plate-05" data-reed-scope data-parallax>
+        <div class="plate__frame">
+          <div class="reed" data-reed>
+            <img class="reed__img" draggable="false" src="assets/plates/05-water-refraction.webp"
+                 alt="Bronze light rippling across a dark still water surface" loading="lazy" decoding="async">
+            <canvas class="reed__canvas" data-reed-canvas
+                    data-src="assets/plates/05-water-refraction.webp"
+                    data-ribs="84" data-angle="9" data-strength="1" data-bend="0.95"
+                    data-focus="0.5,0.5" data-vignette="0.4" data-grain="0.032" data-spec="1"
+                    data-speed="1.2" aria-hidden="true"></canvas>
+            <div class="reed__css" aria-hidden="true"></div>
+          </div>
+          <button class="plate__hit" type="button" data-lightbox="05" aria-label="Open plate 05 — Dark Ripple"></button>
+          <span class="plate__open micro" aria-hidden="true">OPEN</span>
+        </div>
+        <div class="plate__side">
+          <div class="plate__cap reveal">
+            <p class="plate__idx micro"><span class="plate__n">05</span><span class="plate__rule" aria-hidden="true"></span>Reflection</p>
+            <h2 class="plate__name">Dark Ripple</h2>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <!-- ── 02 — 3-up film strip index ────────────────────────────── -->
+    <section class="strip" id="strip" aria-label="Film strip index">
+      <div class="strip__head">
+        <span class="micro">INDEX — SELECTED FRAMES</span>
+        <span class="micro">02 · 04 · 06</span>
+      </div>
+      <div class="strip__grid">
+        <button class="strip__tile" type="button" data-lightbox="02" aria-label="Open plate 02 — Noon Shaft">
+          <img class="strip__img" draggable="false" src="assets/plates/02-arch-light.webp" alt="" loading="lazy" decoding="async">
+          <canvas class="strip__canvas" data-reed-canvas data-reed-lazy data-reed-hover
+                  data-src="assets/plates/02-arch-light.webp"
+                  data-ribs="56" data-angle="0" data-strength="1" data-bend="0.95"
+                  data-focus="0.5,0.5" data-vignette="0.34" data-grain="0.03" data-spec="1"
+                  data-speed="1" aria-hidden="true"></canvas>
+          <span class="strip__css" aria-hidden="true"></span>
+          <span class="strip__num micro">02</span>
+          <span class="strip__name">Noon Shaft</span>
+        </button>
+        <button class="strip__tile" type="button" data-lightbox="04" aria-label="Open plate 04 — Still Drape">
+          <img class="strip__img" draggable="false" src="assets/plates/04-shadow-drape.webp" alt="" loading="lazy" decoding="async">
+          <canvas class="strip__canvas" data-reed-canvas data-reed-lazy data-reed-hover
+                  data-src="assets/plates/04-shadow-drape.webp"
+                  data-ribs="62" data-angle="-5" data-strength="1" data-bend="0.92"
+                  data-focus="0.5,0.5" data-vignette="0.34" data-grain="0.03" data-spec="1"
+                  data-speed="0.9" aria-hidden="true"></canvas>
+          <span class="strip__css" aria-hidden="true"></span>
+          <span class="strip__num micro">04</span>
+          <span class="strip__name">Still Drape</span>
+        </button>
+        <button class="strip__tile" type="button" data-lightbox="06" aria-label="Open plate 06 — Studio Veil">
+          <img class="strip__img" draggable="false" src="assets/plates/06-studio-portrait.webp" alt="" loading="lazy" decoding="async">
+          <canvas class="strip__canvas" data-reed-canvas data-reed-lazy data-reed-hover
+                  data-src="assets/plates/06-studio-portrait.webp"
+                  data-ribs="58" data-angle="0" data-strength="1" data-bend="1.0"
+                  data-focus="0.5,0.5" data-vignette="0.34" data-grain="0.03" data-spec="1"
+                  data-speed="1.1" aria-hidden="true"></canvas>
+          <span class="strip__css" aria-hidden="true"></span>
+          <span class="strip__num micro">06</span>
+          <span class="strip__name">Studio Veil</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ── 03 — Contact / newsletter & footer ──────────────────────── -->
+  <footer class="foot" id="contact">
+    <div class="foot__contact reveal">
+      <p class="micro">CONTACT — PRIVATE LETTERS</p>
+      <h2 class="foot__line">Keep the light <em>close.</em></h2>
+      <form class="form" id="joinForm" novalidate>
+        <div class="form__row">
+          <label class="sr-only" for="email">Email address</label>
+          <input class="form__input" id="email" name="email" type="email" inputmode="email" autocomplete="email"
+                 placeholder="your@email.com" spellcheck="false" required>
+          <button class="form__btn" type="submit">JOIN</button>
+        </div>
+        <p class="form__msg" id="formMsg" role="status" aria-live="polite"></p>
+        <div class="form__done">
+          <p class="form__thanks">Received — the next letter is <em>yours.</em></p>
+          <p class="micro form__ref">REFERENCE <span id="formRef">REED-0000</span></p>
+        </div>
+      </form>
+    </div>
+
+    <div class="foot__mark" aria-hidden="true">REED</div>
+
+    <div class="foot__base">
+      <span class="micro">© 2026 REED — OPTICAL MOTION &amp; VISUAL MONOGRAPH</span>
+      <span class="micro">SINGLE-SITE LICENSE · V1.0</span>
+      <button class="micro foot__top" id="btnTop" type="button">BACK TO TOP</button>
+    </div>
+  </footer>
+
+  <!-- ── Index overlay ───────────────────────────────────────────── -->
+  <div class="index-ov" id="indexOverlay" role="dialog" aria-modal="true" aria-label="Plate index" hidden>
+    <div class="index-ov__bar">
+      <span class="micro">INDEX — SIX PLATES</span>
+      <button class="index-ov__close micro" id="btnIndexClose" type="button">CLOSE</button>
+    </div>
+    <ol class="index-ov__list">
+      <li><button class="index-row" type="button" data-goto="hero"><span class="micro index-row__n">01</span><span class="index-row__name">Silhouette</span><span class="micro index-row__tag">EVERY EDGE</span></button></li>
+      <li><button class="index-row" type="button" data-goto="02"><span class="micro index-row__n">02</span><span class="index-row__name">Noon Shaft</span><span class="micro index-row__tag">LIGHT</span></button></li>
+      <li><button class="index-row" type="button" data-goto="03"><span class="micro index-row__n">03</span><span class="index-row__name">Smoked Vessel</span><span class="micro index-row__tag">STILL LIFE</span></button></li>
+      <li><button class="index-row" type="button" data-goto="04"><span class="micro index-row__n">04</span><span class="index-row__name">Still Drape</span><span class="micro index-row__tag">TEXTURE</span></button></li>
+      <li><button class="index-row" type="button" data-goto="05"><span class="micro index-row__n">05</span><span class="index-row__name">Dark Ripple</span><span class="micro index-row__tag">REFLECTION</span></button></li>
+      <li><button class="index-row" type="button" data-goto="strip"><span class="micro index-row__n">06</span><span class="index-row__name">Studio Veil</span><span class="micro index-row__tag">PORTRAIT</span></button></li>
+    </ol>
+  </div>
+
+  <!-- ── Lightbox ────────────────────────────────────────────────── -->
+  <div class="lb" id="lightbox" role="dialog" aria-modal="true" aria-labelledby="lbName" hidden>
+    <div class="lb__bar">
+      <span class="micro" id="lbCount">02 / 06</span>
+      <div class="lb__tools">
+        <div class="ctl" role="group" aria-label="Lightbox view">
+          <span class="ctl__k">VIEW</span>
+          <button class="ctl__b is-on" type="button" data-lb-view="glass" aria-pressed="true">GLASS</button>
+          <button class="ctl__b" type="button" data-lb-view="raw" aria-pressed="false">RAW</button>
+        </div>
+        <button class="micro lb__close" id="lbClose" type="button">CLOSE</button>
+      </div>
+    </div>
+    <div class="lb__stage" data-reed-scope>
+      <button class="lb__nav lb__nav--prev micro" id="lbPrev" type="button">PREV</button>
+      <figure class="lb__figure">
+        <div class="lb__frame" id="lbFrame">
+          <div class="reed reed--lb" data-reed>
+            <img class="reed__img" draggable="false" id="lbImg" src="assets/plates/01-hero-silhouette.webp" alt="" decoding="async">
+            <canvas class="reed__canvas" id="lbCanvas" data-reed-canvas data-reed-lazy data-reed-manual data-reed-lightbox data-reed-drag
+                    data-src="assets/plates/01-hero-silhouette.webp"
+                    data-ribs="72" data-angle="0" data-strength="1" data-bend="0.82"
+                    data-focus="0.5,0.5" data-vignette="0.22" data-grain="0.028" data-spec="1"
+                    data-speed="1" aria-hidden="true"></canvas>
+            <div class="reed__css" aria-hidden="true"></div>
+          </div>
+        </div>
+        <figcaption class="lb__cap">
+          <h2 class="lb__name" id="lbName">Silhouette</h2>
+          <span class="micro lb__meta" id="lbMeta">PLATE 01 — 44 RIBS · 0°</span>
+        </figcaption>
+      </figure>
+      <button class="lb__nav lb__nav--next micro" id="lbNext" type="button">NEXT</button>
+    </div>
+  </div>
+
+  <script src="vendor/three.min.js"></script>
+  <script src="reed-engine.js"></script>
+  <script src="app.js"></script>
+
+  <a class="reed-demo-badge" href="https://larbqor.gumroad.com/l/reed-fluted-glass" target="_blank" rel="noopener">
+    <span class="k">LIVE DEMO</span>
+    <span>·</span>
+    <span>Full kit on Gumroad — $9</span>
+  </a>
+</body>
+</html>

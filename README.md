@@ -22,3 +22,4 @@ Not licensed for redistribution of the source files. See the licence inside the 
 | `/atelier-kinetic/` | ATELIER KINETIC — Creative studio & Three.js portfolio template | https://larbqor.gumroad.com/l/atelier-kinetic |
 | `/orbital-3d-gallery-kit/` | ORBITAL — 3D WebGL gallery kit (3 modules + AI prompts) | https://larbqor.gumroad.com/l/orbital-3d-gallery-kit |
 | `/verre-liquid-template/` | VERRE — Dark-luxury liquid cursor homepage template | https://larbqor.gumroad.com/l/verre-liquid-template |
+| `/reed-fluted-glass/` | REED — Fluted-glass visual monograph template (WebGL edge refraction) | https://larbqor.gumroad.com/l/reed-fluted-glass |

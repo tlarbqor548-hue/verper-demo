@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800" role="img" aria-label="ORBITAL abstract study 11-scan">
+  <defs>
+    <linearGradient id="c11-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1A1E22"/><stop offset="0.55" stop-color="#14171A"/><stop offset="1" stop-color="#0E1013"/>
+    </linearGradient>
+    <radialGradient id="c11-vig" cx="50%" cy="46%" r="72%">
+      <stop offset="0.55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.42"/>
+    </radialGradient>
+    <radialGradient id="c11-sph" cx="34%" cy="28%" r="78%">
+      <stop offset="0" stop-color="#F5F6F7"/><stop offset="0.16" stop-color="#D6DAE0"/>
+      <stop offset="0.42" stop-color="#9AA1A9"/><stop offset="0.68" stop-color="#545B64"/>
+      <stop offset="0.88" stop-color="#242930"/><stop offset="1" stop-color="#14171A"/>
+    </radialGradient>
+    <radialGradient id="c11-sph2" cx="38%" cy="30%" r="80%">
+      <stop offset="0" stop-color="#DDE0E4"/><stop offset="0.35" stop-color="#8B929A"/>
+      <stop offset="0.72" stop-color="#3B4149"/><stop offset="1" stop-color="#171A1E"/>
+    </radialGradient>
+    <linearGradient id="c11-bar" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#E9EBEE"/><stop offset="0.28" stop-color="#9EA5AD"/>
+      <stop offset="0.55" stop-color="#5D646D"/><stop offset="0.78" stop-color="#C5CAD0"/><stop offset="1" stop-color="#4A5158"/>
+    </linearGradient>
+    <linearGradient id="c11-fade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E8EAED" stop-opacity="0.9"/><stop offset="1" stop-color="#E8EAED" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="c11-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="28"/></filter>
+    <filter id="c11-blur-s" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10"/></filter>
+    <filter id="c11-grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="2" stitchTiles="stitch" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.91  0 0 0 0 0.92  0 0 0 0 0.94  0 0 0 0.075 0"/>
+    </filter>
+    <linearGradient id="c11-band" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1E2328"/><stop offset="0.3" stop-color="#E8EAED"/><stop offset="0.62" stop-color="#8B929A"/><stop offset="0.86" stop-color="#5B626B"/><stop offset="1" stop-color="#1E2328"/></linearGradient>
+  </defs>
+  <rect width="600" height="800" fill="url(#c11-bg)"/><line x1="34" y1="560" x2="34" y2="590" stroke="#E8EAED" stroke-width="1" opacity="0.55"/><line x1="56" y1="560" x2="56" y2="574" stroke="#E8EAED" stroke-width="1" opacity="0.55"/><line x1="78" y1="560" x2="78" y2="574" stroke="#E8EAED" stroke-width="1" opacity="0.55"/><line x1="100" y1="560" x2="100" y2="574" stroke="#E8EAED" stroke-width="1" opacity="0.55"/><line x1="122" y1="560" x2="122" y2="574" stroke="#E8EAED" stroke-width="1" opacity="0.55"/><line x1="144" y1="560" x2="144" y2="590" stroke="#E8EAED" stroke-width="1" opacity="0.55"/><line x1="166" y1="560" x2="166" y2="574" stroke="#E8EAED" stroke-width="1" opacity="0.55"/><line x1="188" y1="560" x2="188" y2="574" stroke="#E8EAED" stroke-width="1" opacity="0.55"/><line x1="210" y1="560" x2="210" y2="574" stroke="#E8EAED" stroke-width="1" opacity="0.55"/><line x1="232" y1="560" x2="232" y2="574" stroke="#E8EAED" stroke-width="1" opacity="0.55"/><line x1="254" y1="560" x2="254" y2="590" stroke="#E8EAED" stroke-width="1" opacity="0.55"/><line x1="276" y1="560" x2="276" y2="574" stroke="#E8EAED" stroke-width="1" opacity="0.55"/><line x1="298" y1="560" x2="298" y2="574" stroke="#E8EAED" stroke-width="1" opacity="0.55"/><line x1="320" y1="560" x2="320" y2="574" stroke="#E8EAED" stroke-width="1" opacity="0.55"/><line x1="342" y1="560" x2="342" y2="574" stroke="#E8EAED" stroke-width="1" opacity="0.55"/><line x1="364" y1="560" x2="364" y2="590" stroke="#E8EAED" stroke-width="1" opacity="0.55"/><line x1="386" y1="560" x2="386" y2="574" stroke="#E8EAED" stroke-width="1" opacity="0.55"/><line x1="408" y1="560" x2="408" y2="574" stroke="#E8EAED" stroke-width="1" opacity="0.55"/><line x1="430" y1="560" x2="430" y2="574" stroke="#E8EAED" stroke-width="1" opacity="0.55"/><line x1="452" y1="560" x2="452" y2="574" stroke="#E8EAED" stroke-width="1" opacity="0.55"/><line x1="474" y1="560" x2="474" y2="590" stroke="#E8EAED" stroke-width="1" opacity="0.55"/><line x1="496" y1="560" x2="496" y2="574" stroke="#E8EAED" stroke-width="1" opacity="0.55"/><line x1="518" y1="560" x2="518" y2="574" stroke="#E8EAED" stroke-width="1" opacity="0.55"/><line x1="540" y1="560" x2="540" y2="574" stroke="#E8EAED" stroke-width="1" opacity="0.55"/><line x1="562" y1="560" x2="562" y2="574" stroke="#E8EAED" stroke-width="1" opacity="0.55"/><rect x="-140" y="240" width="880" height="120" fill="url(#c11-band)" transform="rotate(-24 300 300)"/><rect x="-140" y="252" width="880" height="1" fill="#F3F4F5" opacity="0.5" transform="rotate(-24 300 300)"/><ellipse cx="300" cy="300" rx="230" ry="230" transform="rotate(0 300 300)" fill="none" stroke="#E8EAED" stroke-width="1" opacity="0.36"/><ellipse cx="300" cy="300" rx="230" ry="230" transform="rotate(0 300 300)" fill="none" stroke="#E8EAED" stroke-width="1" opacity="0.2" stroke-dasharray="2 10"/><ellipse cx="300" cy="300" rx="130" ry="130" transform="rotate(0 300 300)" fill="none" stroke="#E8EAED" stroke-width="1" opacity="0.3"/><line x1="34" y1="640" x2="566" y2="640" stroke="#E8EAED" stroke-width="1" opacity="0.3"/><g font-family="'Helvetica Neue', Arial, sans-serif" fill="#B4BAC2">
+    <text x="34" y="42" font-size="10.5" letter-spacing="3.1" opacity="0.82">ORBITAL — STUDY 11</text>
+    <text x="566" y="42" font-size="10.5" letter-spacing="3.1" text-anchor="end" opacity="0.55">TRACE 11</text>
+    <text x="34" y="766" font-size="10.5" letter-spacing="3.1" opacity="0.82">SCAN BAND / VELOCITY</text>
+    <text x="566" y="766" font-size="10.5" letter-spacing="3.1" text-anchor="end" opacity="0.55">2026</text>
+  </g>
+  <rect width="600" height="800" filter="url(#c11-grain)" opacity="0.9"/>
+  <rect width="600" height="800" fill="url(#c11-vig)"/>
+</svg>

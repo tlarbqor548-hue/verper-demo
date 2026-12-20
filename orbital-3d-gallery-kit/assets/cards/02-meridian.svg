@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800" role="img" aria-label="ORBITAL abstract study 02-meridian">
+  <defs>
+    <linearGradient id="c02-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1A1E22"/><stop offset="0.55" stop-color="#14171A"/><stop offset="1" stop-color="#0E1013"/>
+    </linearGradient>
+    <radialGradient id="c02-vig" cx="50%" cy="46%" r="72%">
+      <stop offset="0.55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.42"/>
+    </radialGradient>
+    <radialGradient id="c02-sph" cx="34%" cy="28%" r="78%">
+      <stop offset="0" stop-color="#F5F6F7"/><stop offset="0.16" stop-color="#D6DAE0"/>
+      <stop offset="0.42" stop-color="#9AA1A9"/><stop offset="0.68" stop-color="#545B64"/>
+      <stop offset="0.88" stop-color="#242930"/><stop offset="1" stop-color="#14171A"/>
+    </radialGradient>
+    <radialGradient id="c02-sph2" cx="38%" cy="30%" r="80%">
+      <stop offset="0" stop-color="#DDE0E4"/><stop offset="0.35" stop-color="#8B929A"/>
+      <stop offset="0.72" stop-color="#3B4149"/><stop offset="1" stop-color="#171A1E"/>
+    </radialGradient>
+    <linearGradient id="c02-bar" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#E9EBEE"/><stop offset="0.28" stop-color="#9EA5AD"/>
+      <stop offset="0.55" stop-color="#5D646D"/><stop offset="0.78" stop-color="#C5CAD0"/><stop offset="1" stop-color="#4A5158"/>
+    </linearGradient>
+    <linearGradient id="c02-fade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E8EAED" stop-opacity="0.9"/><stop offset="1" stop-color="#E8EAED" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="c02-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="28"/></filter>
+    <filter id="c02-blur-s" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10"/></filter>
+    <filter id="c02-grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="2" stitchTiles="stitch" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.91  0 0 0 0 0.92  0 0 0 0 0.94  0 0 0 0.075 0"/>
+    </filter>
+    
+  </defs>
+  <rect width="600" height="800" fill="url(#c02-bg)"/><ellipse cx="300" cy="400" rx="46" ry="300" transform="rotate(0 300 400)" fill="none" stroke="#E8EAED" stroke-width="1" opacity="0.5"/><ellipse cx="300" cy="400" rx="96" ry="300" transform="rotate(0 300 400)" fill="none" stroke="#E8EAED" stroke-width="1" opacity="0.43"/><ellipse cx="300" cy="400" rx="150" ry="300" transform="rotate(0 300 400)" fill="none" stroke="#E8EAED" stroke-width="1" opacity="0.36"/><ellipse cx="300" cy="400" rx="204" ry="300" transform="rotate(0 300 400)" fill="none" stroke="#E8EAED" stroke-width="1" opacity="0.29"/><ellipse cx="300" cy="400" rx="246" ry="300" transform="rotate(0 300 400)" fill="none" stroke="#E8EAED" stroke-width="1" opacity="0.21999999999999997"/><line x1="300" y1="100" x2="300" y2="700" stroke="#E8EAED" stroke-width="1" opacity="0.35" stroke-dasharray="2 6"/><ellipse cx="318.9" cy="696.7" rx="62.1" ry="15.1" fill="#000" opacity="0.55" filter="url(#c02-blur)"/><circle cx="283.8" cy="621.1" r="67.5" fill="#C9CED4" opacity="0.10" filter="url(#c02-blur)"/><circle cx="300" cy="640" r="54" fill="url(#c02-sph2)"/><path d="M 249.2 621.6 A 54 54 0 0 1 318.4 589.2" fill="none" stroke="#F3F4F5" stroke-width="1" opacity="0.45"/><line x1="290" y1="340" x2="310" y2="340" stroke="#E8EAED" stroke-width="1" opacity="0.5"/><line x1="300" y1="330" x2="300" y2="350" stroke="#E8EAED" stroke-width="1" opacity="0.5"/><line x1="54" y1="400" x2="546" y2="400" stroke="#E8EAED" stroke-width="1" opacity="0.18"/><g font-family="'Helvetica Neue', Arial, sans-serif" fill="#B4BAC2">
+    <text x="34" y="42" font-size="10.5" letter-spacing="3.1" opacity="0.82">ORBITAL — STUDY 02</text>
+    <text x="566" y="42" font-size="10.5" letter-spacing="3.1" text-anchor="end" opacity="0.55">GRID 02</text>
+    <text x="34" y="766" font-size="10.5" letter-spacing="3.1" opacity="0.82">MERIDIAN / 180°</text>
+    <text x="566" y="766" font-size="10.5" letter-spacing="3.1" text-anchor="end" opacity="0.55">2026</text>
+  </g>
+  <rect width="600" height="800" filter="url(#c02-grain)" opacity="0.9"/>
+  <rect width="600" height="800" fill="url(#c02-vig)"/>
+</svg>

@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ORBITAL 02 — Infinite Grid Gallery</title>
+  <meta name="description" content="Infinite Grid — an endless draggable Three.js gallery with velocity-driven perspective and distortion shader, plus click-to-preview lightbox. Module 02 of the ORBITAL gallery kit.">
+  <meta name="theme-color" content="#0E1013">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/fonts.css">
+  <style>
+    :root {
+      --ink: #14171A;
+      --ink-deep: #0E1013;
+      --slate: #1B1F24;
+      --steel: #262C33;
+      --silver: #E8EAED;
+      --mist: #B9BFC6;
+      --grey: #858C95;
+      --dim: #5C636C;
+      --line: rgba(232, 234, 237, .16);
+      --line-2: rgba(232, 234, 237, .34);
+      --line-3: rgba(232, 234, 237, .62);
+      --sans: 'Space Grotesk', 'Helvetica Neue', Arial, sans-serif;
+      --serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+      --ease: cubic-bezier(.22, .61, .36, 1);
+      --pad: clamp(16px, 2.2vw, 32px);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: var(--ink-deep);
+      color: var(--silver);
+      font-family: var(--sans);
+      font-weight: 400;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    a { color: inherit; }
+    button { font-family: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+    :focus-visible { outline: 1px solid var(--silver); outline-offset: 3px; }
+
+    .stage {
+      position: fixed; inset: 0; width: 100%; height: 100%; display: block;
+      touch-action: none; cursor: grab; opacity: 0; transition: opacity .8s var(--ease);
+    }
+    .is-ready .stage { opacity: 1; }
+    .stage.is-dragging { cursor: grabbing; }
+    .glow {
+      position: fixed; inset: 0; pointer-events: none; z-index: 1;
+      background: radial-gradient(46% 50% at 50% 48%, rgba(210, 216, 222, .05) 0%, rgba(210, 216, 222, 0) 70%);
+    }
+    .grain {
+      position: fixed; inset: 0; pointer-events: none; z-index: 2; opacity: .5;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.86' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='matrix' values='0 0 0 0 0.91 0 0 0 0 0.92 0 0 0 0 0.94 0 0 0 0.06 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");
+    }
+    .frame-corners { position: fixed; inset: var(--pad); pointer-events: none; z-index: 3; opacity: .5; }
+    .frame-corners::before, .frame-corners::after { content: ""; position: absolute; width: 10px; height: 10px; }
+    .frame-corners::before { top: 0; left: 0; border-top: 1px solid var(--line-2); border-left: 1px solid var(--line-2); }
+    .frame-corners::after { bottom: 0; right: 0; border-bottom: 1px solid var(--line-2); border-right: 1px solid var(--line-2); }
+
+    .hud {
+      position: fixed; inset: 0; z-index: 6; display: flex; flex-direction: column;
+      justify-content: space-between; padding: var(--pad); pointer-events: none;
+      background:
+        linear-gradient(to top, rgba(11, 13, 15, .94) 0%, rgba(11, 13, 15, .6) 13%, rgba(11, 13, 15, 0) 30%),
+        linear-gradient(to bottom, rgba(11, 13, 15, .62) 0%, rgba(11, 13, 15, 0) 13%);
+    }
+    .hud-top { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; pointer-events: auto; }
+    .brand__mark { width: 24px; height: 24px; display: block; flex: none; }
+    .brand__name { font-size: 13px; font-weight: 600; letter-spacing: .2em; }
+    .brand__sub { margin-left: 4px; padding-left: 12px; border-left: 1px solid var(--line); font-size: 10.5px; letter-spacing: .16em; color: var(--grey); text-transform: uppercase; white-space: nowrap; }
+    .hud-top__right { display: flex; align-items: center; gap: 18px; }
+    .hints { display: flex; align-items: center; gap: 16px; font-size: 10px; letter-spacing: .15em; text-transform: uppercase; color: var(--grey); white-space: nowrap; }
+    .hint { display: inline-flex; align-items: center; gap: 7px; }
+    .key { display: inline-block; border: 1px solid var(--line); padding: 3px 6px 2px; font-size: 9px; letter-spacing: .14em; color: var(--mist); line-height: 1.2; }
+    .hint--touch { display: none; }
+    @media (hover: none) and (pointer: coarse) {
+      .hint--fine { display: none; }
+      .hint--touch { display: inline-flex; }
+    }
+    .hud-link {
+      pointer-events: auto; display: inline-block; text-decoration: none;
+      font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--silver);
+      border: 1px solid var(--line-2); padding: 9px 13px 8px; white-space: nowrap;
+      transition: border-color .3s var(--ease), background-color .3s var(--ease);
+    }
+    .hud-link:hover { border-color: var(--silver); background: rgba(232, 234, 237, .06); }
+
+    .hud-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
+    .title { max-width: 420px; }
+    .kicker { margin: 0 0 14px; display: flex; align-items: center; gap: 10px; font-size: 10px; letter-spacing: .19em; text-transform: uppercase; color: var(--grey); }
+    .kicker::before { content: ""; width: 26px; height: 1px; background: var(--line-2); flex: none; }
+    .title__h { margin: 0 0 14px; font-size: clamp(34px, 4.4vw, 60px); font-weight: 500; line-height: .96; letter-spacing: -.04em; color: var(--silver); }
+    .title__h em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -.015em; padding-right: .04em; }
+    .title__p { margin: 0; max-width: 35ch; font-size: 13.5px; line-height: 1.6; color: var(--mist); }
+
+    .meta { min-width: 250px; display: flex; flex-direction: column; gap: 10px; align-items: flex-end; text-align: right; }
+    .meta__now { display: flex; align-items: baseline; gap: 12px; }
+    .meta__idx { font-size: 11px; letter-spacing: .12em; color: var(--grey); font-variant-numeric: tabular-nums; }
+    .meta__name { font-size: 19px; font-weight: 500; letter-spacing: -.01em; }
+    .meta__row { display: flex; align-items: center; gap: 16px; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--grey); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .meta__row b { color: var(--silver); font-weight: 500; letter-spacing: .1em; }
+    .meta__bar { position: relative; width: 168px; height: 1px; background: var(--line); overflow: hidden; }
+    .meta__bar i { position: absolute; top: 0; left: 0; width: 26px; height: 1px; background: var(--silver); will-change: transform; }
+
+    .boot {
+      position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; pointer-events: none;
+      font-size: 10.5px; letter-spacing: .22em; text-transform: uppercase; color: var(--grey);
+      transition: opacity .5s var(--ease), visibility .5s;
+    }
+    .boot span { display: inline-flex; align-items: center; gap: 10px; }
+    .boot span::before, .boot span::after { content: ""; width: 24px; height: 1px; background: var(--line-2); }
+    .is-ready .boot { opacity: 0; visibility: hidden; }
+    .noscript { position: fixed; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; color: var(--mist); font-size: 14px; }
+
+    /* ————— CSS 3D fallback ————— */
+    .fg-stage {
+      position: fixed; inset: 0; z-index: 2; overflow: hidden;
+      perspective: 1200px; perspective-origin: 50% 50%;
+      touch-action: none; cursor: grab; opacity: 0; transition: opacity .8s var(--ease);
+    }
+    .is-ready .fg-stage { opacity: 1; }
+    .fg-stage.is-dragging { cursor: grabbing; }
+    .fg-world { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; will-change: transform; }
+    .fg-tile { position: absolute; left: 0; top: 0; width: 0; height: 0; transform-style: preserve-3d; }
+    .fg-card {
+      position: absolute; display: block; border: 1px solid rgba(232, 234, 237, .28);
+      background: #14171A; box-shadow: 0 18px 44px rgba(0, 0, 0, .5);
+      transition: transform .25s var(--ease), outline-color .25s var(--ease);
+      outline: 1px solid rgba(232, 234, 237, 0); outline-offset: 3px; cursor: pointer;
+    }
+    .fg-card img { width: 100%; height: 100%; display: block; object-fit: cover; pointer-events: none; }
+    .fg-card.is-hover { transform: scale(1.045); outline-color: rgba(232, 234, 237, .62); z-index: 5; }
+
+    /* ————— Lightbox ————— */
+    .lightbox { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: clamp(10px, 3vw, 36px); }
+    .lightbox[hidden] { display: none; }
+    .lightbox__backdrop { position: absolute; inset: 0; background: rgba(7, 9, 11, .82); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); opacity: 0; transition: opacity .28s var(--ease); }
+    .lightbox__panel {
+      position: relative; display: grid; grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr);
+      width: min(940px, 100%); max-height: min(86vh, 720px);
+      background: #14171A; border: 1px solid var(--line-2);
+      opacity: 0; transform: translateY(14px) scale(.985);
+      transition: opacity .32s var(--ease), transform .32s var(--ease);
+    }
+    .lightbox.is-open .lightbox__backdrop { opacity: 1; }
+    .lightbox.is-open .lightbox__panel { opacity: 1; transform: none; }
+    .lb-art { display: flex; align-items: center; justify-content: center; padding: clamp(14px, 2vw, 28px); background: #0E1013; border-right: 1px solid var(--line); min-height: 0; }
+    .lb-art img { display: block; width: auto; height: auto; max-width: 100%; max-height: min(68vh, 600px); aspect-ratio: 3 / 4; object-fit: contain; border: 1px solid var(--line); }
+    .lb-meta { position: relative; display: flex; flex-direction: column; padding: clamp(22px, 3vw, 40px); min-height: 0; overflow: auto; }
+    .lb-top { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: clamp(18px, 4vh, 42px); padding-right: 46px; }
+    .lb-kicker { margin: 0; font-size: 10px; letter-spacing: .19em; text-transform: uppercase; color: var(--grey); }
+    .lb-count { font-size: 10px; letter-spacing: .16em; color: var(--grey); font-variant-numeric: tabular-nums; }
+    .lb-title { margin: 0 0 14px; font-size: clamp(30px, 3.4vw, 46px); font-weight: 500; letter-spacing: -.035em; line-height: 1; }
+    .lb-desc { margin: 0; max-width: 36ch; font-size: 14.5px; line-height: 1.65; color: var(--mist); }
+    .lb-foot { margin-top: auto; padding-top: 28px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .lb-nav { display: flex; gap: 8px; }
+    .lb-btn { border: 1px solid var(--line-2); padding: 10px 14px 9px; font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--silver); transition: border-color .25s var(--ease), background-color .25s var(--ease); }
+    .lb-btn:hover { border-color: var(--silver); background: rgba(232, 234, 237, .06); }
+    .lb-close { position: absolute; top: clamp(14px, 2vw, 22px); right: clamp(14px, 2vw, 22px); width: 34px; height: 34px; border: 1px solid var(--line-2); display: grid; place-items: center; font-size: 14px; line-height: 1; color: var(--silver); background: #14171A; }
+    .lb-close:hover { border-color: var(--silver); }
+
+    /* ————— Embedded in hub (iframe) ————— */
+    .is-embed .hud { padding: 18px 22px; }
+    .is-embed .hud-foot { justify-content: flex-end; }
+    .is-embed .hud-foot .title { display: none; }
+
+    @media (max-width: 860px) {
+      .hint--fine { display: none; }
+      .hint--touch { display: inline-flex; }
+    }
+    @media (max-width: 600px) {
+      .hints { display: none; }
+      .hud-link { padding: 8px 10px 7px; font-size: 10px; }
+    }
+    @media (max-width: 720px) {
+      .brand__sub { display: none; }
+      .hud-top__right { gap: 10px; }
+      .title__p { font-size: 12.5px; max-width: 30ch; }
+      .hud-foot { flex-direction: column; align-items: flex-start; gap: 16px; }
+      .meta { align-items: flex-start; text-align: left; min-width: 0; width: 100%; gap: 8px; }
+      .meta__name { font-size: 16px; }
+      .meta__bar { width: 100%; max-width: 220px; }
+      .lightbox__panel { grid-template-columns: 1fr; max-height: 92dvh; overflow: auto; }
+      .lb-art { border-right: 0; border-bottom: 1px solid var(--line); }
+      .lb-art img { max-height: 42dvh; }
+      .lb-foot { padding-top: 22px; }
+    }
+    @media (max-height: 560px) {
+      .title__p { display: none; }
+      .title__h { font-size: clamp(26px, 4vw, 40px); margin-bottom: 8px; }
+      .kicker { margin-bottom: 8px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .stage, .fg-stage, .boot, .lightbox__backdrop, .lightbox__panel, .fg-card { transition-duration: .01ms; }
+    }
+  </style>
+</head>
+<body>
+  <canvas class="stage" data-stage aria-label="Infinite grid — 3D gallery. Drag in any direction to pan; click a card to preview."></canvas>
+  <div class="glow" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="frame-corners" aria-hidden="true"></div>
+
+  <div class="boot" aria-hidden="true"><span>Loading field</span></div>
+
+  <div class="hud">
+    <header class="hud-top">
+      <a class="brand" href="../index.html" aria-label="ORBITAL — back to index">
+        <svg class="brand__mark" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <ellipse cx="14" cy="14" rx="12" ry="5" transform="rotate(-28 14 14)" stroke="currentColor" stroke-width="1.2"/>
+          <circle cx="14" cy="14" r="4.2" stroke="currentColor" stroke-width="1.2"/>
+          <circle cx="22.6" cy="8.4" r="1.9" fill="currentColor"/>
+        </svg>
+        <span class="brand__name">ORBITAL</span>
+        <span class="brand__sub">02 — Infinite Grid</span>
+      </a>
+      <div class="hud-top__right">
+        <div class="hints" aria-hidden="true">
+          <span class="hint hint--fine"><span class="key">Drag</span> pan</span>
+          <span class="hint hint--fine"><span class="key">Wheel</span> glide</span>
+          <span class="hint hint--fine"><span class="key">Click</span> preview</span>
+          <span class="hint hint--touch"><span class="key">Drag</span> pan · <span class="key">Tap</span> preview</span>
+        </div>
+        <a class="hud-link" href="../index.html" data-index-link>Index ↗</a>
+      </div>
+    </header>
+
+    <footer class="hud-foot">
+      <div class="title">
+        <p class="kicker">Module 02 — Three.js · GLSL Distortion</p>
+        <h1 class="title__h">Infinite <em>grid</em></h1>
+        <p class="title__p">An endless field of studies. Pan in any direction — the faster you move, the more the frame bends; release and let it coast.</p>
+      </div>
+      <div class="meta" aria-live="polite">
+        <div class="meta__now"><span class="meta__idx" data-now-idx>∞</span><span class="meta__name" data-now-name>Infinite field</span></div>
+        <div class="meta__row"><span data-now-tag>Drag to pan</span><span class="meta__count">X <b data-coord-x>+0000</b> · Y <b data-coord-y>+0000</b></span></div>
+        <div class="meta__bar" aria-hidden="true"><i data-progress></i></div>
+      </div>
+    </footer>
+  </div>
+
+  <div class="lightbox" data-lightbox hidden role="dialog" aria-modal="true" aria-labelledby="lb-title">
+    <div class="lightbox__backdrop" data-lb-close></div>
+    <div class="lightbox__panel">
+      <div class="lb-art"><img data-lb-img src="" alt=""></div>
+      <div class="lb-meta">
+        <button class="lb-close" type="button" data-lb-close aria-label="Close preview">✕</button>
+        <div class="lb-top">
+          <p class="lb-kicker" data-lb-kicker>Study 01 — Ring 01</p>
+          <span class="lb-count" data-lb-count>01 / 12</span>
+        </div>
+        <h2 class="lb-title" id="lb-title" data-lb-title>Eclipse</h2>
+        <p class="lb-desc" data-lb-desc></p>
+        <div class="lb-foot">
+          <div class="lb-nav">
+            <button class="lb-btn" type="button" data-lb-prev>← Prev</button>
+            <button class="lb-btn" type="button" data-lb-next>Next →</button>
+          </div>
+          <span class="lb-kicker" aria-hidden="true">ORBITAL / 02</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <noscript><div class="noscript">ORBITAL needs JavaScript to run the 3D gallery. Enable it, or open <code>modules/02-infinite-grid.html</code> in a modern browser.</div></noscript>
+
+  <script src="../vendor/three.min.js"></script>
+  <script>
+  (function () {
+    'use strict';
+
+    /* ————— Content model: swap these for your own work ————— */
+    var STUDIES = [
+      { n: '01', file: '01-eclipse.svg',       title: 'Eclipse',       tag: 'Ring 01',  desc: 'A single sphere rests against its tilted orbit — the first study in the ring, where light falls off across the horizon.' },
+      { n: '02', file: '02-meridian.svg',      title: 'Meridian',      tag: 'Grid 02',  desc: 'Longitude lines wrap a hollow centre while one small body anchors the base of the frame.' },
+      { n: '03', file: '03-moire-grid.svg',    title: 'Moiré Field',   tag: 'Grid 03',  desc: 'Two line systems interfere beneath a brushed sphere, turning a flat field into a pulsing surface.' },
+      { n: '04', file: '04-arcs.svg',          title: 'Track Arc',     tag: 'Ring 04',  desc: 'Concentric radial tracks measure distance from a single corner of the plate.' },
+      { n: '05', file: '05-rings-stack.svg',   title: 'Stack',         tag: 'Ring 05',  desc: 'Nine orbit levels climb like a section drawing, each one lighter than the last.' },
+      { n: '06', file: '06-horizon.svg',       title: 'Horizon',       tag: 'Plane 06', desc: 'Half light, half shadow — a sphere split by one precise rule.' },
+      { n: '07', file: '07-satellite.svg',     title: 'Satellite',     tag: 'Ring 07',  desc: 'A small body travels a dashed transfer orbit toward a waiting centre.' },
+      { n: '08', file: '08-lissajous.svg',     title: 'Lissajous',     tag: 'Trace 08', desc: 'Two phases cross at forty-five degrees and settle into a doubled loop.' },
+      { n: '09', file: '09-column.svg',        title: 'Column',        tag: 'Form 09',  desc: 'A brushed-metal column stands on a survey grid, catching light on one edge.' },
+      { n: '10', file: '10-portal.svg',        title: 'Portal',        tag: 'Plane 10', desc: 'Nested frames step inward at a steady ratio toward a single point.' },
+      { n: '11', file: '11-scan.svg',          title: 'Scan Band',     tag: 'Trace 11', desc: 'A polished band cuts through a tick-marked scan line at twenty-four degrees.' },
+      { n: '12', file: '12-conjunction.svg',   title: 'Conjunction',   tag: 'Ring 12',  desc: 'Two bodies share one orbital plane at different depths, linked by a dashed sight line.' }
+    ];
+
+    /* ————— Grid geometry (world units) ————— */
+    var COLS = 4, ROWS = 3;
+    var CELL_W = 1.9, CELL_H = 2.4;
+    var CARD_W = 1.4, CARD_H = CARD_W / 0.75;
+    var TW = COLS * CELL_W, TH = ROWS * CELL_H;
+
+    var root = document.documentElement;
+    var params = new URLSearchParams(location.search);
+    var EMBED = params.get('embed') === '1';
+    var FORCED_FALLBACK = params.get('fallback') === '1';
+    var REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    var state = window.__ORBITAL__ = {
+      module: '02-infinite-grid', mode: 'pending', webgl: false, ready: false, frames: 0,
+      pan: { x: 0.45, y: 0.35 }, vel: { x: 0, y: 0 }, hover: -1, lightbox: -1,
+      reduced: REDUCED, fallbackForced: FORCED_FALLBACK, embed: EMBED
+    };
+
+    /* ————— DOM ————— */
+    var canvas = document.querySelector('[data-stage]');
+    var indexLink = document.querySelector('[data-index-link]');
+    var elNowIdx = document.querySelector('[data-now-idx]');
+    var elNowName = document.querySelector('[data-now-name]');
+    var elNowTag = document.querySelector('[data-now-tag]');
+    var elCoordX = document.querySelector('[data-coord-x]');
+    var elCoordY = document.querySelector('[data-coord-y]');
+    var elProgress = document.querySelector('[data-progress]');
+    var elBar = document.querySelector('.meta__bar');
+
+    if (EMBED) {
+      document.body.classList.add('is-embed');
+      indexLink.textContent = 'Open ↗';
+      indexLink.href = location.pathname || '../modules/02-infinite-grid.html';
+      indexLink.target = '_blank';
+      indexLink.rel = 'noopener';
+    }
+
+    /* ————— Lightbox ————— */
+    var lb = document.querySelector('[data-lightbox]');
+    var lbImg = lb.querySelector('[data-lb-img]');
+    var lbKicker = lb.querySelector('[data-lb-kicker]');
+    var lbTitle = lb.querySelector('[data-lb-title]');
+    var lbDesc = lb.querySelector('[data-lb-desc]');
+    var lbCount = lb.querySelector('[data-lb-count]');
+    var lbCloseBtn = lb.querySelector('.lb-close');
+    var lbHideTimer = null, lastFocusEl = null;
+
+    function pad2(n) { return (n < 10 ? '0' : '') + n; }
+
+    function showLightbox(i) {
+      var s = STUDIES[i];
+      state.lightbox = i;
+      lbImg.src = '../assets/cards/' + s.file;
+      lbImg.alt = s.title + ' — abstract study ' + s.n;
+      lbKicker.textContent = 'Study ' + s.n + ' — ' + s.tag;
+      lbTitle.textContent = s.title;
+      lbDesc.textContent = s.desc;
+      lbCount.textContent = s.n + ' / ' + pad2(STUDIES.length);
+      clearTimeout(lbHideTimer);
+      if (lb.hidden) { lb.hidden = false; lb.getBoundingClientRect(); }
+      requestAnimationFrame(function () { lb.classList.add('is-open'); });
+      lbCloseBtn.focus({ preventScroll: true });
+    }
+    function openLightbox(i) {
+      if (state.lightbox >= 0) { showLightbox(i); return; }
+      lastFocusEl = document.activeElement;
+      showLightbox(i);
+    }
+    function closeLightbox() {
+      state.lightbox = -1;
+      lb.classList.remove('is-open');
+      clearTimeout(lbHideTimer);
+      lbHideTimer = setTimeout(function () {
+        if (state.lightbox < 0) lb.hidden = true;
+        if (lastFocusEl && lastFocusEl.focus) { try { lastFocusEl.focus({ preventScroll: true }); } catch (e) {} }
+      }, REDUCED ? 0 : 240);
+    }
+    lb.addEventListener('click', function (e) {
+      if (e.target.closest('[data-lb-close]')) { closeLightbox(); return; }
+      if (e.target.closest('[data-lb-prev]')) { showLightbox((state.lightbox - 1 + STUDIES.length) % STUDIES.length); return; }
+      if (e.target.closest('[data-lb-next]')) { showLightbox((state.lightbox + 1) % STUDIES.length); return; }
+    });
+
+    /* ————— Pan state / physics ————— */
+    var pan = { x: 0.45, y: 0.35 };
+    var vel = { x: 0, y: 0 };
+    var view = { w: 6.2, h: 3.9 };
+    var dragging = false, moved = false, lastX = 0, lastY = 0, downX = 0, downY = 0, downT = 0;
+    var hover = -1, hoverMesh = null;
+    var trackW = 168;
+    var lastHud = { x: null, y: null, name: null };
+
+    function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+    function fmtCoord(v) {
+      var r = Math.round(v * 100);
+      var s = String(Math.abs(r));
+      while (s.length < 4) s = '0' + s;
+      return (r >= 0 ? '+' : '−') + s;
+    }
+    function setHover(i) {
+      if (hover === i) return;
+      hover = i; state.hover = i;
+    }
+    function updateHud(force) {
+      var cx = fmtCoord(pan.x), cy = fmtCoord(pan.y);
+      if (force || cx !== lastHud.x) { elCoordX.textContent = cx; lastHud.x = cx; }
+      if (force || cy !== lastHud.y) { elCoordY.textContent = cy; lastHud.y = cy; }
+      var name = hover >= 0 ? STUDIES[hover].title : 'Infinite field';
+      if (force || name !== lastHud.name) {
+        lastHud.name = name;
+        if (hover >= 0) {
+          elNowIdx.textContent = STUDIES[hover].n;
+          elNowName.textContent = STUDIES[hover].title;
+          elNowTag.textContent = STUDIES[hover].tag;
+        } else {
+          elNowIdx.textContent = '∞';
+          elNowName.textContent = 'Infinite field';
+          elNowTag.textContent = 'Drag to pan';
+        }
+      }
+      var u = ((pan.x % TW) + TW) % TW / TW;
+      var travel = Math.max(0, trackW - 26);
+      elProgress.style.transform = 'translate3d(' + (u * travel).toFixed(2) + 'px,0,0)';
+    }
+
+    function hoverFromEvent(e) {
+      if (state.lightbox >= 0) return;
+      if (mode === 'webgl') updateHoverWebGL(e);
+      else if (mode === 'fallback') updateHoverFallback(e);
+    }
+
+    function bindPointer(el) {
+      el.addEventListener('pointerdown', function (e) {
+        if (e.button !== undefined && e.button !== 0) return;
+        if (state.lightbox >= 0) return;
+        hoverFromEvent(e);
+        dragging = true; moved = false;
+        lastX = e.clientX; lastY = e.clientY; downX = e.clientX; downY = e.clientY; downT = performance.now();
+        vel.x = 0; vel.y = 0;
+        if (el.setPointerCapture) { try { el.setPointerCapture(e.pointerId); } catch (err) {} }
+        el.classList.add('is-dragging');
+      });
+      el.addEventListener('pointermove', function (e) {
+        if (dragging) {
+          var dx = e.clientX - lastX, dy = e.clientY - lastY;
+          lastX = e.clientX; lastY = e.clientY;
+          if (Math.hypot(e.clientX - downX, e.clientY - downY) > 6) moved = true;
+          var wx = dx / window.innerWidth * view.w;
+          var wy = dy / window.innerHeight * view.h;
+          pan.x -= wx; pan.y += wy;
+          vel.x = -wx; vel.y = wy;
+        } else {
+          hoverFromEvent(e);
+        }
+      });
+      function endDrag() {
+        if (!dragging) return;
+        dragging = false;
+        el.classList.remove('is-dragging');
+        if (REDUCED) { vel.x = 0; vel.y = 0; }
+        if (!moved && performance.now() - downT < 650 && hover >= 0) {
+          var idx = hover;
+          setTimeout(function () { if (idx >= 0 && state.lightbox < 0) openLightbox(idx); }, 0);
+        }
+      }
+      el.addEventListener('pointerup', endDrag);
+      el.addEventListener('pointercancel', endDrag);
+      el.addEventListener('pointerleave', function () {
+        if (dragging) return;
+        hoverMesh = null;
+        if (hoverCard) { hoverCard.classList.remove('is-hover'); hoverCard = null; }
+        setHover(-1);
+      });
+      el.addEventListener('dragstart', function (e) { e.preventDefault(); });
+      el.addEventListener('wheel', function (e) {
+        if (state.lightbox >= 0) return;
+        e.preventDefault();
+        var kx = e.deltaX * 0.0021, ky = e.deltaY * 0.0021;
+        pan.x += kx; pan.y += ky;
+        if (!REDUCED) {
+          vel.x = clamp(vel.x + kx * 0.11, -0.4, 0.4);
+          vel.y = clamp(vel.y + ky * 0.11, -0.4, 0.4);
+        }
+      }, { passive: false });
+    }
+
+    window.addEventListener('keydown', function (e) {
+      if (state.lightbox >= 0) {
+        if (e.key === 'Escape') { e.preventDefault(); closeLightbox(); }
+        else if (e.key === 'ArrowRight') { e.preventDefault(); showLightbox((state.lightbox + 1) % STUDIES.length); }
+        else if (e.key === 'ArrowLeft') { e.preventDefault(); showLightbox((state.lightbox - 1 + STUDIES.length) % STUDIES.length); }
+        return;
+      }
+      if (e.target && e.target.closest && e.target.closest('a, button')) return;
+      var panStep = 0.45;
+      if (e.key === 'ArrowRight') { e.preventDefault(); pan.x += panStep; }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); pan.x -= panStep; }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); pan.y += panStep; }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); pan.y -= panStep; }
+      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); if (hover >= 0) openLightbox(hover); }
+    });
+
+    /* ————— Mode: WebGL (Three.js + post shader) ————— */
+    var mode = 'pending';
+    var THREE_OK = !!window.THREE;
+    var renderer, scene, camera, rt, postScene, postCam, postMat;
+    var tiles = [], cardMeshes = [], textures = [], raycaster = null, pointer = null;
+    var uVelTarget = { x: 0, y: 0 };
+
+    function loadImage(src) {
+      return new Promise(function (resolve, reject) {
+        var im = new Image();
+        im.onload = function () { resolve(im); };
+        im.onerror = function () { reject(new Error('image failed: ' + src)); };
+        im.src = src;
+      });
+    }
+    function makeCardTexture(img) {
+      var cw = 600, ch = 800;
+      var cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;
+      var g = cv.getContext('2d');
+      g.fillStyle = '#14171A'; g.fillRect(0, 0, cw, ch);
+      if (img) g.drawImage(img, 0, 0, cw, ch);
+      g.strokeStyle = 'rgba(232,234,237,.30)'; g.lineWidth = 2; g.strokeRect(1, 1, cw - 2, ch - 2);
+      var tex = new THREE.CanvasTexture(cv);
+      tex.encoding = THREE.sRGBEncoding;
+      tex.minFilter = THREE.LinearFilter; tex.magFilter = THREE.LinearFilter;
+      tex.generateMipmaps = false;
+      tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
+      return tex;
+    }
+
+    var POST_VERT = [
+      'varying vec2 vUv;',
+      'void main() {',
+      '  vUv = uv;',
+      '  gl_Position = vec4(position.xy, 0.0, 1.0);',
+      '}'
+    ].join('\n');
+
+    var POST_FRAG = [
+      'precision highp float;',
+      'uniform sampler2D tDiffuse;',
+      'uniform vec2 uVel;',
+      'uniform float uAspect;',
+      'varying vec2 vUv;',
+      'void main() {',
+      '  vec2 uv = vUv;',
+      '  vec2 c = uv - 0.5;',
+      '  float speed = length(uVel);',
+      '  vec2 dir = speed > 0.00001 ? uVel / speed : vec2(0.0);',
+      '  float bend = speed * 0.62;',
+      '  float r2 = dot(c, c);',
+      '  // velocity-driven perspective bulge',
+      '  uv = 0.5 + c * (1.0 + bend * (0.22 - r2 * 1.85));',
+      '  uv -= dir * speed * 0.030 * (0.35 + r2 * 2.3);',
+      '  // gentle anamorphic squeeze along the travel direction',
+      '  float squeeze = 1.0 + bend * 0.020;',
+      '  uv = 0.5 + (uv - 0.5) * mix(1.0, squeeze, 0.5);',
+      '  float split = speed * 0.0055;',
+      '  vec3 col;',
+      '  col.r = texture2D(tDiffuse, clamp(uv + dir * split, 0.001, 0.999)).r;',
+      '  col.g = texture2D(tDiffuse, clamp(uv, 0.001, 0.999)).g;',
+      '  col.b = texture2D(tDiffuse, clamp(uv - dir * split, 0.001, 0.999)).b;',
+      '  // vignette',
+      '  vec2 vc = c * vec2(min(uAspect, 1.7), 1.0);',
+      '  float vig = smoothstep(0.98, 0.30, length(vc));',
+      '  col *= mix(0.46, 1.0, vig);',
+      '  gl_FragColor = vec4(col, 1.0);',
+      '}'
+    ].join('\n');
+
+    function initWebGL() {
+      if (FORCED_FALLBACK || !THREE_OK || location.protocol === 'file:') return false;
+      try {
+        renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
+      } catch (e) { return false; }
+      if (!renderer || !renderer.getContext()) return false;
+
+      renderer.setClearColor(0x0E1013, 1);
+      renderer.outputEncoding = THREE.sRGBEncoding;
+
+      scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0x0E1013, 0.016);
+      camera = new THREE.PerspectiveCamera(34, 1, 0.1, 120);
+      raycaster = new THREE.Raycaster();
+      pointer = new THREE.Vector2(-9, -9);
+
+      // Render target for the post distortion pass
+      rt = new THREE.WebGLRenderTarget(2, 2, {
+        minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter,
+        format: THREE.RGBAFormat, stencilBuffer: false, depthBuffer: true
+      });
+      rt.texture.encoding = THREE.sRGBEncoding;
+      rt.texture.generateMipmaps = false;
+
+      postScene = new THREE.Scene();
+      postCam = new THREE.Camera();
+      postMat = new THREE.ShaderMaterial({
+        uniforms: {
+          tDiffuse: { value: rt.texture },
+          uVel: { value: new THREE.Vector2(0, 0) },
+          uAspect: { value: 1 }
+        },
+        vertexShader: POST_VERT,
+        fragmentShader: POST_FRAG,
+        depthTest: false,
+        depthWrite: false
+      });
+      postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), postMat));
+
+      // Card geometry + outline
+      var cardGeo = new THREE.PlaneGeometry(CARD_W, CARD_H);
+      var fx = CARD_W / 2 + 0.035, fy = CARD_H / 2 + 0.035;
+      var frameGeo = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(-fx, -fy, 0), new THREE.Vector3(fx, -fy, 0),
+        new THREE.Vector3(fx, fy, 0), new THREE.Vector3(-fx, fy, 0)
+      ]);
+
+      // 9 wrapping tiles, each with 12 cards (studies rotated per tile so seams never repeat the same neighbour)
+      var tileLayout = [];
+      for (var tj = -1; tj <= 1; tj++) {
+        for (var ti = -1; ti <= 1; ti++) {
+          var g = new THREE.Group();
+          g.userData.baseX = ti * TW;
+          g.userData.baseY = tj * TH;
+          scene.add(g);
+          tileLayout.push(g);
+        }
+      }
+
+      mode = 'webgl';
+      state.mode = 'webgl';
+      state.webgl = true;
+
+      var jobs = STUDIES.map(function (s) {
+        return loadImage('../assets/cards/' + s.file).catch(function () { return null; });
+      });
+      Promise.all(jobs).then(function (imgs) {
+        textures = imgs.map(makeCardTexture);
+        var mats = textures.map(function (t) {
+          return new THREE.MeshBasicMaterial({ map: t, fog: true });
+        });
+        tileLayout.forEach(function (g, tIdx) {
+          var shift = (tIdx * 5 + 2) % STUDIES.length;
+          for (var r = 0; r < ROWS; r++) {
+            for (var c = 0; c < COLS; c++) {
+              var k = (c + r * COLS + shift) % STUDIES.length;
+              var mesh = new THREE.Mesh(cardGeo, mats[k]);
+              mesh.position.set((c - (COLS - 1) / 2) * CELL_W, ((ROWS - 1) / 2 - r) * CELL_H, 0);
+              mesh.userData = { study: k, tile: tIdx, s: 1, o: 0.15 };
+              g.add(mesh);
+              var frame = new THREE.LineLoop(frameGeo, new THREE.LineBasicMaterial({ color: 0xE8EAED, transparent: true, opacity: 0.15 }));
+              frame.position.z = 0.004;
+              mesh.add(frame);
+              mesh.userData.frame = frame;
+              cardMeshes.push(mesh);
+            }
+          }
+          tiles.push(g);
+        });
+        resizeWebGL();
+        bindPointer(canvas);
+        updateHud(true);
+        state.ready = true;
+        root.classList.add('is-ready');
+      });
+      return true;
+    }
+
+    function resizeWebGL() {
+      if (mode !== 'webgl' || !renderer) return;
+      var w = window.innerWidth, h = window.innerHeight;
+      var aspect = w / h;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(w, h, false);
+      var desiredW = aspect < 0.85 ? 4.6 : (aspect < 1.15 ? 5.4 : 6.2);
+      if (aspect > 1.9) desiredW = Math.max(desiredW, 3.5 * aspect);
+      var z = desiredW / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * aspect);
+      camera.aspect = aspect;
+      camera.position.set(0, 0, z);
+      camera.lookAt(0, 0, 0);
+      camera.updateProjectionMatrix();
+      view.w = desiredW;
+      view.h = desiredW / aspect;
+      var dpr = renderer.getPixelRatio();
+      rt.setSize(Math.round(w * dpr), Math.round(h * dpr));
+      postMat.uniforms.uAspect.value = aspect;
+    }
+
+    function updateHoverWebGL(e) {
+      if (mode !== 'webgl' || state.lightbox >= 0 || !state.ready) return;
+      var rect = canvas.getBoundingClientRect();
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      var hits = raycaster.intersectObjects(cardMeshes, false);
+      if (hits.length) {
+        var m = hits[0].object;
+        hoverMesh = m;
+        setHover(m.userData.study);
+        if (canvas.style.cursor !== 'pointer') canvas.style.cursor = 'pointer';
+      } else {
+        hoverMesh = null;
+        setHover(-1);
+        if (!dragging && canvas.style.cursor !== 'grab') canvas.style.cursor = 'grab';
+      }
+    }
+
+    function applyTileWrap() {
+      var nX = Math.floor(pan.x / TW + 0.5), nY = Math.floor(pan.y / TH + 0.5);
+      var fracX = pan.x - nX * TW, fracY = pan.y - nY * TH;
+      for (var i = 0; i < tiles.length; i++) {
+        var g = tiles[i];
+        var di = (i % 3) - 1, dj = Math.floor(i / 3) - 1;
+        g.position.x = di * TW - fracX;
+        g.position.y = dj * TH - fracY;
+      }
+    }
+
+    function renderWebGL(t, k) {
+      applyTileWrap();
+      var dt = k / 60;
+
+      // Hover scale / outline smoothing
+      for (var i = 0; i < cardMeshes.length; i++) {
+        var m = cardMeshes[i], u = m.userData;
+        var target = (m === hoverMesh && !dragging) ? 1.045 : 1;
+        if (REDUCED) target = 1;
+        u.s += (target - u.s) * Math.min(1, 0.16 * k);
+        m.scale.setScalar(u.s);
+        var oTarget = (m === hoverMesh && !dragging) ? 0.8 : 0.15;
+        u.o += (oTarget - u.o) * Math.min(1, 0.16 * k);
+        u.frame.material.opacity = u.o;
+      }
+
+      // Distortion target from pan velocity
+      if (REDUCED) { uVelTarget.x = 0; uVelTarget.y = 0; }
+      else {
+        uVelTarget.x = clamp(vel.x / view.w * 5.2, -0.42, 0.42);
+        uVelTarget.y = clamp(vel.y / view.h * 5.2, -0.42, 0.42);
+      }
+      var uv = postMat.uniforms.uVel.value;
+      uv.x += (uVelTarget.x - uv.x) * Math.min(1, 0.14 * k);
+      uv.y += (uVelTarget.y - uv.y) * Math.min(1, 0.14 * k);
+      state.distortX = uv.x; state.distortY = uv.y;
+
+      renderer.setRenderTarget(rt);
+      renderer.render(scene, camera);
+      renderer.setRenderTarget(null);
+      renderer.render(postScene, postCam);
+
+      updateHud(false);
+    }
+
+    /* ————— Mode: CSS 3D fallback ————— */
+    var fgStage = null, fgWorld = null, fgTiles = [], fgCards = [], fgSC = 180;
+
+    function initFallback(reason) {
+      mode = 'fallback';
+      state.mode = 'fallback';
+      state.webgl = false;
+      state.fallbackReason = reason || 'unsupported';
+      root.classList.add('is-fallback');
+      canvas.style.display = 'none';
+
+      fgStage = document.createElement('div');
+      fgStage.className = 'fg-stage';
+      fgStage.setAttribute('role', 'group');
+      fgStage.setAttribute('aria-label', 'Infinite grid gallery — CSS 3D fallback');
+      fgWorld = document.createElement('div');
+      fgWorld.className = 'fg-world';
+      for (var t = 0; t < 9; t++) {
+        var tg = document.createElement('div');
+        tg.className = 'fg-tile';
+        tg.dataset.tile = String(t);
+        var shift = (t * 5 + 2) % STUDIES.length;
+        for (var r = 0; r < ROWS; r++) {
+          for (var c = 0; c < COLS; c++) {
+            var k = (c + r * COLS + shift) % STUDIES.length;
+            var s = STUDIES[k];
+            var el = document.createElement('div');
+            el.className = 'fg-card';
+            el.dataset.study = String(k);
+            el.setAttribute('role', 'button');
+            if (t === 4) el.setAttribute('tabindex', '0');
+            el.setAttribute('aria-label', s.title + ' — open preview');
+            var img = document.createElement('img');
+            img.src = '../assets/cards/' + s.file; img.alt = ''; img.draggable = false; img.loading = 'lazy';
+            el.appendChild(img);
+            tg.appendChild(el);
+            fgCards.push(el);
+            el.addEventListener('keydown', function (ev) {
+              if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openLightbox(parseInt(ev.currentTarget.dataset.study, 10)); }
+            });
+          }
+        }
+        fgWorld.appendChild(tg);
+        fgTiles.push(tg);
+      }
+      fgStage.appendChild(fgWorld);
+      document.body.insertBefore(fgStage, document.querySelector('.hud'));
+      fitFallback();
+      bindPointer(fgStage);
+      updateHud(true);
+      state.ready = true;
+      root.classList.add('is-ready');
+    }
+
+    function fitFallback() {
+      if (mode !== 'fallback' || !fgStage) return;
+      var w = window.innerWidth, h = window.innerHeight;
+      var aspect = w / h;
+      var desiredW = aspect < 0.85 ? 4.6 : (aspect < 1.15 ? 5.4 : 6.2);
+      if (aspect > 1.9) desiredW = Math.max(desiredW, 3.5 * aspect);
+      view.w = desiredW; view.h = desiredW / aspect;
+      fgSC = w / desiredW;
+      fgStage.style.perspective = (aspect < 0.85 ? 900 : 1320) + 'px';
+
+      var cw = CARD_W * fgSC, ch = CARD_H * fgSC;
+      fgCards.forEach(function (el, idx) {
+        var r = Math.floor(idx / COLS) % ROWS, c = idx % COLS;
+        el.style.width = cw.toFixed(1) + 'px';
+        el.style.height = ch.toFixed(1) + 'px';
+        el.style.left = ((c - (COLS - 1) / 2) * CELL_W * fgSC - cw / 2).toFixed(1) + 'px';
+        el.style.top = (((ROWS - 1) / 2 - r) * CELL_H * fgSC - ch / 2).toFixed(1) + 'px';
+      });
+    }
+
+    function updateHoverFallback(e) {
+      var el = document.elementFromPoint(e.clientX, e.clientY);
+      var card = el && el.closest ? el.closest('.fg-card') : null;
+      if (hoverCard && hoverCard !== card) hoverCard.classList.remove('is-hover');
+      hoverCard = card || null;
+      if (hoverCard) {
+        hoverCard.classList.add('is-hover');
+        setHover(parseInt(hoverCard.dataset.study, 10));
+      } else {
+        setHover(-1);
+      }
+    }
+    var hoverCard = null;
+
+    function renderFallback(t, k) {
+      var nX = Math.floor(pan.x / TW + 0.5), nY = Math.floor(pan.y / TH + 0.5);
+      var fracX = pan.x - nX * TW, fracY = pan.y - nY * TH;
+      for (var i = 0; i < fgTiles.length; i++) {
+        var di = (i % 3) - 1, dj = Math.floor(i / 3) - 1;
+        var x = (di * TW - fracX) * fgSC;
+        var y = -(dj * TH - fracY) * fgSC;
+        fgTiles[i].style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)';
+      }
+      var tiltX = REDUCED ? 8 : clamp(8 - vel.y * 38, 2, 15);
+      var tiltY = REDUCED ? 0 : clamp(-vel.x * 38, -6, 6);
+      fgWorld.style.transform = 'rotateX(' + tiltX.toFixed(2) + 'deg) rotateY(' + tiltY.toFixed(2) + 'deg)';
+      updateHud(false);
+    }
+
+    /* ————— Main loop ————— */
+    var lastT = performance.now();
+    function tick(t) {
+      var dt = Math.min((t - lastT) / 1000, 0.05);
+      lastT = t;
+      var k = dt * 60;
+
+      if (!dragging) {
+        pan.x += vel.x * k;
+        pan.y += vel.y * k;
+        var decay = Math.pow(REDUCED ? 0.6 : 0.938, k);
+        vel.x *= decay; vel.y *= decay;
+        if (Math.abs(vel.x) < 0.00003) vel.x = 0;
+        if (Math.abs(vel.y) < 0.00003) vel.y = 0;
+        if (REDUCED) { vel.x = 0; vel.y = 0; }
+      }
+      state.pan.x = pan.x; state.pan.y = pan.y;
+      state.vel.x = vel.x; state.vel.y = vel.y;
+
+      if (mode === 'webgl' && state.ready) renderWebGL(t, k);
+      else if (mode === 'fallback' && state.ready) renderFallback(t, k);
+
+      state.frames++;
+      requestAnimationFrame(tick);
+    }
+
+    window.addEventListener('resize', function () {
+      trackW = elBar.clientWidth || 168;
+      if (mode === 'webgl') resizeWebGL();
+      else if (mode === 'fallback') fitFallback();
+    });
+
+    /* ————— Boot ————— */
+    trackW = elBar.clientWidth || 168;
+    var webglStarted = initWebGL();
+    if (!webglStarted) {
+      initFallback(FORCED_FALLBACK ? 'forced' : (location.protocol === 'file:' ? 'file-protocol' : (THREE_OK ? 'webgl-unavailable' : 'three-missing')));
+    }
+    requestAnimationFrame(function (t) { lastT = t; tick(t); });
+
+    setTimeout(function () {
+      if (!state.ready && mode === 'fallback') { state.ready = true; root.classList.add('is-ready'); }
+    }, 2500);
+  })();
+  </script>
+</body>
+</html>

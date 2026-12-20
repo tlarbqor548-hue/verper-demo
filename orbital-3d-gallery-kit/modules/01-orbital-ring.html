@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ORBITAL 01 — Orbital Ring Gallery</title>
+  <meta name="description" content="Orbital Ring — a Three.js 3D carousel gallery with drag and scroll inertia, hover tilt and focus scale. Module 01 of the ORBITAL gallery kit.">
+  <meta name="theme-color" content="#0E1013">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/fonts.css">
+  <style>
+    :root {
+      --ink: #14171A;
+      --ink-deep: #0E1013;
+      --slate: #1B1F24;
+      --steel: #262C33;
+      --silver: #E8EAED;
+      --mist: #B9BFC6;
+      --grey: #858C95;
+      --dim: #5C636C;
+      --line: rgba(232, 234, 237, .16);
+      --line-2: rgba(232, 234, 237, .34);
+      --line-3: rgba(232, 234, 237, .62);
+      --sans: 'Space Grotesk', 'Helvetica Neue', Arial, sans-serif;
+      --serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+      --ease: cubic-bezier(.22, .61, .36, 1);
+      --pad: clamp(16px, 2.2vw, 32px);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: var(--ink-deep);
+      color: var(--silver);
+      font-family: var(--sans);
+      font-weight: 400;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    a { color: inherit; }
+    button { font-family: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+    :focus-visible { outline: 1px solid var(--silver); outline-offset: 3px; }
+
+    /* ————— Stage ————— */
+    .stage {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+      cursor: grab;
+      opacity: 0;
+      transition: opacity .8s var(--ease);
+    }
+    .is-ready .stage { opacity: 1; }
+    .stage.is-dragging { cursor: grabbing; }
+    .glow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(58% 64% at 56% 46%, rgba(210, 216, 222, .085) 0%, rgba(210, 216, 222, 0) 68%),
+        radial-gradient(110% 100% at 50% 50%, rgba(0, 0, 0, 0) 58%, rgba(0, 0, 0, .5) 100%);
+      z-index: 1;
+    }
+    .grain {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      opacity: .5;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.86' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='matrix' values='0 0 0 0 0.91 0 0 0 0 0.92 0 0 0 0 0.94 0 0 0 0.06 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");
+    }
+    .frame-corners { position: fixed; inset: var(--pad); pointer-events: none; z-index: 3; opacity: .5; }
+    .frame-corners::before, .frame-corners::after {
+      content: ""; position: absolute; width: 10px; height: 10px;
+    }
+    .frame-corners::before { top: 0; left: 0; border-top: 1px solid var(--line-2); border-left: 1px solid var(--line-2); }
+    .frame-corners::after { bottom: 0; right: 0; border-bottom: 1px solid var(--line-2); border-right: 1px solid var(--line-2); }
+
+    /* ————— HUD ————— */
+    .hud {
+      position: fixed;
+      inset: 0;
+      z-index: 6;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: var(--pad);
+      pointer-events: none;
+      background: linear-gradient(to top, rgba(11, 13, 15, .72) 0%, rgba(11, 13, 15, .28) 15%, rgba(11, 13, 15, 0) 30%);
+    }
+    .hud-top { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; pointer-events: auto; }
+    .brand__mark { width: 24px; height: 24px; display: block; flex: none; }
+    .brand__name { font-size: 13px; font-weight: 600; letter-spacing: .2em; }
+    .brand__sub { margin-left: 4px; padding-left: 12px; border-left: 1px solid var(--line); font-size: 10.5px; letter-spacing: .16em; color: var(--grey); text-transform: uppercase; white-space: nowrap; }
+    .hud-top__right { display: flex; align-items: center; gap: 18px; }
+    .hints { display: flex; align-items: center; gap: 16px; font-size: 10px; letter-spacing: .15em; text-transform: uppercase; color: var(--grey); white-space: nowrap; }
+    .hint { display: inline-flex; align-items: center; gap: 7px; }
+    .key { display: inline-block; border: 1px solid var(--line); padding: 3px 6px 2px; font-size: 9px; letter-spacing: .14em; color: var(--mist); line-height: 1.2; }
+    .hint--touch { display: none; }
+    @media (hover: none) and (pointer: coarse) {
+      .hint--fine { display: none; }
+      .hint--touch { display: inline-flex; }
+    }
+    .hud-link {
+      pointer-events: auto;
+      display: inline-block;
+      text-decoration: none;
+      font-size: 10.5px;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+      color: var(--silver);
+      border: 1px solid var(--line-2);
+      padding: 9px 13px 8px;
+      transition: border-color .3s var(--ease), color .3s var(--ease), background-color .3s var(--ease);
+      white-space: nowrap;
+    }
+    .hud-link:hover { border-color: var(--silver); background: rgba(232, 234, 237, .06); }
+
+    .hud-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
+    .title { max-width: 420px; }
+    .kicker {
+      margin: 0 0 14px;
+      display: flex; align-items: center; gap: 10px;
+      font-size: 10px; letter-spacing: .19em; text-transform: uppercase; color: var(--grey);
+    }
+    .kicker::before { content: ""; width: 26px; height: 1px; background: var(--line-2); flex: none; }
+    .title__h {
+      margin: 0 0 14px;
+      font-size: clamp(34px, 4.4vw, 60px);
+      font-weight: 500;
+      line-height: .96;
+      letter-spacing: -.04em;
+      color: var(--silver);
+    }
+    .title__h em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -.015em; padding-right: .04em; }
+    .title__p { margin: 0; max-width: 34ch; font-size: 13.5px; line-height: 1.6; color: var(--mist); }
+
+    .meta { min-width: 210px; display: flex; flex-direction: column; gap: 10px; align-items: flex-end; text-align: right; }
+    .meta__now { display: flex; align-items: baseline; gap: 12px; }
+    .meta__idx { font-size: 11px; letter-spacing: .12em; color: var(--grey); font-variant-numeric: tabular-nums; }
+    .meta__name { font-size: 19px; font-weight: 500; letter-spacing: -.01em; }
+    .meta__row { display: flex; align-items: center; gap: 14px; font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--grey); font-variant-numeric: tabular-nums; }
+    .meta__count b { color: var(--silver); font-weight: 500; }
+    .meta__bar { position: relative; width: 168px; height: 1px; background: var(--line); overflow: hidden; }
+    .meta__bar i { position: absolute; top: 0; left: 0; width: 26px; height: 1px; background: var(--silver); will-change: transform; }
+
+    /* ————— Boot / noscript ————— */
+    .boot {
+      position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; pointer-events: none;
+      font-size: 10.5px; letter-spacing: .22em; text-transform: uppercase; color: var(--grey);
+      transition: opacity .5s var(--ease), visibility .5s;
+    }
+    .boot span { display: inline-flex; align-items: center; gap: 10px; }
+    .boot span::before, .boot span::after { content: ""; width: 24px; height: 1px; background: var(--line-2); }
+    .is-ready .boot { opacity: 0; visibility: hidden; }
+    .noscript { position: fixed; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; color: var(--mist); font-size: 14px; }
+
+    /* ————— CSS 3D fallback ————— */
+    .is-fallback .glow { background: radial-gradient(60% 66% at 54% 46%, rgba(210, 216, 222, .09) 0%, rgba(210, 216, 222, 0) 68%), radial-gradient(110% 100% at 50% 50%, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, .55) 100%); }
+    .fr-stage {
+      position: fixed; inset: 0; z-index: 2;
+      display: flex; align-items: center; justify-content: center;
+      perspective: 1500px; perspective-origin: 50% 46%;
+      touch-action: none; cursor: grab; overflow: hidden;
+      opacity: 0; transition: opacity .8s var(--ease);
+    }
+    .is-ready .fr-stage { opacity: 1; }
+    .fr-stage.is-dragging { cursor: grabbing; }
+    .fr-ring { position: relative; width: 0; height: 0; transform-style: preserve-3d; }
+    .fr-card {
+      position: absolute; left: calc(var(--cw) / -2); top: calc(var(--ch) / -2);
+      width: var(--cw); height: var(--ch);
+      transform-style: preserve-3d; will-change: transform, opacity; cursor: pointer;
+      background: transparent; border: 0; padding: 0;
+    }
+    .fr-card:focus-visible { outline: none; }
+    .fr-card:focus-visible .fr-inner { outline: 1px solid var(--silver); outline-offset: 4px; }
+    .fr-inner { width: 100%; height: 100%; background: #14171A; box-shadow: 0 34px 70px rgba(0, 0, 0, .55); }
+    .fr-inner img { width: 100%; height: 100%; display: block; object-fit: cover; border: 1px solid rgba(232, 234, 237, .28); }
+
+    /* ————— Lightbox ————— */
+    .lightbox { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: clamp(10px, 3vw, 36px); }
+    .lightbox[hidden] { display: none; }
+    .lightbox__backdrop { position: absolute; inset: 0; background: rgba(7, 9, 11, .82); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); opacity: 0; transition: opacity .28s var(--ease); }
+    .lightbox__panel {
+      position: relative;
+      display: grid; grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr);
+      width: min(940px, 100%); max-height: min(86vh, 720px);
+      background: #14171A; border: 1px solid var(--line-2);
+      opacity: 0; transform: translateY(14px) scale(.985);
+      transition: opacity .32s var(--ease), transform .32s var(--ease);
+    }
+    .lightbox.is-open .lightbox__backdrop { opacity: 1; }
+    .lightbox.is-open .lightbox__panel { opacity: 1; transform: none; }
+    .lb-art { display: flex; align-items: center; justify-content: center; padding: clamp(14px, 2vw, 28px); background: #0E1013; border-right: 1px solid var(--line); min-height: 0; }
+    .lb-art img { display: block; width: auto; height: auto; max-width: 100%; max-height: min(68vh, 600px); aspect-ratio: 3 / 4; object-fit: contain; border: 1px solid var(--line); }
+    .lb-meta { position: relative; display: flex; flex-direction: column; padding: clamp(22px, 3vw, 40px); min-height: 0; overflow: auto; }
+    .lb-top { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: clamp(18px, 4vh, 42px); }
+    .lb-kicker { margin: 0; font-size: 10px; letter-spacing: .19em; text-transform: uppercase; color: var(--grey); }
+    .lb-count { font-size: 10px; letter-spacing: .16em; color: var(--grey); font-variant-numeric: tabular-nums; }
+    .lb-title { margin: 0 0 14px; font-size: clamp(30px, 3.4vw, 46px); font-weight: 500; letter-spacing: -.035em; line-height: 1; }
+    .lb-desc { margin: 0; max-width: 36ch; font-size: 14.5px; line-height: 1.65; color: var(--mist); }
+    .lb-foot { margin-top: auto; padding-top: 28px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .lb-nav { display: flex; gap: 8px; }
+    .lb-btn {
+      border: 1px solid var(--line-2); padding: 10px 14px 9px;
+      font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--silver);
+      transition: border-color .25s var(--ease), background-color .25s var(--ease);
+    }
+    .lb-btn:hover { border-color: var(--silver); background: rgba(232, 234, 237, .06); }
+    .lb-close { position: absolute; top: clamp(14px, 2vw, 22px); right: clamp(14px, 2vw, 22px); width: 34px; height: 34px; border: 1px solid var(--line-2); display: grid; place-items: center; font-size: 14px; line-height: 1; color: var(--silver); background: #14171A; }
+    .lb-close:hover { border-color: var(--silver); }
+    .lb-top { padding-right: 46px; }
+
+    /* ————— Embedded in hub (iframe) ————— */
+    .is-embed .hud { padding: 18px 22px; }
+    .is-embed .hud-foot { justify-content: flex-end; }
+    .is-embed .hud-foot .title { display: none; }
+
+    /* ————— Responsive ————— */
+    @media (max-width: 860px) {
+      .hint--fine { display: none; }
+      .hint--touch { display: inline-flex; }
+    }
+    @media (max-width: 600px) {
+      .hints { display: none; }
+      .hud-link { padding: 8px 10px 7px; font-size: 10px; }
+    }
+    @media (max-width: 720px) {
+      .brand__sub { display: none; }
+      .hud-top__right { gap: 10px; }
+      .title__p { font-size: 12.5px; max-width: 30ch; }
+      .hud-foot { flex-direction: column; align-items: flex-start; gap: 16px; }
+      .meta { align-items: flex-start; text-align: left; min-width: 0; width: 100%; gap: 8px; }
+      .meta__name { font-size: 16px; }
+      .meta__bar { width: 100%; max-width: 220px; }
+      .lightbox__panel { grid-template-columns: 1fr; max-height: 92dvh; overflow: auto; }
+      .lb-art { border-right: 0; border-bottom: 1px solid var(--line); }
+      .lb-art img { max-height: 42dvh; }
+      .lb-foot { padding-top: 22px; }
+    }
+    @media (max-height: 560px) {
+      .title__p { display: none; }
+      .title__h { font-size: clamp(26px, 4vw, 40px); margin-bottom: 8px; }
+      .kicker { margin-bottom: 8px; }
+      .hud-foot { align-items: flex-end; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .stage, .fr-stage, .boot, .lightbox__backdrop, .lightbox__panel { transition-duration: .01ms; }
+    }
+  </style>
+</head>
+<body>
+  <canvas class="stage" data-stage aria-label="Orbital ring — 3D gallery. Drag or use arrow keys to rotate; click a card to preview."></canvas>
+  <div class="glow" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="frame-corners" aria-hidden="true"></div>
+
+  <div class="boot" aria-hidden="true"><span>Loading orbit</span></div>
+
+  <div class="hud">
+    <header class="hud-top">
+      <a class="brand" href="../index.html" aria-label="ORBITAL — back to index">
+        <svg class="brand__mark" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <ellipse cx="14" cy="14" rx="12" ry="5" transform="rotate(-28 14 14)" stroke="currentColor" stroke-width="1.2"/>
+          <circle cx="14" cy="14" r="4.2" stroke="currentColor" stroke-width="1.2"/>
+          <circle cx="22.6" cy="8.4" r="1.9" fill="currentColor"/>
+        </svg>
+        <span class="brand__name">ORBITAL</span>
+        <span class="brand__sub">01 — Orbital Ring</span>
+      </a>
+      <div class="hud-top__right">
+        <div class="hints" aria-hidden="true">
+          <span class="hint hint--fine"><span class="key">Drag</span> rotate</span>
+          <span class="hint hint--fine"><span class="key">Scroll</span> orbit</span>
+          <span class="hint hint--fine"><span class="key">Click</span> preview</span>
+          <span class="hint hint--touch"><span class="key">Drag</span> rotate · <span class="key">Tap</span> preview</span>
+        </div>
+        <a class="hud-link" href="../index.html" data-index-link>Index ↗</a>
+      </div>
+    </header>
+
+    <footer class="hud-foot">
+      <div class="title">
+        <p class="kicker">Module 01 — Three.js · Ring</p>
+        <h1 class="title__h">Orbital <em>ring</em></h1>
+        <p class="title__p">Twelve studies held in a slow orbit. Drag to spin with inertia, scroll to glide, hover a card to tilt it — click to open the preview.</p>
+      </div>
+      <div class="meta" aria-live="polite">
+        <div class="meta__now"><span class="meta__idx" data-now-idx>01</span><span class="meta__name" data-now-name>Eclipse</span></div>
+        <div class="meta__row"><span data-now-tag>Ring 01</span><span class="meta__count"><b data-count-cur>01</b> / 12</span></div>
+        <div class="meta__bar" aria-hidden="true"><i data-progress></i></div>
+      </div>
+    </footer>
+  </div>
+
+  <div class="lightbox" data-lightbox hidden role="dialog" aria-modal="true" aria-labelledby="lb-title">
+    <div class="lightbox__backdrop" data-lb-close></div>
+    <div class="lightbox__panel">
+      <div class="lb-art"><img data-lb-img src="" alt=""></div>
+      <div class="lb-meta">
+        <button class="lb-close" type="button" data-lb-close aria-label="Close preview">✕</button>
+        <div class="lb-top">
+          <p class="lb-kicker" data-lb-kicker>Study 01 — Ring 01</p>
+          <span class="lb-count" data-lb-count>01 / 12</span>
+        </div>
+        <h2 class="lb-title" id="lb-title" data-lb-title>Eclipse</h2>
+        <p class="lb-desc" data-lb-desc></p>
+        <div class="lb-foot">
+          <div class="lb-nav">
+            <button class="lb-btn" type="button" data-lb-prev>← Prev</button>
+            <button class="lb-btn" type="button" data-lb-next>Next →</button>
+          </div>
+          <span class="lb-kicker" aria-hidden="true">ORBITAL / 01</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <noscript><div class="noscript">ORBITAL needs JavaScript to run the 3D gallery. Enable it, or open <code>modules/01-orbital-ring.html</code> in a modern browser.</div></noscript>
+
+  <script src="../vendor/three.min.js"></script>
+  <script>
+  (function () {
+    'use strict';
+
+    /* ————— Content model: swap these for your own work ————— */
+    var STUDIES = [
+      { n: '01', file: '01-eclipse.svg',       title: 'Eclipse',       tag: 'Ring 01',  desc: 'A single sphere rests against its tilted orbit — the first study in the ring, where light falls off across the horizon.' },
+      { n: '02', file: '02-meridian.svg',      title: 'Meridian',      tag: 'Grid 02',  desc: 'Longitude lines wrap a hollow centre while one small body anchors the base of the frame.' },
+      { n: '03', file: '03-moire-grid.svg',    title: 'Moiré Field',   tag: 'Grid 03',  desc: 'Two line systems interfere beneath a brushed sphere, turning a flat field into a pulsing surface.' },
+      { n: '04', file: '04-arcs.svg',          title: 'Track Arc',     tag: 'Ring 04',  desc: 'Concentric radial tracks measure distance from a single corner of the plate.' },
+      { n: '05', file: '05-rings-stack.svg',   title: 'Stack',         tag: 'Ring 05',  desc: 'Nine orbit levels climb like a section drawing, each one lighter than the last.' },
+      { n: '06', file: '06-horizon.svg',       title: 'Horizon',       tag: 'Plane 06', desc: 'Half light, half shadow — a sphere split by one precise rule.' },
+      { n: '07', file: '07-satellite.svg',     title: 'Satellite',     tag: 'Ring 07',  desc: 'A small body travels a dashed transfer orbit toward a waiting centre.' },
+      { n: '08', file: '08-lissajous.svg',     title: 'Lissajous',     tag: 'Trace 08', desc: 'Two phases cross at forty-five degrees and settle into a doubled loop.' },
+      { n: '09', file: '09-column.svg',        title: 'Column',        tag: 'Form 09',  desc: 'A brushed-metal column stands on a survey grid, catching light on one edge.' },
+      { n: '10', file: '10-portal.svg',        title: 'Portal',        tag: 'Plane 10', desc: 'Nested frames step inward at a steady ratio toward a single point.' },
+      { n: '11', file: '11-scan.svg',          title: 'Scan Band',     tag: 'Trace 11', desc: 'A polished band cuts through a tick-marked scan line at twenty-four degrees.' },
+      { n: '12', file: '12-conjunction.svg',   title: 'Conjunction',   tag: 'Ring 12',  desc: 'Two bodies share one orbital plane at different depths, linked by a dashed sight line.' }
+    ];
+
+    var root = document.documentElement;
+    var params = new URLSearchParams(location.search);
+    var EMBED = params.get('embed') === '1';
+    var FORCED_FALLBACK = params.get('fallback') === '1';
+    var REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var STEP = Math.PI * 2 / STUDIES.length;
+    var CARD_ASPECT = 3 / 4;
+
+    var state = window.__ORBITAL__ = {
+      module: '01-orbital-ring', mode: 'pending', webgl: false, ready: false, frames: 0,
+      theta: 0, velocity: 0, focus: 0, hover: -1, lightbox: -1,
+      reduced: REDUCED, fallbackForced: FORCED_FALLBACK, embed: EMBED
+    };
+
+    /* ————— DOM ————— */
+    var canvas = document.querySelector('[data-stage]');
+    var indexLink = document.querySelector('[data-index-link]');
+    var elNowIdx = document.querySelector('[data-now-idx]');
+    var elNowName = document.querySelector('[data-now-name]');
+    var elNowTag = document.querySelector('[data-now-tag]');
+    var elCountCur = document.querySelector('[data-count-cur]');
+    var elProgress = document.querySelector('[data-progress]');
+    var elBar = document.querySelector('.meta__bar');
+
+    if (EMBED) {
+      document.body.classList.add('is-embed');
+      indexLink.textContent = 'Open ↗';
+      indexLink.href = location.pathname || '../modules/01-orbital-ring.html';
+      indexLink.target = '_blank';
+      indexLink.rel = 'noopener';
+    }
+
+    /* ————— Lightbox ————— */
+    var lb = document.querySelector('[data-lightbox]');
+    var lbImg = lb.querySelector('[data-lb-img]');
+    var lbKicker = lb.querySelector('[data-lb-kicker]');
+    var lbTitle = lb.querySelector('[data-lb-title]');
+    var lbDesc = lb.querySelector('[data-lb-desc]');
+    var lbCount = lb.querySelector('[data-lb-count]');
+    var lbCloseBtn = lb.querySelector('.lb-close');
+    var lbHideTimer = null;
+    var lastFocusEl = null;
+
+    function pad2(n) { return (n < 10 ? '0' : '') + n; }
+
+    function showLightbox(i) {
+      var s = STUDIES[i];
+      state.lightbox = i;
+      lbImg.src = '../assets/cards/' + s.file;
+      lbImg.alt = s.title + ' — abstract study ' + s.n;
+      lbKicker.textContent = 'Study ' + s.n + ' — ' + s.tag;
+      lbTitle.textContent = s.title;
+      lbDesc.textContent = s.desc;
+      lbCount.textContent = s.n + ' / ' + pad2(STUDIES.length);
+      clearTimeout(lbHideTimer);
+      if (lb.hidden) { lb.hidden = false; lb.getBoundingClientRect(); }
+      requestAnimationFrame(function () { lb.classList.add('is-open'); });
+      lbCloseBtn.focus({ preventScroll: true });
+    }
+    function openLightbox(i) {
+      if (state.lightbox >= 0) { showLightbox(i); return; }
+      lastFocusEl = document.activeElement;
+      showLightbox(i);
+    }
+    function closeLightbox() {
+      state.lightbox = -1;
+      lb.classList.remove('is-open');
+      clearTimeout(lbHideTimer);
+      lbHideTimer = setTimeout(function () {
+        if (state.lightbox < 0) lb.hidden = true;
+        if (lastFocusEl && lastFocusEl.focus) { try { lastFocusEl.focus({ preventScroll: true }); } catch (e) {} }
+      }, REDUCED ? 0 : 240);
+    }
+    lb.addEventListener('click', function (e) {
+      if (e.target.closest('[data-lb-close]')) { closeLightbox(); return; }
+      if (e.target.closest('[data-lb-prev]')) { showLightbox((state.lightbox - 1 + STUDIES.length) % STUDIES.length); return; }
+      if (e.target.closest('[data-lb-next]')) { showLightbox((state.lightbox + 1) % STUDIES.length); return; }
+    });
+
+    /* ————— Shared physics state ————— */
+    var theta = 0, velocity = 0, focus = 0, hover = -1;
+    var dragging = false, moved = false, lastX = 0, lastY = 0, downX = 0, downY = 0, downT = 0;
+    var lastInteract = performance.now(), idleRamp = 0, keyMode = false, keyTarget = 0;
+    var hoverUV = { x: 0.5, y: 0.5 };
+    var trackW = 168;
+
+    function wrapAngle(a) {
+      a = (a + Math.PI) % (Math.PI * 2);
+      if (a < 0) a += Math.PI * 2;
+      return a - Math.PI;
+    }
+    function smoothstep(e0, e1, x) {
+      var t = Math.min(1, Math.max(0, (x - e0) / (e1 - e0)));
+      return t * t * (3 - 2 * t);
+    }
+    function setHover(i) {
+      if (hover === i) return;
+      hover = i; state.hover = i;
+      if (mode === 'webgl') canvas.style.cursor = i >= 0 ? 'pointer' : (dragging ? 'grabbing' : 'grab');
+    }
+    function updateNow(f) {
+      var s = STUDIES[f];
+      elNowIdx.textContent = s.n;
+      elNowName.textContent = s.title;
+      elNowTag.textContent = s.tag;
+      elCountCur.textContent = s.n;
+      focus = f; state.focus = f;
+      document.title = 'ORBITAL 01 — ' + s.title + ' · Orbital Ring';
+    }
+    function updateProgress() {
+      var rel = wrapAngle(focus * STEP + theta);
+      var u = ((focus - rel / STEP) % STUDIES.length + STUDIES.length) % STUDIES.length;
+      var travel = Math.max(0, trackW - 26);
+      elProgress.style.transform = 'translate3d(' + (u / STUDIES.length * travel).toFixed(2) + 'px,0,0)';
+    }
+
+    /* ————— Pointer / wheel / keyboard ————— */
+    function hoverFromEvent(e) {
+      if (mode === 'webgl') updateHover(e);
+      else if (mode === 'fallback') updateHoverFallback(e);
+    }
+    function bindPointer(el) {
+      el.addEventListener('pointerdown', function (e) {
+        if (e.button !== undefined && e.button !== 0) return;
+        if (state.lightbox >= 0) return;
+        hoverFromEvent(e);
+        dragging = true; moved = false;
+        lastX = e.clientX; lastY = e.clientY; downX = e.clientX; downY = e.clientY; downT = performance.now();
+        velocity = 0; keyMode = false; lastInteract = performance.now(); idleRamp = 0;
+        if (el.setPointerCapture) { try { el.setPointerCapture(e.pointerId); } catch (err) {} }
+        el.classList.add('is-dragging');
+      });
+      el.addEventListener('pointermove', function (e) {
+        if (dragging) {
+          var dx = e.clientX - lastX;
+          lastX = e.clientX; lastY = e.clientY;
+          if (Math.hypot(e.clientX - downX, e.clientY - downY) > 6) moved = true;
+          var dTheta = dx * 0.0062;
+          theta += dTheta;
+          velocity = dTheta;
+          lastInteract = performance.now();
+        } else {
+          hoverFromEvent(e);
+        }
+      });
+      function endDrag(e) {
+        if (!dragging) return;
+        dragging = false;
+        el.classList.remove('is-dragging');
+        if (REDUCED) velocity = 0;
+        lastInteract = performance.now();
+        if (!moved && performance.now() - downT < 650 && hover >= 0) {
+          var idx = hover;
+          // defer past the trailing click event so the fresh backdrop does not swallow it
+          setTimeout(function () { if (idx >= 0 && state.lightbox < 0) openLightbox(idx); }, 0);
+        }
+      }
+      el.addEventListener('pointerup', endDrag);
+      el.addEventListener('pointercancel', endDrag);
+      el.addEventListener('pointerleave', function () { if (!dragging) setHover(-1); });
+      el.addEventListener('dragstart', function (e) { e.preventDefault(); });
+      el.addEventListener('wheel', function (e) {
+        if (state.lightbox >= 0) return;
+        e.preventDefault();
+        var d = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+        var add = Math.max(-0.06, Math.min(0.06, d * 0.00055));
+        if (REDUCED) {
+          theta += add * 3;
+        } else {
+          velocity = Math.max(-0.16, Math.min(0.16, velocity + add));
+        }
+        keyMode = false; lastInteract = performance.now(); idleRamp = 0;
+      }, { passive: false });
+    }
+
+    window.addEventListener('keydown', function (e) {
+      if (state.lightbox >= 0) {
+        if (e.key === 'Escape') { e.preventDefault(); closeLightbox(); }
+        else if (e.key === 'ArrowRight') { e.preventDefault(); showLightbox((state.lightbox + 1) % STUDIES.length); }
+        else if (e.key === 'ArrowLeft') { e.preventDefault(); showLightbox((state.lightbox - 1 + STUDIES.length) % STUDIES.length); }
+        return;
+      }
+      if (e.target && e.target.closest && e.target.closest('a, button')) return;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        e.preventDefault();
+        var delta = e.key === 'ArrowRight' ? -STEP : STEP;
+        if (!keyMode) { keyTarget = Math.round(theta / STEP) * STEP; keyMode = true; }
+        keyTarget += delta;
+        velocity = 0; lastInteract = performance.now(); idleRamp = 0;
+      } else if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        openLightbox(focus);
+      }
+    });
+
+    /* ————— Mode: WebGL (Three.js) ————— */
+    var mode = 'pending';
+    var renderer, scene, camera, ringGroup, cardGeo, cards = [], raycaster = null, pointer = null;
+    var dust = null, coreWire = null, innerOrbit = null;
+    var shiftX = 0.7;
+    var THREE_OK = !!window.THREE;
+    var clockLast = performance.now();
+
+    function loadImage(src) {
+      return new Promise(function (resolve, reject) {
+        var im = new Image();
+        im.onload = function () { resolve(im); };
+        im.onerror = function () { reject(new Error('image failed: ' + src)); };
+        im.src = src;
+      });
+    }
+
+    function makeCardTexture(img, study) {
+      var cw = 600, ch = 800;
+      var cv = document.createElement('canvas');
+      cv.width = cw; cv.height = ch;
+      var g = cv.getContext('2d');
+      g.fillStyle = '#14171A'; g.fillRect(0, 0, cw, ch);
+      if (img) {
+        g.drawImage(img, 0, 0, cw, ch);
+      } else {
+        g.strokeStyle = 'rgba(232,234,237,.5)'; g.lineWidth = 2;
+        g.beginPath(); g.arc(300, 400, 170, 0, Math.PI * 2); g.stroke();
+      }
+      g.strokeStyle = 'rgba(232,234,237,.30)'; g.lineWidth = 2;
+      g.strokeRect(1, 1, cw - 2, ch - 2);
+      var tex = new THREE.CanvasTexture(cv);
+      tex.encoding = THREE.sRGBEncoding;
+      tex.minFilter = THREE.LinearFilter;
+      tex.magFilter = THREE.LinearFilter;
+      tex.generateMipmaps = false;
+      tex.wrapS = tex.wrapT = THREE.ClampToEdgeWrapping;
+      return tex;
+    }
+
+    function initWebGL() {
+      if (FORCED_FALLBACK || !THREE_OK || location.protocol === 'file:') return false;
+      try {
+        renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
+      } catch (e) { return false; }
+      if (!renderer || !renderer.getContext()) return false;
+
+      renderer.setClearColor(0x0E1013, 1);
+      renderer.outputEncoding = THREE.sRGBEncoding;
+
+      scene = new THREE.Scene();
+      scene.fog = new THREE.FogExp2(0x0E1013, 0.05);
+      camera = new THREE.PerspectiveCamera(36, 1, 0.1, 80);
+      raycaster = new THREE.Raycaster();
+      pointer = new THREE.Vector2(-9, -9);
+
+      ringGroup = new THREE.Group();
+      scene.add(ringGroup);
+
+      var R = 3.3;
+      var cardW = 1.26, cardH = cardW / CARD_ASPECT;
+      cardGeo = new THREE.PlaneGeometry(cardW, cardH);
+
+      // Orbit guide lines
+      function circleGeometry(radius, seg) {
+        var pts = [];
+        for (var i = 0; i <= seg; i++) {
+          var a = i / seg * Math.PI * 2;
+          pts.push(new THREE.Vector3(Math.cos(a) * radius, 0, Math.sin(a) * radius));
+        }
+        return new THREE.BufferGeometry().setFromPoints(pts);
+      }
+      var guideMat = new THREE.LineBasicMaterial({ color: 0xE8EAED, transparent: true, opacity: 0.15 });
+      ringGroup.add(new THREE.Line(circleGeometry(R + 0.06, 144), guideMat));
+      ringGroup.add(new THREE.Line(circleGeometry(R + 0.52, 144), new THREE.LineBasicMaterial({ color: 0xE8EAED, transparent: true, opacity: 0.08 })));
+
+      innerOrbit = new THREE.Group();
+      var orb1 = new THREE.Line(circleGeometry(1.55, 128), new THREE.LineBasicMaterial({ color: 0xE8EAED, transparent: true, opacity: 0.24 }));
+      var orb2 = new THREE.Line(circleGeometry(1.12, 128), new THREE.LineBasicMaterial({ color: 0xE8EAED, transparent: true, opacity: 0.13 }));
+      innerOrbit.add(orb1); innerOrbit.add(orb2);
+      innerOrbit.rotation.x = 1.12; innerOrbit.rotation.z = 0.24;
+      ringGroup.add(innerOrbit);
+
+      // Core: micro wireframe icosahedron
+      coreWire = new THREE.LineSegments(
+        new THREE.WireframeGeometry(new THREE.IcosahedronGeometry(0.58, 1)),
+        new THREE.LineBasicMaterial({ color: 0xE8EAED, transparent: true, opacity: 0.22 })
+      );
+      ringGroup.add(coreWire);
+      var coreSolid = new THREE.Mesh(new THREE.SphereGeometry(0.47, 28, 28), new THREE.MeshBasicMaterial({ color: 0x15191D }));
+      ringGroup.add(coreSolid);
+
+      // Dust
+      var N = 230, pos = new Float32Array(N * 3);
+      for (var d = 0; d < N; d++) {
+        var rr = 2.1 + Math.random() * 6.8, aa = Math.random() * Math.PI * 2, yy = (Math.random() - 0.5) * 3.6;
+        pos[d * 3] = Math.cos(aa) * rr; pos[d * 3 + 1] = yy; pos[d * 3 + 2] = Math.sin(aa) * rr;
+      }
+      var dustGeo = new THREE.BufferGeometry();
+      dustGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      var dotCv = document.createElement('canvas'); dotCv.width = 64; dotCv.height = 64;
+      var dotG = dotCv.getContext('2d');
+      var dotGrad = dotG.createRadialGradient(32, 32, 0, 32, 32, 32);
+      dotGrad.addColorStop(0, 'rgba(232,234,237,0.95)'); dotGrad.addColorStop(0.35, 'rgba(232,234,237,0.55)'); dotGrad.addColorStop(1, 'rgba(232,234,237,0)');
+      dotG.fillStyle = dotGrad; dotG.fillRect(0, 0, 64, 64);
+      var dotTex = new THREE.CanvasTexture(dotCv);
+      dust = new THREE.Points(dustGeo, new THREE.PointsMaterial({ map: dotTex, color: 0xD7DBE0, size: 0.065, transparent: true, opacity: 0.5, sizeAttenuation: true, depthWrite: false }));
+      scene.add(dust);
+
+      // Card frame geometry (1px outline around focused / hovered card)
+      var fx = cardW / 2 + 0.045, fy = cardH / 2 + 0.045;
+      var frameGeo = new THREE.BufferGeometry().setFromPoints([
+        new THREE.Vector3(-fx, -fy, 0), new THREE.Vector3(fx, -fy, 0),
+        new THREE.Vector3(fx, fy, 0), new THREE.Vector3(-fx, fy, 0)
+      ]);
+
+      mode = 'webgl';
+      state.mode = 'webgl';
+      state.webgl = true;
+
+      var jobs = STUDIES.map(function (s) {
+        return loadImage('../assets/cards/' + s.file).catch(function () { return null; });
+      });
+      Promise.all(jobs).then(function (imgs) {
+        STUDIES.forEach(function (s, i) {
+          var a = i * STEP;
+          var mat = new THREE.MeshBasicMaterial({
+            map: makeCardTexture(imgs[i], s), transparent: true, opacity: 1, depthWrite: false, side: THREE.DoubleSide
+          });
+          var g = new THREE.Group();
+          g.position.set(Math.sin(a) * R, 0, Math.cos(a) * R);
+          var mesh = new THREE.Mesh(cardGeo, mat);
+          g.add(mesh);
+          var frame = new THREE.LineLoop(frameGeo, new THREE.LineBasicMaterial({ color: 0xE8EAED, transparent: true, opacity: 0 }));
+          frame.position.z = 0.005;
+          g.add(frame);
+          ringGroup.add(g);
+          cards.push({ group: g, mesh: mesh, frame: frame, a: a, fw: 0, hs: 0, scale: 1, tiltX: 0, tiltY: 0, hoverS: 0 });
+        });
+        resizeWebGL();
+        bindPointer(canvas);
+        updateNow(0);
+        lastInteract = performance.now();
+        state.ready = true;
+        root.classList.add('is-ready');
+      });
+      return true;
+    }
+
+    function resizeWebGL() {
+      if (mode !== 'webgl' || !renderer) return;
+      var w = window.innerWidth, h = window.innerHeight;
+      var aspect = w / h;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setSize(w, h, false);
+      camera.aspect = aspect;
+      var baseH = 4.94;
+      var minW = EMBED ? 2.75 : 3.35;
+      var visibleH = aspect < 1.3 ? Math.max(baseH, minW / aspect) : baseH;
+      var z = visibleH / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
+      camera.position.set(0, 0.12, z);
+      camera.lookAt(0, 0, 0);
+      camera.updateProjectionMatrix();
+      shiftX = aspect > 1.15 ? (aspect > 2.1 ? (EMBED ? 1.55 : 1.2) : 0.7) : 0;
+      ringGroup.position.x = shiftX;
+      var visibleW = visibleH * aspect;
+      state.cardX = 0.5 + shiftX / visibleW;
+    }
+
+    function updateHover(e) {
+      if (mode !== 'webgl' || state.lightbox >= 0) return;
+      var rect = canvas.getBoundingClientRect();
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+      raycaster.setFromCamera(pointer, camera);
+      var meshes = cards.map(function (c) { return c.mesh; });
+      var hits = raycaster.intersectObjects(meshes, false);
+      if (hits.length) {
+        var idx = -1;
+        for (var i = 0; i < cards.length; i++) { if (cards[i].mesh === hits[0].object) { idx = i; break; } }
+        if (idx >= 0) { setHover(idx); hoverUV.x = hits[0].uv ? hits[0].uv.x : 0.5; hoverUV.y = hits[0].uv ? hits[0].uv.y : 0.5; return; }
+      }
+      setHover(-1);
+    }
+
+    function renderWebGL(t, k) {
+      var time = t / 1000;
+      ringGroup.rotation.y = theta;
+
+      var best = Infinity, focusCandidate = 0;
+      for (var i = 0; i < cards.length; i++) {
+        var c = cards[i];
+        var rel = wrapAngle(c.a + theta);
+        var abs = Math.abs(rel);
+        if (abs < best) { best = abs; focusCandidate = i; }
+
+        var fw = 1 - smoothstep(0, STEP, abs);
+        c.fw += (fw - c.fw) * Math.min(1, 0.15 * k);
+        var isHover = (i === hover && !dragging) ? 1 : 0;
+        c.hs += (isHover - c.hs) * Math.min(1, 0.18 * k);
+
+        var targetScale = 1 + 0.13 * c.fw + 0.055 * c.hs;
+        if (REDUCED) targetScale = 1 + 0.06 * c.fw;
+        c.scale += (targetScale - c.scale) * Math.min(1, 0.13 * k);
+
+        var tiltTX = REDUCED ? 0 : (hoverUV.y - 0.5) * 0.30 * c.hs;
+        var tiltTY = REDUCED ? 0 : -(hoverUV.x - 0.5) * 0.34 * c.hs;
+        c.tiltX += (tiltTX - c.tiltX) * Math.min(1, 0.2 * k);
+        c.tiltY += (tiltTY - c.tiltY) * Math.min(1, 0.2 * k);
+
+        c.group.scale.setScalar(c.scale);
+        c.group.position.y = Math.sin(time * 0.5 + i * 0.7) * 0.03 + c.fw * 0.04;
+        c.group.rotation.y = 0.42 * rel - theta + c.tiltY;
+        c.group.rotation.x = c.tiltX;
+
+        var vis = 0.34 + 0.66 * (0.5 + 0.5 * Math.cos(rel));
+        c.mesh.material.opacity = Math.min(1, vis + c.hs * 0.14);
+        c.frame.material.opacity = 0.36 * c.fw + 0.6 * c.hs;
+      }
+
+      if (focusCandidate !== focus) updateNow(focusCandidate);
+      updateProgress();
+
+      if (dust) dust.rotation.y = theta * 0.1 + time * 0.008;
+      if (coreWire) { coreWire.rotation.y = time * 0.14; coreWire.rotation.x = time * 0.08; }
+      if (innerOrbit) { innerOrbit.rotation.z = 0.24 + Math.sin(time * 0.22) * 0.06; }
+
+      renderer.render(scene, camera);
+    }
+
+    /* ————— Mode: CSS 3D fallback ————— */
+    var frStage = null, frRing = null, frCards = [], frR = 420, frShift = 0, frCardW = 232;
+
+    function initFallback(reason) {
+      mode = 'fallback';
+      state.mode = 'fallback';
+      state.webgl = false;
+      state.fallbackReason = reason || 'unsupported';
+      root.classList.add('is-fallback');
+      canvas.style.display = 'none';
+
+      frStage = document.createElement('div');
+      frStage.className = 'fr-stage';
+      frStage.setAttribute('role', 'group');
+      frStage.setAttribute('aria-label', 'Orbital ring gallery — CSS 3D fallback');
+      frRing = document.createElement('div');
+      frRing.className = 'fr-ring';
+      STUDIES.forEach(function (s, i) {
+        var el = document.createElement('div');
+        el.className = 'fr-card';
+        el.dataset.fi = String(i);
+        el.setAttribute('role', 'button');
+        el.setAttribute('tabindex', '0');
+        el.setAttribute('aria-label', s.title + ' — open preview');
+        var inner = document.createElement('div');
+        inner.className = 'fr-inner';
+        var img = document.createElement('img');
+        img.src = '../assets/cards/' + s.file;
+        img.alt = '';
+        img.draggable = false;
+        inner.appendChild(img);
+        el.appendChild(inner);
+        frRing.appendChild(el);
+        frCards.push(el);
+        el.addEventListener('keydown', function (ev) {
+          if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openLightbox(i); }
+        });
+      });
+      frStage.appendChild(frRing);
+      document.body.insertBefore(frStage, document.querySelector('.hud'));
+      fitFallback();
+      bindPointer(frStage);
+      updateNow(0);
+      state.ready = true;
+      root.classList.add('is-ready');
+    }
+
+    function fitFallback() {
+      if (mode !== 'fallback' || !frStage) return;
+      var w = window.innerWidth, h = window.innerHeight;
+      var mobile = w < 700;
+      frCardW = mobile ? Math.max(112, Math.min(160, w * 0.36)) : Math.min(236, w * 0.165);
+      frR = mobile ? Math.min(w * 0.7, 250) : Math.min(w * 0.31, 460);
+      frShift = mobile ? 0 : Math.min(w * 0.08, 110);
+      frStage.style.perspective = (mobile ? 980 : 1500) + 'px';
+      frRing.style.setProperty('--cw', frCardW.toFixed(1) + 'px');
+      frRing.style.setProperty('--ch', (frCardW / CARD_ASPECT).toFixed(1) + 'px');
+    }
+
+    function updateHoverFallback(e) {
+      var el = document.elementFromPoint(e.clientX, e.clientY);
+      var card = el && el.closest ? el.closest('.fr-card') : null;
+      setHover(card ? parseInt(card.dataset.fi, 10) : -1);
+    }
+
+    function renderFallback(t) {
+      frRing.style.transform = 'translate3d(' + frShift.toFixed(1) + 'px,0,0)';
+      var best = Infinity, focusCandidate = 0;
+      for (var i = 0; i < frCards.length; i++) {
+        var el = frCards[i];
+        var rel = wrapAngle(i * STEP + theta);
+        var abs = Math.abs(rel);
+        if (abs < best) { best = abs; focusCandidate = i; }
+        var fw = 1 - smoothstep(0, STEP, abs);
+        var isHover = (i === hover && !dragging) ? 1 : 0;
+        var scale = 1 + (REDUCED ? 0.07 : 0.13) * fw + 0.05 * isHover;
+        var thetaDeg = theta * 180 / Math.PI;
+        var posDeg = i * (360 / STUDIES.length) + thetaDeg;
+        var relDeg = rel * 180 / Math.PI;
+        var worldDeg = 0.42 * relDeg;
+        var b = worldDeg - posDeg;
+        el.style.transform = 'rotateY(' + posDeg.toFixed(2) + 'deg) translateZ(' + frR.toFixed(1) + 'px) rotateY(' + b.toFixed(2) + 'deg) scale(' + scale.toFixed(3) + ')';
+        var vis = 0.34 + 0.66 * (0.5 + 0.5 * Math.cos(rel));
+        el.style.opacity = Math.min(1, vis + isHover * 0.14).toFixed(3);
+      }
+      if (mode === 'fallback' && frStage) {
+        // pointermove hover handled below via stage listener
+      }
+      if (focusCandidate !== focus) updateNow(focusCandidate);
+      updateProgress();
+    }
+
+    /* ————— Main loop ————— */
+    var lastT = performance.now();
+    function tick(t) {
+      var dt = Math.min((t - lastT) / 1000, 0.05);
+      lastT = t;
+      var k = dt * 60;
+
+      if (!dragging) {
+        if (keyMode) {
+          theta += (keyTarget - theta) * Math.min(1, 0.085 * k);
+          velocity *= Math.pow(0.86, k);
+          if (Math.abs(keyTarget - theta) < 0.0015) { theta = keyTarget; keyMode = false; }
+        } else {
+          theta += velocity * k;
+          velocity *= Math.pow(REDUCED ? 0.7 : 0.952, k);
+          if (Math.abs(velocity) < 0.00004) velocity = 0;
+          if (REDUCED) velocity = 0;
+          var idle = (t - lastInteract) / 1000;
+          if (!REDUCED && idle > 3.4 && hover < 0) {
+            idleRamp = Math.min(1, idleRamp + 0.018 * k);
+            theta += 0.0019 * k * idleRamp;
+          } else {
+            idleRamp = Math.max(0, idleRamp - 0.05 * k);
+          }
+        }
+      }
+      state.theta = theta; state.velocity = velocity;
+
+      if (mode === 'webgl' && state.ready) renderWebGL(t, k);
+      else if (mode === 'fallback' && state.ready) renderFallback(t, k);
+
+      state.frames++;
+      requestAnimationFrame(tick);
+    }
+
+    /* ————— Resize ————— */
+    window.addEventListener('resize', function () {
+      trackW = elBar.clientWidth || 168;
+      if (mode === 'webgl') resizeWebGL();
+      else if (mode === 'fallback') fitFallback();
+    });
+
+    /* ————— Boot ————— */
+    trackW = elBar.clientWidth || 168;
+    var webglStarted = initWebGL();
+    if (!webglStarted) {
+      initFallback(FORCED_FALLBACK ? 'forced' : (location.protocol === 'file:' ? 'file-protocol' : (THREE_OK ? 'webgl-unavailable' : 'three-missing')));
+    }
+    requestAnimationFrame(function (t) { lastT = t; tick(t); });
+
+    // If textures stall (blocked file:// etc.) never leave the boot label forever
+    setTimeout(function () {
+      if (!state.ready && mode === 'fallback') { state.ready = true; root.classList.add('is-ready'); }
+    }, 2500);
+  })();
+  </script>
+</body>
+</html>

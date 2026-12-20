@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800" role="img" aria-label="ORBITAL abstract study 09-column">
+  <defs>
+    <linearGradient id="c09-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1A1E22"/><stop offset="0.55" stop-color="#14171A"/><stop offset="1" stop-color="#0E1013"/>
+    </linearGradient>
+    <radialGradient id="c09-vig" cx="50%" cy="46%" r="72%">
+      <stop offset="0.55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.42"/>
+    </radialGradient>
+    <radialGradient id="c09-sph" cx="34%" cy="28%" r="78%">
+      <stop offset="0" stop-color="#F5F6F7"/><stop offset="0.16" stop-color="#D6DAE0"/>
+      <stop offset="0.42" stop-color="#9AA1A9"/><stop offset="0.68" stop-color="#545B64"/>
+      <stop offset="0.88" stop-color="#242930"/><stop offset="1" stop-color="#14171A"/>
+    </radialGradient>
+    <radialGradient id="c09-sph2" cx="38%" cy="30%" r="80%">
+      <stop offset="0" stop-color="#DDE0E4"/><stop offset="0.35" stop-color="#8B929A"/>
+      <stop offset="0.72" stop-color="#3B4149"/><stop offset="1" stop-color="#171A1E"/>
+    </radialGradient>
+    <linearGradient id="c09-bar" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#E9EBEE"/><stop offset="0.28" stop-color="#9EA5AD"/>
+      <stop offset="0.55" stop-color="#5D646D"/><stop offset="0.78" stop-color="#C5CAD0"/><stop offset="1" stop-color="#4A5158"/>
+    </linearGradient>
+    <linearGradient id="c09-fade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E8EAED" stop-opacity="0.9"/><stop offset="1" stop-color="#E8EAED" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="c09-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="28"/></filter>
+    <filter id="c09-blur-s" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10"/></filter>
+    <filter id="c09-grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="2" stitchTiles="stitch" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.91  0 0 0 0 0.92  0 0 0 0 0.94  0 0 0 0.075 0"/>
+    </filter>
+    
+  </defs>
+  <rect width="600" height="800" fill="url(#c09-bg)"/><line x1="0" y1="210" x2="600" y2="210" stroke="#E8EAED" stroke-width="1" opacity="0.1"/><line x1="0" y1="320" x2="600" y2="320" stroke="#E8EAED" stroke-width="1" opacity="0.1"/><line x1="0" y1="430" x2="600" y2="430" stroke="#E8EAED" stroke-width="1" opacity="0.1"/><line x1="0" y1="540" x2="600" y2="540" stroke="#E8EAED" stroke-width="1" opacity="0.1"/><line x1="0" y1="650" x2="600" y2="650" stroke="#E8EAED" stroke-width="1" opacity="0.1"/><line x1="200" y1="0" x2="200" y2="800" stroke="#E8EAED" stroke-width="1" opacity="0.1"/><line x1="300" y1="0" x2="300" y2="800" stroke="#E8EAED" stroke-width="1" opacity="0.1"/><line x1="400" y1="0" x2="400" y2="800" stroke="#E8EAED" stroke-width="1" opacity="0.1"/><line x1="500" y1="0" x2="500" y2="800" stroke="#E8EAED" stroke-width="1" opacity="0.1"/><ellipse cx="330" cy="690" rx="120" ry="22" fill="#000" opacity="0.6" filter="url(#c09-blur)"/><rect x="250" y="150" width="104" height="520" rx="52" fill="url(#c09-bar)"/><path d="M 276 190 V 630" stroke="#F4F5F6" stroke-width="1" opacity="0.5"/><path d="M 322 200 V 620" stroke="#14171A" stroke-width="1" opacity="0.35"/><ellipse cx="302" cy="410" rx="190" ry="190" transform="rotate(0 302 410)" fill="none" stroke="#E8EAED" stroke-width="1" opacity="0.28"/><ellipse cx="302" cy="410" rx="190" ry="190" transform="rotate(0 302 410)" fill="none" stroke="#E8EAED" stroke-width="1" opacity="0.14" stroke-dasharray="2 8"/><line x1="302" y1="120" x2="302" y2="700" stroke="#E8EAED" stroke-width="1" opacity="0.3" stroke-dasharray="1 7"/><g font-family="'Helvetica Neue', Arial, sans-serif" fill="#B4BAC2">
+    <text x="34" y="42" font-size="10.5" letter-spacing="3.1" opacity="0.82">ORBITAL — STUDY 09</text>
+    <text x="566" y="42" font-size="10.5" letter-spacing="3.1" text-anchor="end" opacity="0.55">FORM 09</text>
+    <text x="34" y="766" font-size="10.5" letter-spacing="3.1" opacity="0.82">COLUMN / BRUSHED AXIS</text>
+    <text x="566" y="766" font-size="10.5" letter-spacing="3.1" text-anchor="end" opacity="0.55">2026</text>
+  </g>
+  <rect width="600" height="800" filter="url(#c09-grain)" opacity="0.9"/>
+  <rect width="600" height="800" fill="url(#c09-vig)"/>
+</svg>

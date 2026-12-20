@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en" id="top">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ORBITAL — 3D WebGL Gallery Kit</title>
+  <meta name="description" content="ORBITAL is a 3-module 3D gallery kit for designers: an orbital ring, an infinite drag grid and a perspective fan — Three.js, GLSL and CSS 3D with offline-ready assets, fallbacks and AI prompts.">
+  <meta name="theme-color" content="#0E1013">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="ORBITAL — 3D WebGL Gallery Kit">
+  <meta property="og:description" content="Three ways to move through images: orbital ring, infinite grid, perspective fan. 3 standalone HTML modules, 12 studies, 4 AI prompts.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/fonts.css">
+  <style>
+    :root {
+      --ink: #14171A;
+      --ink-deep: #0E1013;
+      --slate: #1B1F24;
+      --steel: #262C33;
+      --silver: #E8EAED;
+      --mist: #B9BFC6;
+      --grey: #858C95;
+      --dim: #5C636C;
+      --line: rgba(232, 234, 237, .16);
+      --line-2: rgba(232, 234, 237, .34);
+      --line-3: rgba(232, 234, 237, .62);
+      --sans: 'Space Grotesk', 'Helvetica Neue', Arial, sans-serif;
+      --serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+      --ease: cubic-bezier(.22, .61, .36, 1);
+      --gutter: clamp(18px, 2.6vw, 38px);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; overflow-x: hidden; }
+    body {
+      margin: 0;
+      background: var(--ink-deep);
+      color: var(--silver);
+      font-family: var(--sans);
+      font-weight: 400;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      overflow-x: hidden;
+    }
+    a { color: inherit; }
+    button { font-family: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+    :focus-visible { outline: 1px solid var(--silver); outline-offset: 3px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .skip-link { position: fixed; left: 12px; top: -60px; z-index: 100; padding: 10px 14px; border: 1px solid var(--silver); background: var(--ink); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; transition: top .2s var(--ease); }
+    .skip-link:focus { top: 12px; }
+    .wrap { width: 100%; max-width: 1480px; margin: 0 auto; padding: 0 var(--gutter); }
+    .kicker { margin: 0; display: flex; align-items: center; gap: 10px; font-size: 10px; letter-spacing: .19em; text-transform: uppercase; color: var(--grey); }
+    .kicker::before { content: ""; width: 26px; height: 1px; background: var(--line-2); flex: none; }
+
+    /* ————— Top bar ————— */
+    .top { border-bottom: 1px solid var(--line); }
+    .top__in { height: 58px; display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; }
+    .brand__mark { width: 24px; height: 24px; display: block; flex: none; }
+    .brand__name { font-size: 13px; font-weight: 600; letter-spacing: .2em; }
+    .brand__sub { padding-left: 12px; border-left: 1px solid var(--line); font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--grey); white-space: nowrap; }
+    .top__mid { margin: 0; font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--dim); white-space: nowrap; }
+    .top__tag { font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--grey); white-space: nowrap; }
+
+    /* ————— Hero ————— */
+    .hero { position: relative; overflow: clip; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(300px, .65fr); gap: clamp(24px, 4vw, 64px); align-items: end; padding: clamp(22px, 3.2vh, 34px) 0 clamp(14px, 2.2vh, 22px); }
+    .hero__orbit { position: absolute; right: -120px; top: -140px; width: 520px; height: 520px; pointer-events: none; z-index: -1; opacity: .55; }
+    .hero__orbit .spin { animation: orbit-spin 90s linear infinite; transform-box: fill-box; transform-origin: center; }
+    @keyframes orbit-spin { to { transform: rotate(360deg); } }
+    .hero h1 { margin: 14px 0 0; font-size: clamp(38px, 4.7vw, 68px); font-weight: 500; line-height: .94; letter-spacing: -.045em; }
+    .hero h1 em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -.015em; padding-right: .04em; }
+    .lede { margin: 16px 0 0; max-width: 60ch; font-size: clamp(13px, 1.02vw, 15px); line-height: 1.62; color: var(--mist); }
+    .spec { border-top: 1px solid var(--line-2); }
+    .spec__row { display: flex; align-items: baseline; justify-content: space-between; gap: 18px; padding: 8px 0 7px; border-bottom: 1px solid var(--line); }
+    .spec__row span { font-size: 9.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--grey); white-space: nowrap; }
+    .spec__row b { font-size: 12px; font-weight: 400; color: var(--mist); text-align: right; }
+
+    /* ————— Switcher + stage ————— */
+    .tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--line-2); }
+    .tab { display: flex; align-items: center; gap: 14px; min-width: 0; padding: 14px 18px 13px; text-align: left; border-left: 1px solid var(--line); transition: background-color .25s var(--ease); }
+    .tab:first-child { border-left: 0; }
+    .tab:hover { background: rgba(232, 234, 237, .035); }
+    .tab.is-active { box-shadow: inset 0 0 0 1px var(--silver); }
+    .tab__num { font-size: 10px; letter-spacing: .14em; color: var(--grey); font-variant-numeric: tabular-nums; }
+    .tab__name { font-size: 15px; font-weight: 500; letter-spacing: -.01em; color: var(--mist); white-space: nowrap; }
+    .tab.is-active .tab__name { color: var(--silver); }
+    .tab__meta { margin-left: auto; font-size: 9.5px; letter-spacing: .15em; text-transform: uppercase; color: var(--grey); white-space: nowrap; }
+    .stage { position: relative; margin-top: 12px; height: clamp(360px, 50vh, 560px); border: 1px solid var(--line-2); background: #0E1013; overflow: hidden; }
+    .stage__frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: #0E1013; }
+    .stage__loading { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; background: #0E1013; opacity: 0; visibility: hidden; transition: opacity .35s var(--ease), visibility .35s; font-size: 10px; letter-spacing: .22em; text-transform: uppercase; color: var(--grey); }
+    .stage__loading.is-on { opacity: 1; visibility: visible; transition-duration: .01s; }
+    .stage__loading span { display: inline-flex; align-items: center; gap: 10px; }
+    .stage__loading span::before, .stage__loading span::after { content: ""; width: 24px; height: 1px; background: var(--line-2); }
+    .stage__foot { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 12px 0 0; }
+    .stage__desc { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--mist); max-width: 72ch; }
+    .stage__actions { display: flex; align-items: center; gap: 16px; flex: none; }
+    .stage__kbd { font-size: 9.5px; letter-spacing: .15em; text-transform: uppercase; color: var(--grey); white-space: nowrap; }
+    .btn-line { display: inline-block; text-decoration: none; border: 1px solid var(--line-2); padding: 10px 13px 9px; font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--silver); white-space: nowrap; transition: border-color .25s var(--ease), background-color .25s var(--ease); }
+    .btn-line:hover { border-color: var(--silver); background: rgba(232, 234, 237, .06); }
+
+    /* ————— Module index ————— */
+    .modules { margin-top: clamp(30px, 4.6vh, 48px); }
+    .section-kicker { margin-bottom: 14px; }
+    .mod-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line-2); border-bottom: 1px solid var(--line-2); }
+    .mod { display: flex; flex-direction: column; gap: 10px; padding: 22px 22px 20px; border-left: 1px solid var(--line); text-decoration: none; transition: background-color .3s var(--ease); }
+    .mod:first-child { border-left: 0; }
+    .mod:hover { background: rgba(232, 234, 237, .035); }
+    .mod__top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--grey); }
+    .mod__name { font-size: clamp(20px, 1.9vw, 26px); font-weight: 500; letter-spacing: -.03em; line-height: 1.05; }
+    .mod__name em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -.01em; }
+    .mod__p { font-size: 13px; line-height: 1.58; color: var(--mist); max-width: 36ch; }
+    .mod__cta { margin-top: auto; padding-top: 8px; font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--silver); }
+
+    /* ————— Inside ————— */
+    .inside { margin-top: clamp(34px, 5vh, 52px); display: grid; grid-template-columns: minmax(0, .68fr) minmax(0, 1.32fr); gap: clamp(24px, 4vw, 64px); align-items: start; }
+    .inside h2 { margin: 14px 0 0; font-size: clamp(26px, 2.7vw, 40px); font-weight: 500; line-height: 1.02; letter-spacing: -.035em; }
+    .inside h2 em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -.012em; }
+    .inside__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(20px, 2.4vw, 36px); border-top: 1px solid var(--line-2); }
+    .inside__grid li { padding: 15px 0 14px; border-bottom: 1px solid var(--line); }
+    .inside__grid b { display: block; margin-bottom: 5px; font-size: 13px; font-weight: 500; letter-spacing: -.005em; color: var(--silver); }
+    .inside__grid span { display: block; font-size: 12px; line-height: 1.56; color: var(--grey); }
+
+    /* ————— Footer ————— */
+    .foot { margin-top: clamp(36px, 5vh, 54px); border-top: 1px solid var(--line); padding: 22px 0 30px; }
+    .tokens { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border: 1px solid var(--line); }
+    .token { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-left: 1px solid var(--line); min-width: 0; }
+    .token:first-child { border-left: 0; }
+    .token__sw { width: 20px; height: 20px; flex: none; border: 1px solid var(--line-2); }
+    .token__txt { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+    .token__txt b { font-size: 9.5px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--mist); white-space: nowrap; }
+    .token__txt span { font-size: 10.5px; letter-spacing: .04em; color: var(--grey); font-variant-numeric: tabular-nums; }
+    .foot__row { display: flex; justify-content: space-between; gap: 16px; margin-top: 14px; font-size: 9.5px; letter-spacing: .15em; text-transform: uppercase; color: var(--dim); }
+
+    /* ————— Responsive ————— */
+    @media (max-width: 1100px) {
+      .tab__meta { display: none; }
+      .top__mid { display: none; }
+    }
+    @media (max-width: 900px) {
+      .hero { grid-template-columns: 1fr; gap: 22px; align-items: start; }
+      .spec { max-width: 560px; }
+      .inside { grid-template-columns: 1fr; gap: 22px; }
+    }
+    @media (max-width: 720px) {
+      .top__in { height: 52px; }
+      .brand__sub { display: none; }
+      .hero h1 { font-size: clamp(34px, 9.4vw, 46px); }
+      .hero__orbit { width: 340px; height: 340px; right: -120px; top: -80px; opacity: .4; }
+      .tab { padding: 11px 10px 10px; gap: 8px; }
+      .tab__num { font-size: 9px; letter-spacing: .08em; }
+      .tab__name { font-size: 12.5px; letter-spacing: -.01em; }
+      .stage { height: clamp(320px, 52vh, 460px); margin-top: 10px; }
+      .stage__foot { flex-direction: column; align-items: flex-start; gap: 12px; }
+      .stage__kbd { display: none; }
+      .mod-grid { grid-template-columns: 1fr; }
+      .mod { border-left: 0; border-top: 1px solid var(--line); padding: 18px 2px 17px; }
+      .mod:first-child { border-top: 0; }
+      .inside__grid { grid-template-columns: 1fr; }
+      .tokens { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .token:nth-child(3n+1) { border-left: 0; }
+      .token:nth-child(n+4) { border-top: 1px solid var(--line); }
+      .foot__row { flex-direction: column; gap: 6px; }
+    }
+    @media (max-width: 420px) {
+      .tab { flex-direction: column; align-items: flex-start; gap: 3px; padding: 9px 10px 8px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .hero__orbit .spin { animation: none; }
+      .stage__loading, .skip-link, .mod, .tab, .btn-line { transition-duration: .01ms; }
+    }
+
+    /* ————— Demo badge — not part of the kit ————— */
+    .orb-demo-badge {
+      position: fixed; right: 18px; bottom: 18px; z-index: 60;
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 9px 12px; border: 1px solid var(--line-3); background: var(--ink-deep);
+      font-size: 9.5px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase;
+      color: var(--silver); text-decoration: none; white-space: nowrap;
+      transition: border-color .2s var(--ease), background-color .2s var(--ease);
+    }
+    .orb-demo-badge .k { color: var(--mist); }
+    .orb-demo-badge:hover { border-color: var(--silver); background: var(--ink); }
+    .orb-demo-badge:hover .k { color: var(--silver); }
+    /* keep the live module view and its controls clear of the fixed badge */
+    .stage { height: clamp(250px, calc(50vh - 124px), 500px); }
+    .foot { padding-bottom: 84px; }
+    @media (max-width: 720px) {
+      .stage { height: clamp(300px, calc(52vh - 32px), 420px); }
+    }
+    @media (max-width: 560px) {
+      .orb-demo-badge { right: 10px; bottom: 10px; font-size: 8.5px; padding: 7px 9px; letter-spacing: .11em; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#showcase">Skip to live modules</a>
+
+  <header class="top">
+    <div class="wrap top__in">
+      <a class="brand" href="#top" aria-label="ORBITAL — back to top">
+        <svg class="brand__mark" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <ellipse cx="14" cy="14" rx="12" ry="5" transform="rotate(-28 14 14)" stroke="currentColor" stroke-width="1.2"/>
+          <circle cx="14" cy="14" r="4.2" stroke="currentColor" stroke-width="1.2"/>
+          <circle cx="22.6" cy="8.4" r="1.9" fill="currentColor"/>
+        </svg>
+        <span class="brand__name">ORBITAL</span>
+        <span class="brand__sub">3D WebGL Gallery Kit</span>
+      </a>
+      <p class="top__mid">Three.js r128 · GLSL · CSS 3D — zero external requests</p>
+      <span class="top__tag">v1.0 — Release</span>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <main>
+      <section class="hero" aria-labelledby="hero-title">
+        <div class="hero__copy">
+          <p class="kicker">Orbital — 3D WebGL Gallery Kit</p>
+          <h1 id="hero-title">Three ways to move<br>through <em>images</em>.</h1>
+          <p class="lede">ORBITAL is a 3-module gallery kit for designers who want their work to answer to gesture — an orbital ring, an infinite grid and a perspective fan. Drop a module into any page, swap the twelve studies for your own, and ship.</p>
+        </div>
+        <aside class="spec" aria-label="Kit specification">
+          <div class="spec__row"><span>Modules</span><b>3 standalone HTML files</b></div>
+          <div class="spec__row"><span>Engine</span><b>Three.js r128 · GLSL · CSS 3D</b></div>
+          <div class="spec__row"><span>Type</span><b>Space Grotesk + Newsreader, self-hosted</b></div>
+          <div class="spec__row"><span>Fallback</span><b>CSS 3D · touch · reduced motion</b></div>
+          <div class="spec__row"><span>Includes</span><b>12 SVG studies · 4 AI prompts · README</b></div>
+          <div class="spec__row"><span>License</span><b>Single-site commercial</b></div>
+        </aside>
+        <svg class="hero__orbit" viewBox="0 0 520 520" fill="none" aria-hidden="true">
+          <g stroke="#E8EAED" stroke-width="1">
+            <ellipse cx="260" cy="260" rx="220" ry="70" transform="rotate(-24 260 260)" opacity=".16"/>
+            <ellipse cx="260" cy="260" rx="170" ry="54" transform="rotate(22 260 260)" opacity=".1"/>
+            <g class="spin">
+              <ellipse cx="260" cy="260" rx="200" ry="64" transform="rotate(-24 260 260)" opacity=".14" stroke-dasharray="2 9"/>
+              <circle cx="455" cy="180" r="5" fill="#E8EAED" opacity=".55"/>
+            </g>
+          </g>
+        </svg>
+      </section>
+
+      <section class="showcase" id="showcase" aria-label="Live module showcase">
+        <div class="tabs" role="tablist" aria-label="Gallery modules">
+          <button class="tab is-active" type="button" role="tab" id="tab-ring" aria-selected="true" aria-controls="stage-panel" tabindex="0"
+                  data-module="modules/01-orbital-ring.html" data-num="01" data-title="Orbital Ring"
+                  data-desc="Orbital Ring — drag to spin a 3D ring of studies with inertia, scroll to orbit, hover to tilt, click for the lightbox.">
+            <span class="tab__num">01</span><span class="tab__name">Orbital Ring</span><span class="tab__meta">Drag · Scroll · Tilt</span>
+          </button>
+          <button class="tab" type="button" role="tab" id="tab-grid" aria-selected="false" aria-controls="stage-panel" tabindex="-1"
+                  data-module="modules/02-infinite-grid.html" data-num="02" data-title="Infinite Grid"
+                  data-desc="Infinite Grid — pan in any direction, an endless field of studies with velocity-driven bend and glitch-light distortion, click for the lightbox.">
+            <span class="tab__num">02</span><span class="tab__name">Infinite Grid</span><span class="tab__meta">Drag · Wheel · Distort</span>
+          </button>
+          <button class="tab" type="button" role="tab" id="tab-fan" aria-selected="false" aria-controls="stage-panel" tabindex="-1"
+                  data-module="modules/03-perspective-fan.html" data-num="03" data-title="Perspective Fan"
+                  data-desc="Perspective Fan — twelve panels fanned in 3D around one open study; click, swipe or arrow keys drive a spring-damped expansion.">
+            <span class="tab__num">03</span><span class="tab__name">Perspective Fan</span><span class="tab__meta">Click · Keys · Swipe</span>
+          </button>
+        </div>
+
+        <div class="stage">
+          <div class="stage__loading" data-loading aria-hidden="true"><span data-loading-text>Loading module 01 — Orbital Ring</span></div>
+          <iframe class="stage__frame" id="stage-panel" data-frame src="modules/01-orbital-ring.html?embed=1" title="Orbital Ring — live module preview" role="tabpanel" aria-labelledby="tab-ring"></iframe>
+        </div>
+
+        <div class="stage__foot">
+          <p class="stage__desc" data-desc>Orbital Ring — drag to spin a 3D ring of studies with inertia, scroll to orbit, hover to tilt, click for the lightbox.</p>
+          <div class="stage__actions">
+            <span class="stage__kbd">← → switch module</span>
+            <a class="btn-line" href="modules/01-orbital-ring.html" target="_blank" rel="noopener" data-open>Open module ↗</a>
+          </div>
+        </div>
+      </section>
+
+      <section class="modules" aria-labelledby="modules-title">
+        <p class="kicker section-kicker" id="modules-title">Module index</p>
+        <div class="mod-grid">
+          <a class="mod" href="modules/01-orbital-ring.html" target="_blank" rel="noopener">
+            <span class="mod__top"><span>01</span><span>Three.js · Ring</span></span>
+            <span class="mod__name">Orbital <em>ring</em></span>
+            <span class="mod__p">Cards on a slow 3D ring with drag and scroll inertia, partial billboard, hover tilt and focus scale. Includes CSS 3D fallback.</span>
+            <span class="mod__cta">Open module ↗</span>
+          </a>
+          <a class="mod" href="modules/02-infinite-grid.html" target="_blank" rel="noopener">
+            <span class="mod__top"><span>02</span><span>Three.js · GLSL</span></span>
+            <span class="mod__name">Infinite <em>grid</em></span>
+            <span class="mod__p">An endless draggable field with velocity-based perspective and distortion in a post shader, live coordinate readout and lightbox preview.</span>
+            <span class="mod__cta">Open module ↗</span>
+          </a>
+          <a class="mod" href="modules/03-perspective-fan.html" target="_blank" rel="noopener">
+            <span class="mod__top"><span>03</span><span>CSS 3D · Spring</span></span>
+            <span class="mod__name">Perspective <em>fan</em></span>
+            <span class="mod__p">A spring-damped accordion of twelve panels with real 3D depth, keyboard stepping and swipe support — no WebGL required.</span>
+            <span class="mod__cta">Open module ↗</span>
+          </a>
+        </div>
+      </section>
+
+      <section class="inside" aria-labelledby="inside-title">
+        <div>
+          <p class="kicker">Inside the kit</p>
+          <h2 id="inside-title">Built to run offline, <em>anywhere</em>.</h2>
+        </div>
+        <ul class="inside__grid">
+          <li><b>Three.js r128 · vendored</b><span>No CDN, no bundler — one local script tag per module.</span></li>
+          <li><b>GLSL distortion pass</b><span>Velocity-driven bulge and colour split in the infinite grid.</span></li>
+          <li><b>CSS 3D fallback</b><span>No WebGL? Ring and grid drop to preserve-3d transforms, touch-ready.</span></li>
+          <li><b>Reduced motion</b><span>prefers-reduced-motion removes auto-orbit, inertia and distortion.</span></li>
+          <li><b>Self-hosted type</b><span>Space Grotesk + Newsreader variable woff2, ~300 KB total.</span></li>
+          <li><b>12 SVG studies + 4 prompts</b><span>Editorial placeholder art and copy-paste AI prompts to re-skin everything.</span></li>
+        </ul>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <div class="tokens" aria-label="Colour tokens">
+        <div class="token"><span class="token__sw" style="background:#0E1013"></span><span class="token__txt"><b>Ink Deep</b><span>#0E1013</span></span></div>
+        <div class="token"><span class="token__sw" style="background:#14171A"></span><span class="token__txt"><b>Ink</b><span>#14171A</span></span></div>
+        <div class="token"><span class="token__sw" style="background:#262C33"></span><span class="token__txt"><b>Steel</b><span>#262C33</span></span></div>
+        <div class="token"><span class="token__sw" style="background:#858C95"></span><span class="token__txt"><b>Grey</b><span>#858C95</span></span></div>
+        <div class="token"><span class="token__sw" style="background:#B9BFC6"></span><span class="token__txt"><b>Mist</b><span>#B9BFC6</span></span></div>
+        <div class="token"><span class="token__sw" style="background:#E8EAED"></span><span class="token__txt"><b>Silver</b><span>#E8EAED</span></span></div>
+      </div>
+      <div class="foot__row">
+        <span>ORBITAL — v1.0 · 2026</span>
+        <span>Three.js MIT · Space Grotesk &amp; Newsreader SIL OFL</span>
+      </div>
+    </footer>
+  </div>
+
+  <noscript><p style="padding:24px;text-align:center;color:#B9BFC6;font-size:14px">ORBITAL’s live previews need JavaScript. Open <code>modules/01-orbital-ring.html</code> directly in a modern browser.</p></noscript>
+
+  <script>
+  (function () {
+    'use strict';
+    var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+    var frame = document.querySelector('[data-frame]');
+    var loading = document.querySelector('[data-loading]');
+    var loadingText = document.querySelector('[data-loading-text]');
+    var desc = document.querySelector('.stage__desc');
+    var openLink = document.querySelector('[data-open]');
+    var state = window.__ORBITAL_HUB__ = { active: 0, frameLoaded: false, loads: 0, reduced: window.matchMedia('(prefers-reduced-motion: reduce)').matches };
+
+    function setLoading(on, text) {
+      if (text) loadingText.textContent = text;
+      loading.classList.toggle('is-on', !!on);
+    }
+
+    frame.addEventListener('load', function () {
+      state.frameLoaded = true;
+      state.loads++;
+      setLoading(false);
+    });
+
+    function selectTab(i, focusTab) {
+      i = Math.max(0, Math.min(tabs.length - 1, i));
+      var t = tabs[i];
+      tabs.forEach(function (tab, idx) {
+        var on = idx === i;
+        tab.classList.toggle('is-active', on);
+        tab.setAttribute('aria-selected', on ? 'true' : 'false');
+        tab.tabIndex = on ? 0 : -1;
+      });
+      state.active = i;
+      state.frameLoaded = false;
+      var mod = t.dataset.module;
+      desc.textContent = t.dataset.desc;
+      openLink.href = mod;
+      frame.title = t.dataset.title + ' — live module preview';
+      frame.setAttribute('aria-labelledby', t.id);
+      setLoading(true, 'Loading module ' + t.dataset.num + ' — ' + t.dataset.title);
+      frame.src = mod + '?embed=1';
+      if (focusTab) t.focus({ preventScroll: true });
+      try { history.replaceState(null, '', '#' + t.id.replace('tab-', '')); } catch (e) {}
+    }
+
+    tabs.forEach(function (tab, i) {
+      tab.addEventListener('click', function () { if (i !== state.active) selectTab(i, false); });
+      tab.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowRight') { e.preventDefault(); selectTab((i + 1) % tabs.length, true); }
+        else if (e.key === 'ArrowLeft') { e.preventDefault(); selectTab((i - 1 + tabs.length) % tabs.length, true); }
+        else if (e.key === 'Home') { e.preventDefault(); selectTab(0, true); }
+        else if (e.key === 'End') { e.preventDefault(); selectTab(tabs.length - 1, true); }
+      });
+    });
+
+    // Deep-link: #ring / #grid / #fan
+    var hash = (location.hash || '').replace('#', '');
+    var initial = 0;
+    tabs.forEach(function (t, i) { if (t.id === 'tab-' + hash) initial = i; });
+    if (initial !== 0) {
+      selectTab(initial, false);
+    } else {
+      setLoading(true, 'Loading module 01 — Orbital Ring');
+    }
+    // If the first iframe already finished before listeners attached
+    try {
+      var doc = frame.contentDocument;
+      if (doc && doc.readyState === 'complete' && doc.querySelector('.is-ready')) { state.frameLoaded = true; setLoading(false); }
+    } catch (e) {}
+  })();
+  </script>
+
+  <a class="orb-demo-badge" href="https://larbqor.gumroad.com/l/orbital-3d-gallery-kit" target="_blank" rel="noopener">
+    <span class="k">LIVE DEMO</span>
+    <span>·</span>
+    <span>Full kit on Gumroad — $9</span>
+  </a>
+</body>
+</html>

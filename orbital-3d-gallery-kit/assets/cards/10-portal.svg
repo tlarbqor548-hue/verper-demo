@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="600" height="800" role="img" aria-label="ORBITAL abstract study 10-portal">
+  <defs>
+    <linearGradient id="c10-bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1A1E22"/><stop offset="0.55" stop-color="#14171A"/><stop offset="1" stop-color="#0E1013"/>
+    </linearGradient>
+    <radialGradient id="c10-vig" cx="50%" cy="46%" r="72%">
+      <stop offset="0.55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="0.42"/>
+    </radialGradient>
+    <radialGradient id="c10-sph" cx="34%" cy="28%" r="78%">
+      <stop offset="0" stop-color="#F5F6F7"/><stop offset="0.16" stop-color="#D6DAE0"/>
+      <stop offset="0.42" stop-color="#9AA1A9"/><stop offset="0.68" stop-color="#545B64"/>
+      <stop offset="0.88" stop-color="#242930"/><stop offset="1" stop-color="#14171A"/>
+    </radialGradient>
+    <radialGradient id="c10-sph2" cx="38%" cy="30%" r="80%">
+      <stop offset="0" stop-color="#DDE0E4"/><stop offset="0.35" stop-color="#8B929A"/>
+      <stop offset="0.72" stop-color="#3B4149"/><stop offset="1" stop-color="#171A1E"/>
+    </radialGradient>
+    <linearGradient id="c10-bar" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#E9EBEE"/><stop offset="0.28" stop-color="#9EA5AD"/>
+      <stop offset="0.55" stop-color="#5D646D"/><stop offset="0.78" stop-color="#C5CAD0"/><stop offset="1" stop-color="#4A5158"/>
+    </linearGradient>
+    <linearGradient id="c10-fade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#E8EAED" stop-opacity="0.9"/><stop offset="1" stop-color="#E8EAED" stop-opacity="0"/>
+    </linearGradient>
+    <filter id="c10-blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="28"/></filter>
+    <filter id="c10-blur-s" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="10"/></filter>
+    <filter id="c10-grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.82" numOctaves="2" stitchTiles="stitch" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.91  0 0 0 0 0.92  0 0 0 0 0.94  0 0 0 0.075 0"/>
+    </filter>
+    
+  </defs>
+  <rect width="600" height="800" fill="url(#c10-bg)"/><rect x="110.0" y="150.0" width="380.0" height="520.0" rx="46.0" fill="none" stroke="#E8EAED" stroke-width="1" opacity="0.16"/><rect x="131.4" y="180.0" width="337.1" height="460.0" rx="40.6" fill="none" stroke="#E8EAED" stroke-width="1" opacity="0.21"/><rect x="152.9" y="210.0" width="294.3" height="400.0" rx="35.1" fill="none" stroke="#E8EAED" stroke-width="1" opacity="0.26"/><rect x="174.3" y="240.0" width="251.4" height="340.0" rx="29.7" fill="none" stroke="#E8EAED" stroke-width="1" opacity="0.31"/><rect x="195.7" y="270.0" width="208.6" height="280.0" rx="24.3" fill="none" stroke="#E8EAED" stroke-width="1" opacity="0.35"/><rect x="217.1" y="300.0" width="165.7" height="220.0" rx="18.9" fill="none" stroke="#E8EAED" stroke-width="1" opacity="0.40"/><rect x="238.6" y="330.0" width="122.9" height="160.0" rx="13.4" fill="none" stroke="#E8EAED" stroke-width="1" opacity="0.45"/><rect x="260.0" y="360.0" width="80.0" height="100.0" rx="8.0" fill="none" stroke="#E8EAED" stroke-width="1" opacity="0.50"/><line x1="300" y1="40" x2="300" y2="760" stroke="#E8EAED" stroke-width="1" opacity="0.14"/><line x1="40" y1="410" x2="560" y2="410" stroke="#E8EAED" stroke-width="1" opacity="0.14"/><ellipse cx="316.1" cy="458.3" rx="52.9" ry="12.9" fill="#000" opacity="0.55" filter="url(#c10-blur)"/><circle cx="286.2" cy="393.9" r="57.5" fill="#C9CED4" opacity="0.10" filter="url(#c10-blur)"/><circle cx="300" cy="410" r="46" fill="url(#c10-sph2)"/><path d="M 256.8 394.4 A 46 46 0 0 1 315.6 366.8" fill="none" stroke="#F3F4F5" stroke-width="1" opacity="0.45"/><circle cx="300" cy="410" r="76" fill="none" stroke="#E8EAED" stroke-width="1" opacity="0.4"/><g font-family="'Helvetica Neue', Arial, sans-serif" fill="#B4BAC2">
+    <text x="34" y="42" font-size="10.5" letter-spacing="3.1" opacity="0.82">ORBITAL — STUDY 10</text>
+    <text x="566" y="42" font-size="10.5" letter-spacing="3.1" text-anchor="end" opacity="0.55">PLANE 10</text>
+    <text x="34" y="766" font-size="10.5" letter-spacing="3.1" opacity="0.82">PORTAL / DEPTH RATIO</text>
+    <text x="566" y="766" font-size="10.5" letter-spacing="3.1" text-anchor="end" opacity="0.55">2026</text>
+  </g>
+  <rect width="600" height="800" filter="url(#c10-grain)" opacity="0.9"/>
+  <rect width="600" height="800" fill="url(#c10-vig)"/>
+</svg>

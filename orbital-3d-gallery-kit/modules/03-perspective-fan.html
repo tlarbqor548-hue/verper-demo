@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ORBITAL 03 — Perspective Fan Gallery</title>
+  <meta name="description" content="Perspective Fan — a CSS 3D accordion gallery with spring-damped expansion, depth, keyboard and touch support. Module 03 of the ORBITAL gallery kit.">
+  <meta name="theme-color" content="#0E1013">
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../assets/fonts.css">
+  <style>
+    :root {
+      --ink: #14171A;
+      --ink-deep: #0E1013;
+      --slate: #1B1F24;
+      --steel: #262C33;
+      --silver: #E8EAED;
+      --mist: #B9BFC6;
+      --grey: #858C95;
+      --dim: #5C636C;
+      --line: rgba(232, 234, 237, .16);
+      --line-2: rgba(232, 234, 237, .34);
+      --line-3: rgba(232, 234, 237, .62);
+      --sans: 'Space Grotesk', 'Helvetica Neue', Arial, sans-serif;
+      --serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+      --ease: cubic-bezier(.22, .61, .36, 1);
+      --pad: clamp(16px, 2.2vw, 32px);
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: var(--ink-deep);
+      color: var(--silver);
+      font-family: var(--sans);
+      font-weight: 400;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    a { color: inherit; }
+    button { font-family: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+    :focus-visible { outline: 1px solid var(--silver); outline-offset: 3px; }
+
+    /* ————— Ambient background ————— */
+    .bg {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      background:
+        radial-gradient(56% 60% at 50% 44%, rgba(210, 216, 222, .075) 0%, rgba(210, 216, 222, 0) 70%),
+        radial-gradient(120% 110% at 50% 50%, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, .55) 100%);
+    }
+    .bg svg { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .55; }
+    .grain {
+      position: fixed; inset: 0; pointer-events: none; z-index: 2; opacity: .5;
+      background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.86' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='matrix' values='0 0 0 0 0.91 0 0 0 0 0.92 0 0 0 0 0.94 0 0 0 0.06 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>");
+    }
+    .frame-corners { position: fixed; inset: var(--pad); pointer-events: none; z-index: 3; opacity: .5; }
+    .frame-corners::before, .frame-corners::after { content: ""; position: absolute; width: 10px; height: 10px; }
+    .frame-corners::before { top: 0; left: 0; border-top: 1px solid var(--line-2); border-left: 1px solid var(--line-2); }
+    .frame-corners::after { bottom: 0; right: 0; border-bottom: 1px solid var(--line-2); border-right: 1px solid var(--line-2); }
+
+    /* ————— HUD ————— */
+    .hud {
+      position: fixed; inset: 0; z-index: 6; display: flex; flex-direction: column;
+      justify-content: space-between; padding: var(--pad); pointer-events: none;
+      background:
+        linear-gradient(to top, rgba(11, 13, 15, .92) 0%, rgba(11, 13, 15, .5) 15%, rgba(11, 13, 15, 0) 32%),
+        linear-gradient(to bottom, rgba(11, 13, 15, .62) 0%, rgba(11, 13, 15, 0) 14%);
+    }
+    .hud-top { display: flex; align-items: center; justify-content: space-between; gap: 18px; }
+    .brand { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; pointer-events: auto; }
+    .brand__mark { width: 24px; height: 24px; display: block; flex: none; }
+    .brand__name { font-size: 13px; font-weight: 600; letter-spacing: .2em; }
+    .brand__sub { margin-left: 4px; padding-left: 12px; border-left: 1px solid var(--line); font-size: 10.5px; letter-spacing: .16em; color: var(--grey); text-transform: uppercase; white-space: nowrap; }
+    .hud-top__right { display: flex; align-items: center; gap: 18px; }
+    .hints { display: flex; align-items: center; gap: 16px; font-size: 10px; letter-spacing: .15em; text-transform: uppercase; color: var(--grey); white-space: nowrap; }
+    .hint { display: inline-flex; align-items: center; gap: 7px; }
+    .key { display: inline-block; border: 1px solid var(--line); padding: 3px 6px 2px; font-size: 9px; letter-spacing: .14em; color: var(--mist); line-height: 1.2; }
+    .hint--touch { display: none; }
+    @media (hover: none) and (pointer: coarse) {
+      .hint--fine { display: none; }
+      .hint--touch { display: inline-flex; }
+    }
+    .hud-link {
+      pointer-events: auto; display: inline-block; text-decoration: none;
+      font-size: 10.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--silver);
+      border: 1px solid var(--line-2); padding: 9px 13px 8px; white-space: nowrap;
+      transition: border-color .3s var(--ease), background-color .3s var(--ease);
+    }
+    .hud-link:hover { border-color: var(--silver); background: rgba(232, 234, 237, .06); }
+
+    .hud-foot { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; }
+    .title { max-width: 430px; }
+    .kicker { margin: 0 0 14px; display: flex; align-items: center; gap: 10px; font-size: 10px; letter-spacing: .19em; text-transform: uppercase; color: var(--grey); }
+    .kicker::before { content: ""; width: 26px; height: 1px; background: var(--line-2); flex: none; }
+    .title__h { margin: 0 0 14px; font-size: clamp(34px, 4.4vw, 60px); font-weight: 500; line-height: .96; letter-spacing: -.04em; color: var(--silver); }
+    .title__h em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -.015em; padding-right: .04em; }
+    .title__p { margin: 0; max-width: 36ch; font-size: 13.5px; line-height: 1.6; color: var(--mist); }
+
+    .meta { min-width: 230px; display: flex; flex-direction: column; gap: 10px; align-items: flex-end; text-align: right; }
+    .meta__now { display: flex; align-items: baseline; gap: 12px; }
+    .meta__idx { font-size: 11px; letter-spacing: .12em; color: var(--grey); font-variant-numeric: tabular-nums; }
+    .meta__name { font-size: 19px; font-weight: 500; letter-spacing: -.01em; }
+    .meta__row { display: flex; align-items: center; gap: 14px; font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--grey); font-variant-numeric: tabular-nums; }
+    .meta__count b { color: var(--silver); font-weight: 500; }
+    .meta__bar { position: relative; width: 168px; height: 1px; background: var(--line); overflow: hidden; }
+    .meta__bar i { position: absolute; top: 0; left: 0; width: 26px; height: 1px; background: var(--silver); will-change: transform; }
+
+    /* ————— Fan stage ————— */
+    .fan-stage {
+      position: fixed; inset: 0; z-index: 4;
+      display: flex; align-items: center; justify-content: center;
+      padding: clamp(70px, 10vh, 96px) var(--pad) clamp(200px, 27vh, 250px);
+      perspective: 1600px; perspective-origin: 50% 46%;
+      touch-action: none; opacity: 0; transition: opacity .8s var(--ease);
+    }
+    .is-ready .fan-stage { opacity: 1; }
+    .fan {
+      width: 100%; height: 100%; display: flex; align-items: stretch;
+      gap: clamp(3px, .72vw, 10px); transform-style: preserve-3d;
+      pointer-events: none; /* let hit-testing reach panels translated behind the fan plane */
+    }
+    .panel {
+      position: relative; display: block; flex: 0 0 0; flex-grow: 0.16; flex-basis: 0;
+      min-width: 0; height: 100%; text-align: left; -webkit-appearance: none; appearance: none;
+      transform-style: preserve-3d; will-change: flex-grow, transform; cursor: pointer;
+      border-radius: 0; pointer-events: auto;
+    }
+    .panel:focus { outline: none; }
+    .panel:focus-visible .panel__frame { outline: 1px solid var(--silver); outline-offset: 4px; }
+    .panel__frame {
+      position: absolute; inset: 0; overflow: hidden; background: #14171A;
+      border: 1px solid var(--line); transition: border-color .4s var(--ease);
+      box-shadow: 0 22px 48px rgba(0, 0, 0, .45);
+    }
+    .panel.is-active .panel__frame { border-color: var(--line-2); box-shadow: 0 40px 90px rgba(0, 0, 0, .62); }
+    .panel__img {
+      position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+      object-fit: cover; object-position: 50% 46%; pointer-events: none; user-select: none;
+      transform-origin: 50% 50%; will-change: transform;
+    }
+    .panel__shade {
+      position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(to top, rgba(9, 11, 13, .95) 0%, rgba(9, 11, 13, .52) 32%, rgba(9, 11, 13, 0) 58%);
+      opacity: 0;
+    }
+    .panel__closed {
+      position: absolute; inset: 0; pointer-events: none; display: flex; align-items: center; justify-content: center;
+    }
+    .panel__vlabel {
+      position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%) rotate(180deg);
+      writing-mode: vertical-rl; text-orientation: mixed; white-space: nowrap;
+      font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--mist);
+    }
+    .panel__vnum {
+      position: absolute; top: 14px; left: 50%; transform: translateX(-50%);
+      font-size: 10px; letter-spacing: .14em; color: var(--grey); font-variant-numeric: tabular-nums;
+    }
+    .panel__open {
+      position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start;
+      padding: clamp(16px, 1.9vw, 26px); pointer-events: none; opacity: 0;
+    }
+    .panel__open-kicker { display: block; margin: 0 0 12px; padding-top: 11px; border-top: 1px solid var(--line-2); min-width: 120px; font-size: 10px; letter-spacing: .18em; text-transform: uppercase; color: var(--mist); white-space: nowrap; }
+    .panel__title { display: block; margin: 0 0 10px; font-size: clamp(24px, 2.6vw, 40px); font-weight: 500; letter-spacing: -.035em; line-height: 1; color: var(--silver); }
+    .panel__title em { font-family: var(--serif); font-style: italic; font-weight: 400; letter-spacing: -.01em; }
+    .panel__desc { display: block; margin: 0 0 16px; max-width: 31ch; font-size: 13px; line-height: 1.58; color: var(--mist); }
+    .panel__cta {
+      display: inline-flex; align-items: center; gap: 8px; align-self: flex-start;
+      border: 1px solid var(--line-2); padding: 9px 12px 8px;
+      font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--silver);
+    }
+
+    .boot {
+      position: fixed; inset: 0; z-index: 5; display: grid; place-items: center; pointer-events: none;
+      font-size: 10.5px; letter-spacing: .22em; text-transform: uppercase; color: var(--grey);
+      transition: opacity .5s var(--ease), visibility .5s;
+    }
+    .boot span { display: inline-flex; align-items: center; gap: 10px; }
+    .boot span::before, .boot span::after { content: ""; width: 24px; height: 1px; background: var(--line-2); }
+    .is-ready .boot { opacity: 0; visibility: hidden; }
+    .noscript { position: fixed; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; color: var(--mist); font-size: 14px; }
+
+    /* ————— Lightbox ————— */
+    .lightbox { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: clamp(10px, 3vw, 36px); }
+    .lightbox[hidden] { display: none; }
+    .lightbox__backdrop { position: absolute; inset: 0; background: rgba(7, 9, 11, .82); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); opacity: 0; transition: opacity .28s var(--ease); }
+    .lightbox__panel {
+      position: relative; display: grid; grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr);
+      width: min(940px, 100%); max-height: min(86vh, 720px);
+      background: #14171A; border: 1px solid var(--line-2);
+      opacity: 0; transform: translateY(14px) scale(.985);
+      transition: opacity .32s var(--ease), transform .32s var(--ease);
+    }
+    .lightbox.is-open .lightbox__backdrop { opacity: 1; }
+    .lightbox.is-open .lightbox__panel { opacity: 1; transform: none; }
+    .lb-art { display: flex; align-items: center; justify-content: center; padding: clamp(14px, 2vw, 28px); background: #0E1013; border-right: 1px solid var(--line); min-height: 0; }
+    .lb-art img { display: block; width: auto; height: auto; max-width: 100%; max-height: min(68vh, 600px); aspect-ratio: 3 / 4; object-fit: contain; border: 1px solid var(--line); }
+    .lb-meta { position: relative; display: flex; flex-direction: column; padding: clamp(22px, 3vw, 40px); min-height: 0; overflow: auto; }
+    .lb-top { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: clamp(18px, 4vh, 42px); padding-right: 46px; }
+    .lb-kicker { margin: 0; font-size: 10px; letter-spacing: .19em; text-transform: uppercase; color: var(--grey); }
+    .lb-count { font-size: 10px; letter-spacing: .16em; color: var(--grey); font-variant-numeric: tabular-nums; }
+    .lb-title { margin: 0 0 14px; font-size: clamp(30px, 3.4vw, 46px); font-weight: 500; letter-spacing: -.035em; line-height: 1; }
+    .lb-desc { margin: 0; max-width: 36ch; font-size: 14.5px; line-height: 1.65; color: var(--mist); }
+    .lb-foot { margin-top: auto; padding-top: 28px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .lb-nav { display: flex; gap: 8px; }
+    .lb-btn { border: 1px solid var(--line-2); padding: 10px 14px 9px; font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--silver); transition: border-color .25s var(--ease), background-color .25s var(--ease); }
+    .lb-btn:hover { border-color: var(--silver); background: rgba(232, 234, 237, .06); }
+    .lb-close { position: absolute; top: clamp(14px, 2vw, 22px); right: clamp(14px, 2vw, 22px); width: 34px; height: 34px; border: 1px solid var(--line-2); display: grid; place-items: center; font-size: 14px; line-height: 1; color: var(--silver); background: #14171A; }
+    .lb-close:hover { border-color: var(--silver); }
+
+    /* ————— Embedded in hub (iframe) ————— */
+    .is-embed .hud { padding: 18px 22px; }
+    .is-embed .fan-stage { padding: 58px 22px 96px; }
+    .is-embed .hud-foot { justify-content: flex-end; }
+    .is-embed .hud-foot .title { display: none; }
+
+    @media (max-width: 860px) {
+      .hint--fine { display: none; }
+      .hint--touch { display: inline-flex; }
+    }
+    @media (max-width: 600px) {
+      .hints { display: none; }
+      .hud-link { padding: 8px 10px 7px; font-size: 10px; }
+      .panel__vlabel, .panel__vnum { display: none; }
+      .panel__desc { font-size: 12px; max-width: 26ch; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+      .panel__title { font-size: 24px; }
+      .panel__cta { padding: 8px 10px 7px; }
+    }
+    @media (max-width: 720px) {
+      .brand__sub { display: none; }
+      .hud-top__right { gap: 10px; }
+      .title__p { font-size: 12.5px; max-width: 31ch; }
+      .hud-foot { flex-direction: column; align-items: flex-start; gap: 16px; }
+      .meta { align-items: flex-start; text-align: left; min-width: 0; width: 100%; gap: 8px; }
+      .meta__name { font-size: 16px; }
+      .meta__bar { width: 100%; max-width: 220px; }
+      .fan { gap: 3px; }
+      .fan-stage { padding-top: 72px; padding-bottom: clamp(236px, 30vh, 276px); perspective: 1000px; }
+      .is-embed .fan-stage { padding: 56px 14px 150px; }
+      .is-embed .hud { padding: 14px 16px; }
+      .lightbox__panel { grid-template-columns: 1fr; max-height: 92dvh; overflow: auto; }
+      .lb-art { border-right: 0; border-bottom: 1px solid var(--line); }
+      .lb-art img { max-height: 42dvh; }
+      .lb-foot { padding-top: 22px; }
+    }
+    @media (max-height: 560px) {
+      .title__p { display: none; }
+      .title__h { font-size: clamp(26px, 4vw, 40px); margin-bottom: 8px; }
+      .kicker { margin-bottom: 8px; }
+      .fan-stage { padding-top: 58px; padding-bottom: 108px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .fan-stage, .boot, .lightbox__backdrop, .lightbox__panel, .panel__frame { transition-duration: .01ms; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg" aria-hidden="true">
+    <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" fill="none">
+      <g stroke="#E8EAED" stroke-width="1">
+        <ellipse cx="720" cy="420" rx="620" ry="188" transform="rotate(-12 720 420)" opacity=".09"/>
+        <ellipse cx="720" cy="420" rx="500" ry="150" transform="rotate(16 720 420)" opacity=".06"/>
+        <ellipse cx="720" cy="420" rx="720" ry="260" transform="rotate(-4 720 420)" opacity=".05"/>
+        <line x1="0" y1="420" x2="1440" y2="420" opacity=".05"/>
+        <line x1="720" y1="0" x2="720" y2="900" opacity=".05"/>
+      </g>
+    </svg>
+  </div>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="frame-corners" aria-hidden="true"></div>
+
+  <div class="boot" aria-hidden="true"><span>Loading fan</span></div>
+
+  <main class="fan-stage" data-stage>
+    <div class="fan" role="tablist" aria-label="Study panels" aria-orientation="horizontal" data-fan></div>
+  </main>
+
+  <div class="hud">
+    <header class="hud-top">
+      <a class="brand" href="../index.html" aria-label="ORBITAL — back to index">
+        <svg class="brand__mark" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <ellipse cx="14" cy="14" rx="12" ry="5" transform="rotate(-28 14 14)" stroke="currentColor" stroke-width="1.2"/>
+          <circle cx="14" cy="14" r="4.2" stroke="currentColor" stroke-width="1.2"/>
+          <circle cx="22.6" cy="8.4" r="1.9" fill="currentColor"/>
+        </svg>
+        <span class="brand__name">ORBITAL</span>
+        <span class="brand__sub">03 — Perspective Fan</span>
+      </a>
+      <div class="hud-top__right">
+        <div class="hints" aria-hidden="true">
+          <span class="hint hint--fine"><span class="key">Click</span> expand</span>
+          <span class="hint hint--fine"><span class="key">←</span><span class="key">→</span> step</span>
+          <span class="hint hint--fine"><span class="key">Wheel</span> flip</span>
+          <span class="hint hint--touch"><span class="key">Swipe</span> flip · <span class="key">Tap</span> expand</span>
+        </div>
+        <a class="hud-link" href="../index.html" data-index-link>Index ↗</a>
+      </div>
+    </header>
+
+    <footer class="hud-foot">
+      <div class="title">
+        <p class="kicker">Module 03 — CSS 3D · Spring Accordion</p>
+        <h1 class="title__h">Perspective <em>fan</em></h1>
+        <p class="title__p">Twelve panels fanned around one open study. Click, swipe or use the arrow keys — the expansion is spring-damped and never snaps.</p>
+      </div>
+      <div class="meta" aria-live="polite">
+        <div class="meta__now"><span class="meta__idx" data-now-idx>06</span><span class="meta__name" data-now-name>Horizon</span></div>
+        <div class="meta__row"><span data-now-tag>Plane 06</span><span class="meta__count"><b data-count-cur>06</b> / 12</span></div>
+        <div class="meta__bar" aria-hidden="true"><i data-progress></i></div>
+      </div>
+    </footer>
+  </div>
+
+  <div class="lightbox" data-lightbox hidden role="dialog" aria-modal="true" aria-labelledby="lb-title">
+    <div class="lightbox__backdrop" data-lb-close></div>
+    <div class="lightbox__panel">
+      <div class="lb-art"><img data-lb-img src="" alt=""></div>
+      <div class="lb-meta">
+        <button class="lb-close" type="button" data-lb-close aria-label="Close preview">✕</button>
+        <div class="lb-top">
+          <p class="lb-kicker" data-lb-kicker>Study 06 — Plane 06</p>
+          <span class="lb-count" data-lb-count>06 / 12</span>
+        </div>
+        <h2 class="lb-title" id="lb-title" data-lb-title>Horizon</h2>
+        <p class="lb-desc" data-lb-desc></p>
+        <div class="lb-foot">
+          <div class="lb-nav">
+            <button class="lb-btn" type="button" data-lb-prev>← Prev</button>
+            <button class="lb-btn" type="button" data-lb-next>Next →</button>
+          </div>
+          <span class="lb-kicker" aria-hidden="true">ORBITAL / 03</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <noscript><div class="noscript">ORBITAL needs JavaScript to run the perspective fan. Enable it, or open <code>modules/03-perspective-fan.html</code> in a modern browser.</div></noscript>
+
+  <script>
+  (function () {
+    'use strict';
+
+    /* ————— Content model: swap these for your own work ————— */
+    var STUDIES = [
+      { n: '01', file: '01-eclipse.svg',       title: 'Eclipse',       tag: 'Ring 01',  desc: 'A single sphere rests against its tilted orbit — the first study in the ring, where light falls off across the horizon.' },
+      { n: '02', file: '02-meridian.svg',      title: 'Meridian',      tag: 'Grid 02',  desc: 'Longitude lines wrap a hollow centre while one small body anchors the base of the frame.' },
+      { n: '03', file: '03-moire-grid.svg',    title: 'Moiré Field',   tag: 'Grid 03',  desc: 'Two line systems interfere beneath a brushed sphere, turning a flat field into a pulsing surface.' },
+      { n: '04', file: '04-arcs.svg',          title: 'Track Arc',     tag: 'Ring 04',  desc: 'Concentric radial tracks measure distance from a single corner of the plate.' },
+      { n: '05', file: '05-rings-stack.svg',   title: 'Stack',         tag: 'Ring 05',  desc: 'Nine orbit levels climb like a section drawing, each one lighter than the last.' },
+      { n: '06', file: '06-horizon.svg',       title: 'Horizon',       tag: 'Plane 06', desc: 'Half light, half shadow — a sphere split by one precise rule.' },
+      { n: '07', file: '07-satellite.svg',     title: 'Satellite',     tag: 'Ring 07',  desc: 'A small body travels a dashed transfer orbit toward a waiting centre.' },
+      { n: '08', file: '08-lissajous.svg',     title: 'Lissajous',     tag: 'Trace 08', desc: 'Two phases cross at forty-five degrees and settle into a doubled loop.' },
+      { n: '09', file: '09-column.svg',        title: 'Column',        tag: 'Form 09',  desc: 'A brushed-metal column stands on a survey grid, catching light on one edge.' },
+      { n: '10', file: '10-portal.svg',        title: 'Portal',        tag: 'Plane 10', desc: 'Nested frames step inward at a steady ratio toward a single point.' },
+      { n: '11', file: '11-scan.svg',          title: 'Scan Band',     tag: 'Trace 11', desc: 'A polished band cuts through a tick-marked scan line at twenty-four degrees.' },
+      { n: '12', file: '12-conjunction.svg',   title: 'Conjunction',   tag: 'Ring 12',  desc: 'Two bodies share one orbital plane at different depths, linked by a dashed sight line.' }
+    ];
+
+    var root = document.documentElement;
+    var params = new URLSearchParams(location.search);
+    var EMBED = params.get('embed') === '1';
+    var FORCED_FALLBACK = params.get('fallback') === '1';
+    var REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var INSTANT = FORCED_FALLBACK || REDUCED;
+    var START_INDEX = 5; // Horizon (06)
+
+    var state = window.__ORBITAL__ = {
+      module: '03-perspective-fan', mode: INSTANT ? 'fallback' : 'css3d', webgl: false, ready: false, frames: 0,
+      active: START_INDEX, hover: -1, lightbox: -1, reduced: REDUCED, fallbackForced: FORCED_FALLBACK, embed: EMBED, stepCount: 0
+    };
+
+    /* ————— DOM ————— */
+    var stage = document.querySelector('[data-stage]');
+    var fanEl = document.querySelector('[data-fan]');
+    var indexLink = document.querySelector('[data-index-link]');
+    var elNowIdx = document.querySelector('[data-now-idx]');
+    var elNowName = document.querySelector('[data-now-name]');
+    var elNowTag = document.querySelector('[data-now-tag]');
+    var elCountCur = document.querySelector('[data-count-cur]');
+    var elProgress = document.querySelector('[data-progress]');
+    var elBar = document.querySelector('.meta__bar');
+
+    if (EMBED) {
+      document.body.classList.add('is-embed');
+      indexLink.textContent = 'Open ↗';
+      indexLink.href = location.pathname || '../modules/03-perspective-fan.html';
+      indexLink.target = '_blank';
+      indexLink.rel = 'noopener';
+    }
+
+    /* ————— Lightbox ————— */
+    var lb = document.querySelector('[data-lightbox]');
+    var lbImg = lb.querySelector('[data-lb-img]');
+    var lbKicker = lb.querySelector('[data-lb-kicker]');
+    var lbTitle = lb.querySelector('[data-lb-title]');
+    var lbDesc = lb.querySelector('[data-lb-desc]');
+    var lbCount = lb.querySelector('[data-lb-count]');
+    var lbCloseBtn = lb.querySelector('.lb-close');
+    var lbHideTimer = null, lastFocusEl = null;
+
+    function pad2(n) { return (n < 10 ? '0' : '') + n; }
+    function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+
+    function showLightbox(i) {
+      var s = STUDIES[i];
+      state.lightbox = i;
+      setActive(i, false);
+      lbImg.src = '../assets/cards/' + s.file;
+      lbImg.alt = s.title + ' — abstract study ' + s.n;
+      lbKicker.textContent = 'Study ' + s.n + ' — ' + s.tag;
+      lbTitle.textContent = s.title;
+      lbDesc.textContent = s.desc;
+      lbCount.textContent = s.n + ' / ' + pad2(STUDIES.length);
+      clearTimeout(lbHideTimer);
+      if (lb.hidden) { lb.hidden = false; lb.getBoundingClientRect(); }
+      requestAnimationFrame(function () { lb.classList.add('is-open'); });
+      lbCloseBtn.focus({ preventScroll: true });
+    }
+    function openLightbox(i) {
+      if (state.lightbox >= 0) { showLightbox(i); return; }
+      lastFocusEl = document.activeElement;
+      showLightbox(i);
+    }
+    function closeLightbox() {
+      state.lightbox = -1;
+      lb.classList.remove('is-open');
+      clearTimeout(lbHideTimer);
+      lbHideTimer = setTimeout(function () {
+        if (state.lightbox < 0) lb.hidden = true;
+        if (lastFocusEl && lastFocusEl.focus) { try { lastFocusEl.focus({ preventScroll: true }); } catch (e) {} }
+      }, REDUCED ? 0 : 240);
+    }
+    lb.addEventListener('click', function (e) {
+      if (e.target.closest('[data-lb-close]')) { closeLightbox(); return; }
+      if (e.target.closest('[data-lb-prev]')) { showLightbox(Math.max(0, state.lightbox - 1)); return; }
+      if (e.target.closest('[data-lb-next]')) { showLightbox(Math.min(STUDIES.length - 1, state.lightbox + 1)); return; }
+    });
+
+    /* ————— Build panels ————— */
+    var panels = [], frameEls = [], imgEls = [], openEls = [], closedEls = [], shadeEls = [];
+    var springX = [], springV = [], hoverW = [];
+    var active = START_INDEX, hover = -1;
+    var activePos = START_INDEX;
+    var trackW = 168;
+
+    STUDIES.forEach(function (s, i) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'panel';
+      btn.setAttribute('role', 'tab');
+      btn.setAttribute('aria-selected', i === active ? 'true' : 'false');
+      btn.setAttribute('aria-label', s.title + ' — study ' + s.n + (i === active ? ' — open preview' : ' — expand panel'));
+      btn.tabIndex = i === active ? 0 : -1;
+      btn.dataset.i = String(i);
+
+      var frame = document.createElement('span');
+      frame.className = 'panel__frame';
+
+      var img = document.createElement('img');
+      img.className = 'panel__img';
+      img.src = '../assets/cards/' + s.file;
+      img.alt = '';
+      img.draggable = false;
+
+      var shade = document.createElement('span');
+      shade.className = 'panel__shade';
+
+      var closed = document.createElement('span');
+      closed.className = 'panel__closed';
+      closed.innerHTML = '<span class="panel__vnum">' + s.n + '</span><span class="panel__vlabel">' + s.title + ' — ' + s.tag + '</span>';
+
+      var open = document.createElement('span');
+      open.className = 'panel__open';
+      open.innerHTML =
+        '<span class="panel__open-kicker">Study ' + s.n + ' — ' + s.tag + '</span>' +
+        '<span class="panel__title">' + s.title + '</span>' +
+        '<span class="panel__desc">' + s.desc + '</span>' +
+        '<span class="panel__cta">Open preview ↗</span>';
+
+      frame.appendChild(img); frame.appendChild(shade); frame.appendChild(closed); frame.appendChild(open);
+      btn.appendChild(frame);
+      fanEl.appendChild(btn);
+
+      panels.push(btn); frameEls.push(frame); imgEls.push(img); openEls.push(open); closedEls.push(closed); shadeEls.push(shade);
+      springX.push(i === active ? 1 : 0); springV.push(0); hoverW.push(0);
+
+      btn.addEventListener('pointerenter', function (e) { if (e.pointerType !== 'touch' && !dragging) hover = i; });
+      btn.addEventListener('pointerleave', function () { if (hover === i) hover = -1; });
+      btn.addEventListener('click', function () {
+        if (suppressClick) { return; }
+        if (i === active) openLightbox(i);
+        else setActive(i, false);
+      });
+    });
+
+    function setActive(i, focusPanel) {
+      i = clamp(i, 0, STUDIES.length - 1);
+      if (i === active) { if (focusPanel) panels[i].focus({ preventScroll: true }); return; }
+      active = i;
+      state.active = i;
+      state.stepCount++;
+      var s = STUDIES[i];
+      elNowIdx.textContent = s.n;
+      elNowName.textContent = s.title;
+      elNowTag.textContent = s.tag;
+      elCountCur.textContent = s.n;
+      document.title = 'ORBITAL 03 — ' + s.title + ' · Perspective Fan';
+      panels.forEach(function (p, idx) {
+        var on = idx === i;
+        p.classList.toggle('is-active', on);
+        p.setAttribute('aria-selected', on ? 'true' : 'false');
+        p.setAttribute('aria-label', STUDIES[idx].title + ' — study ' + STUDIES[idx].n + (on ? ' — open preview' : ' — expand panel'));
+        p.tabIndex = on ? 0 : -1;
+      });
+      if (focusPanel) panels[i].focus({ preventScroll: true });
+    }
+    panels[active].classList.add('is-active');
+
+    /* ————— Pointer, wheel, keyboard ————— */
+    var dragging = false, dragX = 0, dragY = 0, suppressClick = false, swipeLocked = false, keyboardNav = false;
+    var lastWheel = 0;
+
+    stage.addEventListener('pointerdown', function (e) {
+      if (state.lightbox >= 0) return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      dragging = true; suppressClick = false; swipeLocked = false; dragX = e.clientX; dragY = e.clientY;
+    });
+    window.addEventListener('pointermove', function (e) {
+      if (!dragging || state.lightbox >= 0) return;
+      var dx = e.clientX - dragX, dy = e.clientY - dragY;
+      if (!swipeLocked && Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        suppressClick = true; swipeLocked = true;
+        setActive(active + (dx < 0 ? 1 : -1), false);
+      }
+    });
+    window.addEventListener('pointerup', function () {
+      if (!dragging) return;
+      dragging = false;
+      setTimeout(function () { suppressClick = false; }, 60);
+    });
+    window.addEventListener('pointercancel', function () { dragging = false; swipeLocked = false; setTimeout(function () { suppressClick = false; }, 60); });
+
+    stage.addEventListener('click', function (e) {
+      if (suppressClick) { e.stopPropagation(); e.preventDefault(); suppressClick = false; }
+    }, true);
+
+    stage.addEventListener('wheel', function (e) {
+      if (state.lightbox >= 0) return;
+      e.preventDefault();
+      var now = performance.now();
+      if (now - lastWheel < 240) return;
+      if (Math.abs(e.deltaY) < 4 && Math.abs(e.deltaX) < 4) return;
+      lastWheel = now;
+      var d = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+      setActive(active + (d > 0 ? 1 : -1), false);
+    }, { passive: false });
+
+    window.addEventListener('keydown', function (e) {
+      if (state.lightbox >= 0) {
+        if (e.key === 'Escape') { e.preventDefault(); closeLightbox(); }
+        else if (e.key === 'ArrowRight') { e.preventDefault(); showLightbox(Math.min(STUDIES.length - 1, state.lightbox + 1)); }
+        else if (e.key === 'ArrowLeft') { e.preventDefault(); showLightbox(Math.max(0, state.lightbox - 1)); }
+        return;
+      }
+      if (e.target && e.target.closest && e.target.closest('a')) return;
+      var handled = true;
+      if (e.key === 'ArrowRight') { keyboardNav = true; setActive(active + 1, true); }
+      else if (e.key === 'ArrowLeft') { keyboardNav = true; setActive(active - 1, true); }
+      else if (e.key === 'Home') { keyboardNav = true; setActive(0, true); }
+      else if (e.key === 'End') { keyboardNav = true; setActive(STUDIES.length - 1, true); }
+      else handled = false;
+      if (handled) { e.preventDefault(); keyboardNav = false; }
+    });
+
+    /* ————— Sizing ————— */
+    var CLOSED_W = 0.16, OPEN_W = 0.92, maxRotate = 13;
+    function fit() {
+      var w = window.innerWidth;
+      if (EMBED && w >= 760) { CLOSED_W = 0.13; OPEN_W = 0.60; maxRotate = 11; }
+      else if (w < 720) { CLOSED_W = 0.11; OPEN_W = 1.5; maxRotate = 8; }
+      else if (w < 1024) { CLOSED_W = 0.14; OPEN_W = 1.08; maxRotate = 12; }
+      else { CLOSED_W = 0.16; OPEN_W = 0.92; maxRotate = 13; }
+      trackW = elBar.clientWidth || 168;
+    }
+
+    /* ————— Main loop ————— */
+    var lastT = performance.now();
+    var K = 170, C = 21;
+    function tick(t) {
+      var dt = Math.min((t - lastT) / 1000, 0.04);
+      lastT = t;
+      var k = dt * 60;
+
+      for (var i = 0; i < panels.length; i++) {
+        var target = i === active ? 1 : 0;
+        if (INSTANT) { springX[i] = target; springV[i] = 0; }
+        else {
+          var a = (target - springX[i]) * K - springV[i] * C;
+          springV[i] += a * dt;
+          springX[i] += springV[i] * dt;
+        }
+        var hovTarget = (i === hover && i !== active && !dragging && !INSTANT) ? 1 : 0;
+        hoverW[i] += (hovTarget - hoverW[i]) * Math.min(1, 0.2 * k);
+
+        var o = springX[i];
+        var oc = clamp(o, 0, 1);
+        var grow = CLOSED_W + (OPEN_W - CLOSED_W) * o + hoverW[i] * 0.03;
+        if (grow < 0.04) grow = 0.04;
+        panels[i].style.flexGrow = grow.toFixed(4);
+
+        var dir = i < active ? -1 : (i > active ? 1 : 0);
+        var maxDeg = maxRotate;
+        var deg = dir * (2 + maxDeg * (1 - oc)) * (1 - hoverW[i] * 0.35);
+        var dist = Math.min(Math.abs(i - active), 5);
+        var z = (-34 - 9 * dist) * (1 - oc) + 50 * oc + hoverW[i] * 14;
+        var y = hoverW[i] * -7;
+        panels[i].style.transform = 'translate3d(0,' + y.toFixed(2) + 'px,' + z.toFixed(2) + 'px) rotateY(' + deg.toFixed(2) + 'deg)';
+
+        openEls[i].style.opacity = clamp((o - 0.52) / 0.4, 0, 1).toFixed(3);
+        closedEls[i].style.opacity = clamp(1 - o * 3.4, 0, 1).toFixed(3);
+        shadeEls[i].style.opacity = clamp((o - 0.30) / 0.55, 0, 1).toFixed(3);
+        var imgScale = 1.07 - 0.06 * oc + hoverW[i] * 0.015;
+        imgEls[i].style.transform = 'scale(' + imgScale.toFixed(4) + ')';
+      }
+
+      activePos += (active - activePos) * Math.min(1, 0.095 * k);
+      if (INSTANT) activePos = active;
+      var u = activePos / (STUDIES.length - 1);
+      var travel = Math.max(0, trackW - 26);
+      elProgress.style.transform = 'translate3d(' + (u * travel).toFixed(2) + 'px,0,0)';
+
+      state.frames++;
+      requestAnimationFrame(tick);
+    }
+
+    window.addEventListener('resize', fit);
+    fit();
+    setActive(START_INDEX, false);
+    elNowIdx.textContent = STUDIES[START_INDEX].n;
+    elNowName.textContent = STUDIES[START_INDEX].title;
+    elNowTag.textContent = STUDIES[START_INDEX].tag;
+    elCountCur.textContent = STUDIES[START_INDEX].n;
+    state.ready = true;
+    root.classList.add('is-ready');
+    requestAnimationFrame(function (t) { lastT = t; tick(t); });
+  })();
+  </script>
+</body>
+</html>

@@ -20,3 +20,4 @@ Not licensed for redistribution of the source files. See the licence inside the 
 | `/` | Vesper — Dark SaaS Landing Kit | https://larbqor.gumroad.com/l/vesper-dark-saas-kit |
 | `/margin-ui-section-pack/` | MARGIN — 12 UI sections + 13 AI prompts | https://larbqor.gumroad.com/l/margin-ui-section-pack |
 | `/atelier-kinetic/` | ATELIER KINETIC — Creative studio & Three.js portfolio template | https://larbqor.gumroad.com/l/atelier-kinetic |
+| `/orbital-3d-gallery-kit/` | ORBITAL — 3D WebGL gallery kit (3 modules + AI prompts) | https://larbqor.gumroad.com/l/orbital-3d-gallery-kit |

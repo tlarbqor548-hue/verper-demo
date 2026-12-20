@@ -1,0 +1,28 @@
+/* KORD — self-hosted fonts (zero external requests)
+   Archivo Black (400) · SIL OFL 1.1
+   Plus Jakarta Sans (variable 400–600) · SIL OFL 1.1
+   Azeret Mono (variable 400–600) · SIL OFL 1.1 */
+
+@font-face {
+  font-family: 'Archivo Black';
+  src: url('./fonts/archivo-black.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  src: url('./fonts/plus-jakarta-sans.woff2') format('woff2');
+  font-weight: 400 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Azeret Mono';
+  src: url('./fonts/azeret-mono.woff2') format('woff2');
+  font-weight: 400 600;
+  font-style: normal;
+  font-display: swap;
+}

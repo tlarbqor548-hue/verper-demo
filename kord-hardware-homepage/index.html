@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>KORD — Precision Acoustic Hardware &amp; Field Instruments</title>
+  <meta name="description" content="KORD Series 01 — four precision-machined acoustic instruments. Field synth, reference monitor, studio headphones and turntable. Stockholm / Zurich / Seoul.">
+  <meta name="theme-color" content="#F4F4F2">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="preload" href="assets/fonts/archivo-black.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/fonts.css">
+  <link rel="stylesheet" href="styles.css">
+  <script src="main.js" defer></script>
+  <!-- ── Demo badge (demo chrome only — not part of the kit) ── -->
+  <style>
+    .kord-demo-badge {
+      position: fixed; right: 18px; bottom: 18px; z-index: 60;
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 9px 12px; border: 1px solid rgba(244, 244, 242, 0.42); background: var(--ink);
+      font-family: var(--f-mono); font-weight: 500; font-size: 9.5px; letter-spacing: 0.18em; text-transform: uppercase;
+      color: var(--canvas); text-decoration: none; white-space: nowrap;
+      transition: border-color 0.2s var(--ease), background-color 0.2s var(--ease), color 0.2s var(--ease);
+    }
+    .kord-demo-badge .k { color: var(--orange); }
+    .kord-demo-badge:hover { border-color: var(--orange); background: var(--orange); color: var(--ink); }
+    .kord-demo-badge:hover .k { color: var(--ink); }
+    /* lift hero / footer content clear of the fixed badge */
+    .hero__bottom { padding-bottom: 76px; }
+    .footer__bottom { padding-bottom: 80px; }
+    @media (max-width: 900px) {
+      .hero__bottom { padding-bottom: 76px; }
+      .footer__bottom { padding-bottom: 80px; }
+    }
+    @media (max-width: 640px) {
+      .kord-demo-badge { right: 10px; bottom: 10px; font-size: 8.5px; padding: 7px 9px; letter-spacing: 0.14em; }
+      .hero__bottom { padding-bottom: 54px; }
+      .footer__bottom { padding-bottom: 64px; }
+      .toast { bottom: 50px; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#hero">SKIP TO CONTENT</a>
+
+  <!-- ───────── HEADER / NAVBAR ───────── -->
+  <header class="nav" id="top">
+    <a class="nav__brand" href="#hero" aria-label="KORD — home">KORD<sup>®</sup></a>
+    <nav class="nav__models" aria-label="Instrument index">
+      <a href="#card-k01">K-01</a>
+      <a href="#card-k02">K-02</a>
+      <a href="#card-k03">K-03</a>
+      <a href="#card-k04">K-04</a>
+    </nav>
+    <div class="nav__clocks" aria-label="Atelier clocks">
+      <span><i>ZRH</i> <b id="clock-zrh">--:--</b></span>
+      <span><i>SEL</i> <b id="clock-sel">--:--</b></span>
+    </div>
+    <button class="nav__bag" id="bag-open" type="button" aria-controls="bag" aria-expanded="false">BAG [<span id="bag-count">0</span>]</button>
+    <button class="nav__menu" id="menu-toggle" type="button" aria-controls="nav-drawer" aria-expanded="false" aria-label="Open menu">
+      <span class="nav__menu-txt">MENU</span>
+      <span class="nav__menu-ico" aria-hidden="true"><i></i><i></i></span>
+    </button>
+  </header>
+
+  <div class="nav-drawer" id="nav-drawer" aria-hidden="true">
+    <div class="nav-drawer__head mono"><span>INDEX — SERIES 01</span><span>STOCKHOLM / ZURICH / SEOUL</span></div>
+    <nav class="nav-drawer__links" aria-label="Mobile">
+      <a href="#card-k01"><span class="mono">K-01</span> FIELD SYNTH</a>
+      <a href="#card-k02"><span class="mono">K-02</span> REFERENCE MONITOR</a>
+      <a href="#card-k03"><span class="mono">K-03</span> STUDIO HEADPHONES</a>
+      <a href="#card-k04"><span class="mono">K-04</span> PRECISION TURNTABLE</a>
+      <a href="#sound-lab"><span class="mono">04</span> SOUND LAB</a>
+      <a href="#matrix"><span class="mono">05</span> TECHNICAL MATRIX</a>
+      <a href="#launch"><span class="mono">06</span> LAUNCH LIST</a>
+    </nav>
+    <div class="nav-drawer__foot mono"><span>ZRH <b id="clock-zrh-m">--:--</b></span><span>SEL <b id="clock-sel-m">--:--</b></span></div>
+  </div>
+
+  <main>
+    <!-- ───────── 00 HERO ───────── -->
+    <section class="hero" id="hero" aria-labelledby="hero-title">
+      <div class="hero__guides" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+
+      <div class="hero__meta">
+        <div class="hero__meta-l">
+          <span class="mono">SERIES 01 — 2027</span>
+          <span class="hero__meta-line">Precision Acoustic Hardware &amp; Field Instruments</span>
+        </div>
+        <div class="hero__meta-r mono">
+          <span class="dot" aria-hidden="true"></span>
+          <span>OSC · CH1</span>
+          <span id="hero-osc-readout">432 HZ / +0.0 DB</span>
+        </div>
+      </div>
+
+      <div class="hero__stage">
+        <h1 class="visually-hidden" id="hero-title">KORD — Precision Acoustic Hardware &amp; Field Instruments</h1>
+
+        <canvas class="hero__scope" id="hero-scope" aria-hidden="true"></canvas>
+
+        <div class="hero__product" id="hero-product">
+          <span class="tick tick--tl" aria-hidden="true"></span>
+          <span class="tick tick--tr" aria-hidden="true"></span>
+          <span class="tick tick--bl" aria-hidden="true"></span>
+          <span class="tick tick--br" aria-hidden="true"></span>
+          <img src="assets/products/hero-k01.webp" width="1152" height="864" alt="KORD K-01 Field Synth — a brushed aluminium desktop synthesizer with a signal-orange rotary knob" fetchpriority="high">
+          <div class="callout callout--a">
+            <span class="mono">01</span>
+            <span>SIGNAL ORANGE / ANODIZED GAIN</span>
+          </div>
+          <div class="callout callout--b">
+            <span class="mono">02</span>
+            <span>CNC 6061 / BEAD-BLASTED</span>
+          </div>
+        </div>
+
+        <div class="hero__wordwrap" aria-hidden="true">
+          <svg class="hero__word" viewBox="0 0 1000 210" preserveAspectRatio="none" focusable="false">
+            <text x="-6" y="182" textLength="1010" lengthAdjust="spacingAndGlyphs">KORD</text>
+          </svg>
+        </div>
+
+        <div class="hero__unit mono">
+          <span>K-01 — FIELD SYNTH</span>
+          <span>$840 · 24-BIT / 192 KHZ</span>
+        </div>
+      </div>
+
+      <div class="hero__bottom">
+        <a class="btn btn--solid" href="#lineup">EXPLORE — 04 UNITS <span class="btn__arrow" aria-hidden="true">↓</span></a>
+        <p class="hero__line">Built to measure.<br>Made to last.</p>
+        <span class="mono hero__scroll">SCROLL TO DISASSEMBLE <span aria-hidden="true">↧</span></span>
+      </div>
+    </section>
+
+    <!-- ───────── 01 PILLARS ───────── -->
+    <section class="pillars" id="pillars" aria-labelledby="pillars-title">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="mono">01 — METHOD</span>
+          <h2 class="sec-head__title" id="pillars-title" data-split>THREE MOVES. ONE STANDARD.</h2>
+          <span class="mono sec-head__right">ZURICH / 47.3769° N</span>
+        </div>
+      </div>
+      <div class="pillars__list">
+        <article class="pillar" tabindex="0">
+          <span class="pillar__idx mono">01</span>
+          <h3 class="pillar__word">MILL</h3>
+          <p class="pillar__spec">CNC 6061 ALUMINIUM — ±0.05 MM</p>
+          <span class="pillar__note mono">SINGLE BILLET</span>
+        </article>
+        <article class="pillar" tabindex="0">
+          <span class="pillar__idx mono">02</span>
+          <h3 class="pillar__word">TUNE</h3>
+          <p class="pillar__spec">24-BIT / 192 KHZ — 0.02% THD+N</p>
+          <span class="pillar__note mono">CALIBRATED BY HAND</span>
+        </article>
+        <article class="pillar" tabindex="0">
+          <span class="pillar__idx mono">03</span>
+          <h3 class="pillar__word">STAMP</h3>
+          <p class="pillar__spec">SERIALISED — ZRH / SEL / STO</p>
+          <span class="pillar__note mono">ONE OF 500</span>
+        </article>
+      </div>
+    </section>
+
+    <!-- ───────── 02 NUMBERS BAND ───────── -->
+    <section class="numbers" aria-labelledby="numbers-title">
+      <div class="wrap">
+        <div class="sec-head sec-head--dark">
+          <span class="mono">02 — REFERENCE DATA</span>
+          <h2 class="sec-head__title sec-head__title--sm" id="numbers-title">MEASURED. NOT MARKETED.</h2>
+          <span class="mono sec-head__right">SERIES 01 / @ 1 KHZ</span>
+        </div>
+      </div>
+      <div class="numbers__grid">
+        <div class="stat">
+          <div class="stat__value" aria-label="24 bit">
+            <span class="stat__num" data-count="24" data-dec="0">24</span><span class="stat__suf">-BIT</span>
+          </div>
+          <div class="stat__label mono">CONVERTER ARCHITECTURE</div>
+          <div class="stat__note mono">K-01 / K-03 / K-04</div>
+        </div>
+        <div class="stat">
+          <div class="stat__value" aria-label="118 decibels">
+            <span class="stat__num" data-count="118" data-dec="0">118</span><span class="stat__suf">dB</span>
+          </div>
+          <div class="stat__label mono">PEAK DYNAMIC RANGE</div>
+          <div class="stat__note mono">A-WEIGHTED / +4 DBU</div>
+        </div>
+        <div class="stat">
+          <div class="stat__value" aria-label="0.02 percent">
+            <span class="stat__num" data-count="0.02" data-dec="2">0.02</span><span class="stat__suf">%</span>
+          </div>
+          <div class="stat__label mono">THD+N @ 1 KHZ</div>
+          <div class="stat__note mono">20 OHM LOAD / 118 DB</div>
+        </div>
+        <div class="stat">
+          <div class="stat__value" aria-label="42 hours">
+            <span class="stat__num" data-count="42" data-dec="0">42</span><span class="stat__suf">h</span>
+          </div>
+          <div class="stat__label mono">FIELD BATTERY</div>
+          <div class="stat__note mono">K-01 / USB-C PD 65W</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────── 03 HARDWARE LINEUP ───────── -->
+    <section class="lineup" id="lineup" aria-labelledby="lineup-title">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="mono">03 — HARDWARE</span>
+          <span class="sec-head__title">FOUR UNITS. ONE CHASSIS LANGUAGE.</span>
+          <span class="mono sec-head__right">04 UNITS / SERIES 01</span>
+        </div>
+        <div class="sec-title__row">
+          <h2 class="sec-title" id="lineup-title" data-split>THE LINEUP</h2>
+          <p class="sec-title__note">Machined from a single billet.<br>Assembled in Zurich. Serialised by hand.</p>
+        </div>
+
+        <div class="lineup__grid">
+          <!-- K-01 -->
+          <article class="pcard pcard--wide" id="card-k01" data-product="k01" data-tilt>
+            <div class="pcard__media">
+              <img src="assets/products/hero-k01.webp" width="1152" height="864" alt="K-01 Field Synth — brushed aluminium field synthesizer with signal-orange knob" loading="lazy">
+              <span class="pcard__idx mono">K-01 / 04</span>
+              <span class="pcard__yr mono">2027</span>
+              <span class="tick tick--tl" aria-hidden="true"></span>
+              <span class="tick tick--tr" aria-hidden="true"></span>
+              <span class="tick tick--bl" aria-hidden="true"></span>
+              <span class="tick tick--br" aria-hidden="true"></span>
+              <button class="pcard__quick mono" type="button" data-quick="k01">QUICK VIEW <span aria-hidden="true">↗</span></button>
+            </div>
+            <div class="pcard__body">
+              <div class="pcard__top">
+                <div>
+                  <h3 class="pcard__name">FIELD SYNTH</h3>
+                  <p class="pcard__type">Field Synthesizer &amp; Acoustic Monitor</p>
+                </div>
+                <span class="pcard__price mono">$840</span>
+              </div>
+              <div class="pcard__specs mono">
+                <span>24-BIT / 192 KHZ</span>
+                <span>118 DB</span>
+                <span>42 H</span>
+              </div>
+              <button class="btn btn--add" type="button" data-add="k01">ADD TO BAG <span class="btn__meta mono">$840</span></button>
+            </div>
+          </article>
+
+          <!-- K-02 -->
+          <article class="pcard" id="card-k02" data-product="k02" data-tilt>
+            <div class="pcard__media pcard__media--shell">
+              <img src="assets/products/k02-speaker.webp" width="1344" height="756" alt="K-02 Reference Monitor — white aluminium bookshelf speaker with perforated grille" loading="lazy">
+              <span class="pcard__idx mono">K-02 / 04</span>
+              <span class="pcard__yr mono">2027</span>
+              <span class="tick tick--tl" aria-hidden="true"></span>
+              <span class="tick tick--tr" aria-hidden="true"></span>
+              <span class="tick tick--bl" aria-hidden="true"></span>
+              <span class="tick tick--br" aria-hidden="true"></span>
+              <button class="pcard__quick mono" type="button" data-quick="k02">QUICK VIEW <span aria-hidden="true">↗</span></button>
+            </div>
+            <div class="pcard__body">
+              <div class="pcard__top">
+                <div>
+                  <h3 class="pcard__name">REFERENCE MONITOR</h3>
+                  <p class="pcard__type">Two-Way Bookshelf Monitor</p>
+                </div>
+                <span class="pcard__price mono">$560</span>
+              </div>
+              <div class="pcard__specs mono">
+                <span>42 HZ – 24 KHZ</span>
+                <span>118 DB</span>
+                <span>0.02%</span>
+              </div>
+              <button class="btn btn--add" type="button" data-add="k02">ADD TO BAG <span class="btn__meta mono">$560</span></button>
+            </div>
+          </article>
+
+          <!-- K-03 -->
+          <article class="pcard" id="card-k03" data-product="k03" data-tilt>
+            <div class="pcard__media pcard__media--shell">
+              <img src="assets/products/k03-headphones.webp" width="1152" height="864" alt="K-03 Studio Headphones — CNC aluminium reference headphones with black lambskin pads" loading="lazy">
+              <span class="pcard__idx mono">K-03 / 04</span>
+              <span class="pcard__yr mono">2027</span>
+              <span class="tick tick--tl" aria-hidden="true"></span>
+              <span class="tick tick--tr" aria-hidden="true"></span>
+              <span class="tick tick--bl" aria-hidden="true"></span>
+              <span class="tick tick--br" aria-hidden="true"></span>
+              <button class="pcard__quick mono" type="button" data-quick="k03">QUICK VIEW <span aria-hidden="true">↗</span></button>
+            </div>
+            <div class="pcard__body">
+              <div class="pcard__top">
+                <div>
+                  <h3 class="pcard__name">STUDIO HEADPHONES</h3>
+                  <p class="pcard__type">Closed-Back Reference Headphones</p>
+                </div>
+                <span class="pcard__price mono">$640</span>
+              </div>
+              <div class="pcard__specs mono">
+                <span>45 MM BERYLLIUM</span>
+                <span>42 OHM</span>
+                <span>118 DB</span>
+              </div>
+              <button class="btn btn--add" type="button" data-add="k03">ADD TO BAG <span class="btn__meta mono">$640</span></button>
+            </div>
+          </article>
+
+          <!-- K-04 -->
+          <article class="pcard pcard--wide" id="card-k04" data-product="k04" data-tilt>
+            <div class="pcard__media">
+              <img src="assets/products/k04-turntable.webp" width="1152" height="864" alt="K-04 Precision Turntable — right-angle aluminium turntable with monitor controller" loading="lazy">
+              <span class="pcard__idx mono">K-04 / 04</span>
+              <span class="pcard__yr mono">2027</span>
+              <span class="tick tick--tl" aria-hidden="true"></span>
+              <span class="tick tick--tr" aria-hidden="true"></span>
+              <span class="tick tick--bl" aria-hidden="true"></span>
+              <span class="tick tick--br" aria-hidden="true"></span>
+              <button class="pcard__quick mono" type="button" data-quick="k04">QUICK VIEW <span aria-hidden="true">↗</span></button>
+            </div>
+            <div class="pcard__body">
+              <div class="pcard__top">
+                <div>
+                  <h3 class="pcard__name">PRECISION TURNTABLE</h3>
+                  <p class="pcard__type">Turntable &amp; Monitor Controller</p>
+                </div>
+                <span class="pcard__price mono">$1,280</span>
+              </div>
+              <div class="pcard__specs mono">
+                <span>24-BIT / 192 KHZ</span>
+                <span>0.02% WOW</span>
+                <span>33 / 45 RPM</span>
+              </div>
+              <button class="btn btn--add" type="button" data-add="k04">ADD TO BAG <span class="btn__meta mono">$1,280</span></button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────── 04 SOUND LAB ───────── -->
+    <section class="lab" id="sound-lab" aria-labelledby="lab-title">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="mono">04 — SOUND LAB</span>
+          <span class="sec-head__title">TRANSFER FUNCTION — LIVE CANVAS 2D</span>
+          <span class="mono sec-head__right">20 HZ – 20 KHZ</span>
+        </div>
+
+        <div class="lab__grid">
+          <div class="lab__stage">
+            <h2 class="lab__title" id="lab-title" data-split>HEAR THE CURVE.</h2>
+            <p class="lab__lead">Move three bands. Watch the response and the signal follow.</p>
+            <div class="lab__screen">
+              <canvas id="eq-canvas" aria-hidden="true"></canvas>
+              <div class="lab__hud mono">
+                <span>CH1 — RESPONSE</span>
+                <span id="lab-readout">FLAT / 0.0 DB</span>
+              </div>
+            </div>
+            <div class="lab__axis mono" aria-hidden="true">
+              <span>20</span><span>50</span><span>100</span><span>500</span><span>1K</span><span>5K</span><span>10K</span><span>20K HZ</span>
+            </div>
+            <div class="lab__legend mono">
+              <span><i class="sw sw--orange"></i>FREQUENCY RESPONSE</span>
+              <span><i class="sw sw--white"></i>OSCILLOSCOPE / 1 KHZ</span>
+            </div>
+          </div>
+
+          <div class="lab__controls">
+            <div class="lab__presets" role="group" aria-label="Equaliser presets">
+              <span class="mono lab__mini">PRESET</span>
+              <button class="chip is-active" type="button" data-preset="flat" aria-pressed="true">FLAT</button>
+              <button class="chip" type="button" data-preset="warm" aria-pressed="false">WARM</button>
+              <button class="chip" type="button" data-preset="field" aria-pressed="false">FIELD</button>
+            </div>
+
+            <div class="slider" data-band="low">
+              <div class="slider__head">
+                <label for="eq-low">LOW <span class="mono">/ 120 HZ</span></label>
+                <output class="mono" id="out-low" for="eq-low">+0.0 DB</output>
+              </div>
+              <input id="eq-low" type="range" min="-12" max="12" step="0.5" value="0" data-eq="low">
+              <div class="slider__scale mono" aria-hidden="true"><span>-12</span><span>0</span><span>+12</span></div>
+            </div>
+
+            <div class="slider" data-band="mid">
+              <div class="slider__head">
+                <label for="eq-mid">MID <span class="mono">/ 1 KHZ</span></label>
+                <output class="mono" id="out-mid" for="eq-mid">+0.0 DB</output>
+              </div>
+              <input id="eq-mid" type="range" min="-12" max="12" step="0.5" value="0" data-eq="mid">
+              <div class="slider__scale mono" aria-hidden="true"><span>-12</span><span>0</span><span>+12</span></div>
+            </div>
+
+            <div class="slider" data-band="high">
+              <div class="slider__head">
+                <label for="eq-high">HIGH <span class="mono">/ 6 KHZ</span></label>
+                <output class="mono" id="out-high" for="eq-high">+0.0 DB</output>
+              </div>
+              <input id="eq-high" type="range" min="-12" max="12" step="0.5" value="0" data-eq="high">
+              <div class="slider__scale mono" aria-hidden="true"><span>-12</span><span>0</span><span>+12</span></div>
+            </div>
+
+            <dl class="lab__specs mono">
+              <div><dt>BANDS</dt><dd>03 — LOW · MID · HIGH</dd></div>
+              <div><dt>RANGE</dt><dd>±12 DB / 0.5 STEP</dd></div>
+              <div><dt>WIDTH</dt><dd>0.8 OCTAVE / BROAD</dd></div>
+              <div><dt>DISPLAY</dt><dd>LOG 20 HZ – 20 KHZ</dd></div>
+            </dl>
+
+            <div class="lab__foot">
+              <button class="btn btn--line" type="button" id="lab-reset">RESET — FLAT</button>
+              <span class="mono lab__status" id="lab-status">ENGINE / LIVE CANVAS 2D</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────── 05 TECHNICAL MATRIX ───────── -->
+    <section class="matrix" id="matrix" aria-labelledby="matrix-title">
+      <div class="wrap">
+        <div class="sec-head">
+          <span class="mono">05 — TECHNICAL MATRIX</span>
+          <span class="sec-head__title">SERIES 01 / K-01 – K-04</span>
+          <span class="mono sec-head__right">ALL FIGURES @ 1 KHZ</span>
+        </div>
+        <h2 class="sec-title" id="matrix-title" data-split>SPEC FOR SPEC.</h2>
+
+        <div class="matrix__hint mono" aria-hidden="true"><span>← SWIPE TO COMPARE</span><span>K-01 — K-04 →</span></div>
+        <div class="matrix__scroll" tabindex="0" aria-label="Technical specification table, horizontally scrollable on small screens">
+          <table class="matrix__table">
+            <thead>
+              <tr>
+                <th scope="col" class="matrix__rowhead">SPECIFICATION</th>
+                <th scope="col"><span class="mono">K-01</span><span>FIELD SYNTH</span></th>
+                <th scope="col"><span class="mono">K-02</span><span>REFERENCE MONITOR</span></th>
+                <th scope="col"><span class="mono">K-03</span><span>STUDIO HEADPHONES</span></th>
+                <th scope="col"><span class="mono">K-04</span><span>PRECISION TURNTABLE</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">Architecture</th>
+                <td>24-bit / 192 kHz</td>
+                <td>2-way / 24-bit DSP</td>
+                <td>24-bit / 192 kHz DAC</td>
+                <td>24-bit / 192 kHz ADC</td>
+              </tr>
+              <tr>
+                <th scope="row">Dynamic range</th>
+                <td>118 dB</td>
+                <td>118 dB</td>
+                <td>118 dB</td>
+                <td>118 dB</td>
+              </tr>
+              <tr>
+                <th scope="row">THD+N @ 1 kHz</th>
+                <td>0.02%</td>
+                <td>0.02%</td>
+                <td>0.02%</td>
+                <td>0.02%</td>
+              </tr>
+              <tr>
+                <th scope="row">Frequency response</th>
+                <td>20 Hz – 20 kHz</td>
+                <td>42 Hz – 24 kHz</td>
+                <td>8 Hz – 40 kHz</td>
+                <td>10 Hz – 22 kHz</td>
+              </tr>
+              <tr>
+                <th scope="row">Power / field life</th>
+                <td>42 h battery · USB-C PD</td>
+                <td>AC 100–240 V</td>
+                <td>Passive · 42 ohm</td>
+                <td>AC 100–240 V</td>
+              </tr>
+              <tr>
+                <th scope="row">Chassis</th>
+                <td>CNC 6061 aluminium</td>
+                <td>CNC 6061 aluminium</td>
+                <td>CNC 6061 aluminium</td>
+                <td>CNC 6061 aluminium</td>
+              </tr>
+              <tr>
+                <th scope="row">Finish</th>
+                <td>Bead-blasted / Signal orange</td>
+                <td>Shell white / Graphite</td>
+                <td>Bead-blasted / Black lambskin</td>
+                <td>Bead-blasted / Matte black</td>
+              </tr>
+              <tr>
+                <th scope="row">Weight</th>
+                <td>620 g</td>
+                <td>2.4 kg</td>
+                <td>285 g</td>
+                <td>4.8 kg</td>
+              </tr>
+            </tbody>
+            <tfoot>
+              <tr>
+                <th scope="row">Series 01 price</th>
+                <td class="matrix__price mono">$840</td>
+                <td class="matrix__price mono">$560</td>
+                <td class="matrix__price mono">$640</td>
+                <td class="matrix__price mono">$1,280</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+        <p class="matrix__note mono">ALL FIGURES MEASURED AT KORD LAB, ZURICH — 1 KHZ REFERENCE, 20 HZ–20 KHZ BANDWIDTH.</p>
+      </div>
+    </section>
+
+    <!-- ───────── 06 MACRO DETAIL ───────── -->
+    <section class="detail" aria-labelledby="detail-title">
+      <div class="detail__media">
+        <img src="assets/products/detail-macro.webp" width="1248" height="832" alt="Macro detail of an anodized aluminium dial, orange indicator line, torx screws and perforated speaker mesh" loading="lazy">
+        <div class="detail__shade" aria-hidden="true"></div>
+        <div class="detail__copy">
+          <span class="mono">06 — MATERIAL STUDY / ANODIZED 6061</span>
+          <h2 id="detail-title" data-split>PRECISION IS A QUIET THING.</h2>
+          <p class="detail__sub mono"><a href="#launch">MATERIAL NOTES <span aria-hidden="true">→</span></a></p>
+        </div>
+        <aside class="detail__next" aria-label="Next instrument in development">
+          <div class="detail__next-img">
+            <img src="assets/products/k05-mic.webp" width="864" height="1152" alt="K-05 Voice — matte black condenser microphone with signal-orange ring, in development" loading="lazy">
+          </div>
+          <div class="detail__next-txt">
+            <span class="mono">NEXT — IN DEVELOPMENT</span>
+            <strong>K-05 VOICE</strong>
+            <span class="mono">CONDENSER CAPSULE / Q4 2027</span>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ───────── 06 LAUNCH LIST CTA ───────── -->
+    <section class="cta" id="launch" aria-labelledby="cta-title">
+      <div class="wrap cta__grid">
+        <div class="cta__lead">
+          <span class="mono">LAUNCH LIST — SERIES 01</span>
+          <h2 id="cta-title" data-split>GET IN LINE.</h2>
+          <p>Four units. One dispatch. Spring 2027.</p>
+          <div class="cta__meta mono">
+            <span>STOCKHOLM</span><span>ZURICH</span><span>SEOUL</span>
+          </div>
+        </div>
+
+        <div class="cta__formwrap">
+          <form class="cta__form" id="launch-form" novalidate>
+            <label class="mono" for="launch-email">EMAIL ADDRESS</label>
+            <div class="field">
+              <input id="launch-email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="name@studio.com" required aria-describedby="email-msg">
+              <button type="submit" aria-label="Join the launch list"><span aria-hidden="true">→</span></button>
+            </div>
+            <p class="form-msg mono" id="email-msg" role="alert" aria-live="polite"></p>
+            <p class="cta__fine mono">NO SPAM — ONE DISPATCH CONFIRMATION ONLY.</p>
+          </form>
+
+          <div class="cta__success" id="launch-success" hidden aria-live="polite">
+            <span class="mono">CONFIRMED — 01 / 04</span>
+            <strong>YOU'RE ON THE LIST.</strong>
+            <span class="mono cta__success-label">REFERENCE CODE</span>
+            <code id="launch-code">KORD-0000-01</code>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ───────── 07 FOOTER ───────── -->
+  <footer class="footer" id="footer">
+    <div class="wrap">
+      <div class="footer__top">
+        <div class="footer__brand">
+          <span class="mono">KORD INSTRUMENTS AB</span>
+          <p>Precision acoustic hardware &amp; field instruments. Machined in Europe, calibrated in Zurich, dispatched from Seoul.</p>
+          <div class="footer__clocks mono">
+            <span>ZRH <b id="clock-zrh-f">--:--</b></span>
+            <span>SEL <b id="clock-sel-f">--:--</b></span>
+          </div>
+        </div>
+        <div class="footer__col">
+          <span class="footer__h mono">INSTRUMENTS</span>
+          <a href="#card-k01">K-01 Field Synth</a>
+          <a href="#card-k02">K-02 Reference Monitor</a>
+          <a href="#card-k03">K-03 Studio Headphones</a>
+          <a href="#card-k04">K-04 Precision Turntable</a>
+        </div>
+        <div class="footer__col">
+          <span class="footer__h mono">STUDIO</span>
+          <a href="#pillars">Method</a>
+          <a href="#sound-lab">Sound Lab</a>
+          <a href="#matrix">Technical Matrix</a>
+          <a href="#launch">Launch List</a>
+        </div>
+        <div class="footer__col">
+          <span class="footer__h mono">SUPPORT</span>
+          <a href="#matrix">Specifications</a>
+          <a href="#launch">Firmware &amp; Manuals</a>
+          <a href="#footer">Warranty — 5 Years</a>
+          <a href="#footer">Repairs &amp; Serial</a>
+        </div>
+        <div class="footer__col">
+          <span class="footer__h mono">CONNECT</span>
+          <a href="#launch">Newsletter</a>
+          <a href="#footer">Instagram</a>
+          <a href="#footer">YouTube</a>
+          <a href="#footer">Press Kit</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer__word" aria-hidden="true">
+      <svg viewBox="0 0 1000 190" preserveAspectRatio="none" focusable="false">
+        <text x="-6" y="164" textLength="1010" lengthAdjust="spacingAndGlyphs">KORD</text>
+      </svg>
+    </div>
+
+    <div class="wrap">
+      <div class="footer__bottom mono">
+        <span>© 2027 KORD INSTRUMENTS AB — STOCKHOLM / ZURICH / SEOUL</span>
+        <span>SINGLE-SITE COMMERCIAL LICENSE · SIL OFL FONTS</span>
+        <span>NO TRACKERS · NO EXTERNAL REQUESTS</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ───────── QUICK VIEW MODAL ───────── -->
+  <div class="overlay" id="qv-overlay" hidden></div>
+  <div class="qv" id="qv" role="dialog" aria-modal="true" aria-labelledby="qv-title" aria-hidden="true" hidden>
+    <button class="qv__close mono" id="qv-close" type="button" aria-label="Close quick view">CLOSE <span aria-hidden="true">✕</span></button>
+    <div class="qv__grid">
+      <div class="qv__media">
+        <img id="qv-img" src="assets/products/hero-k01.webp" width="1152" height="864" alt="">
+        <span class="mono qv__badge" id="qv-model">K-01</span>
+      </div>
+      <div class="qv__body">
+        <span class="mono qv__kicker" id="qv-type">FIELD SYNTHESIZER</span>
+        <h2 id="qv-title">FIELD SYNTH</h2>
+        <p class="qv__desc" id="qv-desc"></p>
+        <dl class="qv__specs" id="qv-specs"></dl>
+        <div class="qv__buy">
+          <span class="qv__price mono" id="qv-price">$840</span>
+          <div class="qty" aria-label="Quantity">
+            <button type="button" id="qv-minus" aria-label="Decrease quantity">−</button>
+            <span class="mono" id="qv-qty">01</span>
+            <button type="button" id="qv-plus" aria-label="Increase quantity">+</button>
+          </div>
+        </div>
+        <button class="btn btn--solid btn--full" id="qv-add" type="button">ADD TO BAG <span class="btn__arrow" aria-hidden="true">→</span></button>
+        <span class="mono qv__ship">COMPLIMENTARY INSURED SHIPPING — SERIES 01</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ───────── BAG DRAWER ───────── -->
+  <div class="overlay" id="bag-overlay" hidden></div>
+  <aside class="bag" id="bag" aria-label="Shopping bag" aria-hidden="true" hidden>
+    <div class="bag__head">
+      <span class="mono">BAG — [<span id="bag-count-2">0</span>]</span>
+      <button class="bag__close mono" id="bag-close" type="button" aria-label="Close bag">CLOSE <span aria-hidden="true">✕</span></button>
+    </div>
+    <div class="bag__body" id="bag-items"></div>
+    <div class="bag__empty" id="bag-empty">
+      <span class="mono">BAG — 00 ITEMS</span>
+      <strong>YOUR BAG IS EMPTY.</strong>
+      <a class="btn btn--line" href="#lineup" id="bag-browse">VIEW THE LINEUP</a>
+    </div>
+    <div class="bag__foot">
+      <div class="bag__row">
+        <span class="mono">SUBTOTAL</span>
+        <span class="mono" id="bag-subtotal">$0</span>
+      </div>
+      <div class="bag__row bag__row--muted mono">
+        <span>SHIPPING</span>
+        <span>COMPLIMENTARY</span>
+      </div>
+      <button class="btn btn--solid btn--full" id="bag-checkout" type="button">CHECKOUT <span class="btn__arrow" aria-hidden="true">→</span></button>
+      <p class="bag__note mono" id="bag-note" role="status"></p>
+    </div>
+  </aside>
+
+  <div class="toast mono" id="toast" role="status" aria-live="polite"></div>
+
+  <a class="kord-demo-badge" href="https://larbqor.gumroad.com/l/kord-hardware-homepage" target="_blank" rel="noopener">
+    <span class="k">LIVE DEMO</span>
+    <span>·</span>
+    <span>Full kit on Gumroad — $9</span>
+  </a>
+</body>
+</html>

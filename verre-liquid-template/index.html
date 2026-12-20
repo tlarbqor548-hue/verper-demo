@@ -1,0 +1,609 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>VERRE — Objects &amp; Optical Glass · Paris / Seoul</title>
+  <meta name="description" content="VERRE — a dark-luxury maison of hand-blown objects and optical glass, Paris / Seoul. One word, one form: a WebGL liquid-cursor homepage template with a real-time ping-pong momentum field.">
+  <meta name="theme-color" content="#09090B">
+  <meta property="og:title" content="VERRE — Where Light Becomes Form">
+  <meta property="og:description" content="Objects & optical glass · Paris / Seoul. A dark-luxury WebGL liquid-cursor homepage template.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/fonts.css">
+  <link rel="stylesheet" href="styles.css">
+  <script>document.documentElement.className = 'js';</script>
+  <!-- ————— Demo badge — not part of the kit ————— -->
+  <style>
+    .verre-demo-badge {
+      position: fixed; right: 18px; bottom: 18px; z-index: 60;
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 9px 12px; border: 1px solid rgba(242, 239, 233, .40); background: var(--obsidian);
+      font-family: var(--mono); font-size: 9.5px; letter-spacing: .14em; text-transform: uppercase;
+      color: var(--alabaster); text-decoration: none; white-space: nowrap;
+      transition: border-color .2s var(--ease), background-color .2s var(--ease);
+    }
+    .verre-demo-badge .k { color: var(--pewter); }
+    .verre-demo-badge:hover { border-color: var(--alabaster); background: var(--charcoal); }
+    .verre-demo-badge:hover .k { color: var(--alabaster); }
+    .footer { padding-bottom: 84px; }
+    @media (max-width: 560px) {
+      .verre-demo-badge { right: 10px; bottom: 10px; font-size: 8.5px; padding: 7px 9px; letter-spacing: .11em; }
+      .footer { padding-bottom: 72px; }
+    }
+  </style>
+</head>
+<body class="page">
+  <a class="skip-link mono" href="#collection">SKIP TO COLLECTION</a>
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- Custom magnetic liquid cursor (desktop fine-pointer only) -->
+  <div class="cursor" id="cursor" aria-hidden="true"><span class="cursor__label" id="cursor-label"></span></div>
+
+  <!-- ══════════════ HEADER ══════════════ -->
+  <header class="site-head" id="site-head">
+    <a class="site-head__brand" href="#top" aria-label="VERRE — back to top">VERRE</a>
+    <nav class="site-head__nav" aria-label="Primary">
+      <a href="#collection" data-cursor="VIEW">Collection</a>
+      <a href="#craft" data-cursor="VIEW">Craft</a>
+      <a href="#journal" data-cursor="VIEW">Journal</a>
+      <a href="#atelier" data-cursor="VIEW">Atelier</a>
+    </nav>
+    <div class="site-head__right">
+      <span class="site-head__meta mono" aria-hidden="true">PARIS · SEOUL</span>
+      <button class="bag-btn mono" id="bag-open" type="button" aria-haspopup="dialog" aria-controls="bag-drawer" data-cursor="OPEN">
+        BAG <span id="bag-count">(0)</span>
+      </button>
+      <button class="menu-btn" id="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu">
+        <span class="menu-btn__line"></span>
+        <span class="menu-btn__line"></span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile menu overlay -->
+  <div class="mobile-menu" id="mobile-menu" hidden>
+    <nav class="mobile-menu__nav" aria-label="Mobile">
+      <a href="#collection" data-cursor="VIEW"><span class="mono">01</span> Collection</a>
+      <a href="#craft" data-cursor="VIEW"><span class="mono">02</span> Craft</a>
+      <a href="#journal" data-cursor="VIEW"><span class="mono">03</span> Journal</a>
+      <a href="#atelier" data-cursor="VIEW"><span class="mono">04</span> Atelier</a>
+      <a href="#private" data-cursor="VIEW"><span class="mono">05</span> Private Viewing</a>
+    </nav>
+    <p class="mobile-menu__foot mono">MAISON DE VERRE — PARIS · SEOUL<br>OBJETS &amp; VERRE OPTIQUE</p>
+  </div>
+
+  <main id="top">
+    <!-- ══════════════ 00 · HERO — ONE WORD, LIQUID CURSOR ══════════════ -->
+    <section class="hero" id="hero" aria-label="VERRE — Where light becomes form">
+      <div class="hero__media" id="hero-media">
+        <canvas class="hero__canvas" id="liquid-canvas" aria-hidden="true"></canvas>
+        <div class="hero__fallback" id="hero-fallback" role="img" aria-label="A black obsidian sphere, a smoked amber glass column and a champagne ring arranged in low light"></div>
+        <div class="hero__veil" aria-hidden="true"></div>
+      </div>
+
+      <div class="hero__inner" data-cursor="DRAG">
+        <div class="hero__top mono">
+          <span>MAISON DE VERRE — PARIS · SEOUL</span>
+          <span class="hero__readout" aria-hidden="true">VEL <b id="ro-vel">0.00</b><span class="hero__sep">·</span>X <b id="ro-x">0720</b><span class="hero__sep">/</span>Y <b id="ro-y">0450</b></span>
+          <span class="hero__top-right">N°07 — WINTER 2027</span>
+        </div>
+
+        <div class="hero__mid">
+          <p class="hero__slogan display">Where light becomes <em>form.</em></p>
+          <a class="hero__cta mono" href="#collection" data-cursor="EXPLORE">EXPLORE — 06 OBJECTS</a>
+        </div>
+
+        <div class="hero__bottom">
+          <div class="hero__rule-row mono">
+            <span>OBJETS &amp; VERRE OPTIQUE</span>
+            <span class="hero__rule-mid">HAND-BLOWN · SMALL EDITIONS</span>
+            <a class="hero__scroll" href="#method" data-cursor="SCROLL"><span class="hero__scroll-line" aria-hidden="true"></span>SCROLL</a>
+          </div>
+          <h1 class="hero__wordwrap">
+            <span class="hero__word display" id="hero-word" data-fit aria-hidden="true">VERRE</span>
+            <span class="sr-only">VERRE — objects and optical glass, Paris and Seoul</span>
+          </h1>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════ 01 · METHOD — WORD PILLARS ══════════════ -->
+    <section class="method" id="method" aria-labelledby="method-title">
+      <div class="wrap">
+        <header class="sec-head sec-head--split">
+          <p class="label mono" data-reveal>01 — METHOD</p>
+          <div class="sec-head__main">
+            <p class="mono sec-head__kicker" data-reveal>BEYOND OBJECT — A LIGHT FOUNDRY BY VERRE</p>
+            <h2 class="statement display" id="method-title" data-reveal>Light, given <em>a body.</em></h2>
+          </div>
+        </header>
+
+        <ul class="pillars" id="pillars">
+          <li class="pillar" data-reveal>
+            <a class="pillar__row" href="#craft" data-cursor="VIEW">
+              <span class="pillar__num mono">01</span>
+              <span class="pillar__word display">BLOW</span>
+              <span class="pillar__cap mono">HAND-BLOWN AT 1,280 °C</span>
+              <span class="pillar__arrow mono" aria-hidden="true">→</span>
+              <span class="pillar__line" aria-hidden="true"></span>
+            </a>
+          </li>
+          <li class="pillar" data-reveal>
+            <a class="pillar__row" href="#craft" data-cursor="VIEW">
+              <span class="pillar__num mono">02</span>
+              <span class="pillar__word display">CAST</span>
+              <span class="pillar__cap mono">SOLID PEWTER · CAST &amp; BRUSHED</span>
+              <span class="pillar__arrow mono" aria-hidden="true">→</span>
+              <span class="pillar__line" aria-hidden="true"></span>
+            </a>
+          </li>
+          <li class="pillar" data-reveal>
+            <a class="pillar__row" href="#craft" data-cursor="VIEW">
+              <span class="pillar__num mono">03</span>
+              <span class="pillar__word display">POLISH</span>
+              <span class="pillar__cap mono">SEVEN STAGES · NO SHORTCUTS</span>
+              <span class="pillar__arrow mono" aria-hidden="true">→</span>
+              <span class="pillar__line" aria-hidden="true"></span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ══════════════ THE NUMBERS BAND ══════════════ -->
+    <section class="numbers" id="numbers" aria-labelledby="numbers-title">
+      <div class="wrap">
+        <p class="mono numbers__title" id="numbers-title" data-reveal>THE NUMBERS BEHIND THE GLASS</p>
+        <dl class="numbers__grid">
+          <div class="num" data-reveal>
+            <dt class="mono">MELT POINT</dt>
+            <dd class="display">1,280<sup>°C</sup></dd>
+          </div>
+          <div class="num" data-reveal style="--d:.07s">
+            <dt class="mono">SLOW ANNEAL</dt>
+            <dd class="display">72<sup>h</sup></dd>
+          </div>
+          <div class="num" data-reveal style="--d:.14s">
+            <dt class="mono">MIN. EDITION</dt>
+            <dd class="display">12</dd>
+          </div>
+          <div class="num" data-reveal style="--d:.21s">
+            <dt class="mono">ATELIERS</dt>
+            <dd class="display">02</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- ══════════════ 02 · COLLECTION ══════════════ -->
+    <section class="collection" id="collection" aria-labelledby="collection-title">
+      <div class="wrap">
+        <header class="sec-head">
+          <p class="label mono" data-reveal>02 — COLLECTION</p>
+          <div class="sec-head__main">
+            <h2 class="sec-title display" id="collection-title" data-reveal>Every object. <em>Every shade.</em></h2>
+            <p class="mono sec-head__kicker" data-reveal style="--d:.08s">01 — 06 · MADE TO ORDER · EDITIONS OF 12–60</p>
+          </div>
+        </header>
+
+        <div class="grid-editorial" id="collection-grid">
+          <!-- 01 · Nocturne Vessel -->
+          <article class="card card--a" data-product="nocturne" data-reveal>
+            <button class="card__media" type="button" aria-label="View Nocturne Vessel" data-cursor="VIEW" style="--ar: 4 / 3">
+              <img src="assets/objects/01-nocturne-vessel.webp" alt="Nocturne Vessel — a hand-blown smoked amber glass vessel with an undulating wall" width="1200" height="900" loading="lazy" decoding="async">
+              <span class="card__sheen" aria-hidden="true"></span>
+            </button>
+            <div class="card__row">
+              <div class="card__info">
+                <p class="card__idx mono">01 / 06 — EDITION OF 24</p>
+                <h3 class="card__name display">Nocturne Vessel</h3>
+                <p class="card__spec mono">SMOKED AMBER · H 24 CM</p>
+              </div>
+              <p class="card__price mono">$1,480</p>
+            </div>
+          </article>
+
+          <!-- 02 · Obsidian Sphere -->
+          <article class="card card--b" data-product="sphere" data-reveal>
+            <button class="card__media" type="button" aria-label="View Obsidian Sphere" data-cursor="VIEW" style="--ar: 1 / 1">
+              <img src="assets/objects/02-obsidian-sphere.webp" alt="Obsidian Sphere — a flawless polished black glass sphere with a warm reflection" width="960" height="960" loading="lazy" decoding="async">
+              <span class="card__sheen" aria-hidden="true"></span>
+            </button>
+            <div class="card__row">
+              <div class="card__info">
+                <p class="card__idx mono">02 / 06 — EDITION OF 40</p>
+                <h3 class="card__name display">Obsidian Sphere</h3>
+                <p class="card__spec mono">BLOWN OBSIDIAN · Ø 16 CM</p>
+              </div>
+              <p class="card__price mono">$1,240</p>
+            </div>
+          </article>
+
+          <!-- 03 · Fumée Arch -->
+          <article class="card card--c" data-product="arch" data-reveal>
+            <button class="card__media" type="button" aria-label="View Fumée Arch" data-cursor="VIEW" style="--ar: 3 / 4">
+              <img src="assets/objects/03-fumee-arch.webp" alt="Fumée Arch — a sculptural smoked glass arch with sharp refracted edges" width="840" height="1120" loading="lazy" decoding="async">
+              <span class="card__sheen" aria-hidden="true"></span>
+            </button>
+            <div class="card__row">
+              <div class="card__info">
+                <p class="card__idx mono">03 / 06 — EDITION OF 12</p>
+                <h3 class="card__name display">Fumée Arch</h3>
+                <p class="card__spec mono">SMOKED GLASS · H 31 CM</p>
+              </div>
+              <p class="card__price mono">$2,150</p>
+            </div>
+          </article>
+
+          <!-- 04 · Pewter Halo -->
+          <article class="card card--d" data-product="halo" data-reveal>
+            <button class="card__media" type="button" aria-label="View Pewter Halo" data-cursor="VIEW" style="--ar: 1 / 1">
+              <img src="assets/objects/04-pewter-halo.webp" alt="Pewter Halo — a brushed pewter ring sculpture with a warm crescent highlight" width="960" height="960" loading="lazy" decoding="async">
+              <span class="card__sheen" aria-hidden="true"></span>
+            </button>
+            <div class="card__row">
+              <div class="card__info">
+                <p class="card__idx mono">04 / 06 — EDITION OF 60</p>
+                <h3 class="card__name display">Pewter Halo</h3>
+                <p class="card__spec mono">BRUSHED PEWTER · Ø 22 CM</p>
+              </div>
+              <p class="card__price mono">$890</p>
+            </div>
+          </article>
+
+          <!-- 05 · Éclat Lens -->
+          <article class="card card--e" data-product="eclat" data-reveal>
+            <button class="card__media" type="button" aria-label="View Éclat Lens" data-cursor="VIEW" style="--ar: 4 / 5">
+              <img src="assets/objects/05-eclat-lens.webp" alt="Éclat Lens — a thick circular optical crystal lens casting a caustic flare" width="800" height="1000" loading="lazy" decoding="async">
+              <span class="card__sheen" aria-hidden="true"></span>
+            </button>
+            <div class="card__row">
+              <div class="card__info">
+                <p class="card__idx mono">05 / 06 — EDITION OF 18</p>
+                <h3 class="card__name display">Éclat Lens</h3>
+                <p class="card__spec mono">OPTICAL CRYSTAL · Ø 18 CM</p>
+              </div>
+              <p class="card__price mono">$1,680</p>
+            </div>
+          </article>
+
+          <!-- 06 · Brume Dome -->
+          <article class="card card--f" data-product="dome" data-reveal>
+            <button class="card__media" type="button" aria-label="View Brume Dome" data-cursor="VIEW" style="--ar: 4 / 5">
+              <img src="assets/objects/06-brume-dome.webp" alt="Brume Dome — a hand-blown smoke-grey glass dome with a polished rim" width="800" height="1000" loading="lazy" decoding="async">
+              <span class="card__sheen" aria-hidden="true"></span>
+            </button>
+            <div class="card__row">
+              <div class="card__info">
+                <p class="card__idx mono">06 / 06 — EDITION OF 30</p>
+                <h3 class="card__name display">Brume Dome</h3>
+                <p class="card__spec mono">SMOKE GREY GLASS · Ø 20 CM</p>
+              </div>
+              <p class="card__price mono">$1,120</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════ 03 · CRAFT & MATERIALITY ══════════════ -->
+    <section class="craft" id="craft" aria-labelledby="craft-title">
+      <div class="wrap">
+        <header class="sec-head">
+          <p class="label mono" data-reveal>03 — CRAFT &amp; MATERIALITY</p>
+          <div class="sec-head__main">
+            <h2 class="sec-title display" id="craft-title" data-reveal>Every material. <em>Every finish.</em></h2>
+          </div>
+        </header>
+
+        <div class="craft__tabs" role="tablist" aria-label="Materials">
+          <button class="craft__tab mono" role="tab" id="tab-obsidian" aria-selected="true" aria-controls="panel-obsidian" data-craft="obsidian" data-cursor="VIEW"><span>01</span> Blown Obsidian</button>
+          <button class="craft__tab mono" role="tab" id="tab-amber" aria-selected="false" aria-controls="panel-amber" data-craft="amber" data-cursor="VIEW" tabindex="-1"><span>02</span> Smoked Amber</button>
+          <button class="craft__tab mono" role="tab" id="tab-pewter" aria-selected="false" aria-controls="panel-pewter" data-craft="pewter" data-cursor="VIEW" tabindex="-1"><span>03</span> Brushed Pewter</button>
+        </div>
+
+        <div class="craft__stage">
+          <!-- Panel 1 — Blown Obsidian -->
+          <article class="craft__panel is-active" id="panel-obsidian" role="tabpanel" aria-labelledby="tab-obsidian" data-panel="obsidian">
+            <figure class="craft__media">
+              <img src="assets/objects/02-obsidian-sphere.webp" alt="Close study of a blown obsidian sphere, mirror-black glass holding a warm reflection" width="960" height="960" loading="lazy" decoding="async">
+              <figcaption class="craft__cap mono">FIG. 01 — OBSIDIAN SPHERE</figcaption>
+            </figure>
+            <div class="craft__copy">
+              <p class="craft__kicker mono">MATERIAL 01 / 03</p>
+              <h3 class="craft__name display">Blown Obsidian</h3>
+              <p class="craft__text">Shaped on the pipe with wet newspaper and breath alone. Black as still water.</p>
+              <dl class="craft__specs">
+                <div><dt class="mono">ORIGIN</dt><dd>Hand-blown, Paris</dd></div>
+                <div><dt class="mono">ANNEALING</dt><dd>72 hours, slow cool</dd></div>
+                <div><dt class="mono">FINISH</dt><dd>Mirror polish, 7 stages</dd></div>
+                <div><dt class="mono">HARDNESS</dt><dd>Mohs 6.5</dd></div>
+              </dl>
+            </div>
+          </article>
+
+          <!-- Panel 2 — Smoked Amber -->
+          <article class="craft__panel" id="panel-amber" role="tabpanel" aria-labelledby="tab-amber" data-panel="amber">
+            <figure class="craft__media">
+              <img src="assets/objects/01-nocturne-vessel.webp" alt="Close study of a smoked amber hand-blown vessel with an undulating wall" width="1200" height="900" loading="lazy" decoding="async">
+              <figcaption class="craft__cap mono">FIG. 02 — NOCTURNE VESSEL</figcaption>
+            </figure>
+            <div class="craft__copy">
+              <p class="craft__kicker mono">MATERIAL 02 / 03</p>
+              <h3 class="craft__name display">Smoked Amber</h3>
+              <p class="craft__text">Amber stain folded into the gather before the first breath. Honey at the lip.</p>
+              <dl class="craft__specs">
+                <div><dt class="mono">TINT</dt><dd>Iron-amber oxide, 0.4 %</dd></div>
+                <div><dt class="mono">TRANSPARENCY</dt><dd>62 % at 3 mm</dd></div>
+                <div><dt class="mono">TONE</dt><dd>Warm smoke, hand-graded</dd></div>
+                <div><dt class="mono">FINISH</dt><dd>Fire-polished lip</dd></div>
+              </dl>
+            </div>
+          </article>
+
+          <!-- Panel 3 — Brushed Pewter -->
+          <article class="craft__panel" id="panel-pewter" role="tabpanel" aria-labelledby="tab-pewter" data-panel="pewter">
+            <figure class="craft__media">
+              <img src="assets/objects/04-pewter-halo.webp" alt="Close study of a brushed pewter ring with circular brushing catching warm light" width="960" height="960" loading="lazy" decoding="async">
+              <figcaption class="craft__cap mono">FIG. 03 — PEWTER HALO</figcaption>
+            </figure>
+            <div class="craft__copy">
+              <p class="craft__kicker mono">MATERIAL 03 / 03</p>
+              <h3 class="craft__name display">Brushed Pewter</h3>
+              <p class="craft__text">Cast solid, then brushed in circles until the surface reads as soft, moving light.</p>
+              <dl class="craft__specs">
+                <div><dt class="mono">ALLOY</dt><dd>Pewter 92 %, cast solid</dd></div>
+                <div><dt class="mono">BRUSHING</dt><dd>Hand, circular, 5 grades</dd></div>
+                <div><dt class="mono">WEIGHT</dt><dd>1.2 kg</dd></div>
+                <div><dt class="mono">FINISH</dt><dd>Wax-sealed matte</dd></div>
+              </dl>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════ 04 · ATELIER INTERLUDE + REFRACTIVE MARQUEE ══════════════ -->
+    <section class="interlude" id="atelier" aria-labelledby="atelier-title">
+      <div class="interlude__media" aria-hidden="true">
+        <img src="assets/objects/08-atelier-furnace.webp" alt="" width="1344" height="756" loading="lazy" decoding="async">
+      </div>
+      <div class="interlude__shade" aria-hidden="true"></div>
+      <div class="wrap interlude__inner">
+        <p class="label mono" data-reveal>04 — ATELIER</p>
+        <h2 class="interlude__word display" id="atelier-title" data-reveal>Breath<em>.</em></h2>
+        <p class="interlude__cap mono" data-reveal style="--d:.1s">ATELIER N°2 — LE MARAIS, PARIS · WINTER 2027</p>
+      </div>
+      <div class="marquee" aria-hidden="true">
+        <div class="marquee__track display" id="marquee-track">
+          <div class="marquee__row">
+            <span>Optical Glass</span><span class="marquee__sep">—</span><span class="marquee__outline">Blown by Hand</span><span class="marquee__sep">—</span><span><em>Paris</em></span><span class="marquee__sep">—</span><span class="marquee__outline">Seoul</span><span class="marquee__sep">—</span>
+          </div>
+          <div class="marquee__row">
+            <span>Optical Glass</span><span class="marquee__sep">—</span><span class="marquee__outline">Blown by Hand</span><span class="marquee__sep">—</span><span><em>Paris</em></span><span class="marquee__sep">—</span><span class="marquee__outline">Seoul</span><span class="marquee__sep">—</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══════════════ 05 · EXHIBITIONS & JOURNAL LEDGER ══════════════ -->
+    <section class="journal" id="journal" aria-labelledby="journal-title">
+      <div class="wrap">
+        <header class="sec-head">
+          <p class="label mono" data-reveal>05 — EXHIBITIONS &amp; JOURNAL</p>
+          <div class="sec-head__main">
+            <h2 class="sec-title display" id="journal-title" data-reveal>The <em>Journal.</em></h2>
+          </div>
+        </header>
+
+        <ol class="ledger" id="ledger">
+          <li class="ledger__row" data-reveal>
+            <a class="ledger__link" href="#journal" data-cursor="OPEN" data-preview="assets/objects/03-fumee-arch.webp" data-preview-label="N°01 — THE WEIGHT OF SMOKE">
+              <span class="ledger__num mono">N°01</span>
+              <span class="ledger__title display">The Weight of Smoke</span>
+              <span class="ledger__kind mono">EXHIBITION</span>
+              <span class="ledger__place mono">GALERIE BASSE — PARIS</span>
+              <span class="ledger__date mono">14.02 — 30.03.2027</span>
+              <span class="ledger__tag mono">ON VIEW</span>
+              <span class="ledger__line" aria-hidden="true"></span>
+            </a>
+          </li>
+          <li class="ledger__row" data-reveal>
+            <a class="ledger__link" href="#journal" data-cursor="OPEN" data-preview="assets/objects/08-atelier-furnace.webp" data-preview-label="N°02 — BLOWN AT NIGHT">
+              <span class="ledger__num mono">N°02</span>
+              <span class="ledger__title display">Blown at Night</span>
+              <span class="ledger__kind mono">FILM — 12 MIN</span>
+              <span class="ledger__place mono">ATELIER N°2, LE MARAIS</span>
+              <span class="ledger__date mono">04.12.2026</span>
+              <span class="ledger__tag mono">WATCH</span>
+              <span class="ledger__line" aria-hidden="true"></span>
+            </a>
+          </li>
+          <li class="ledger__row" data-reveal>
+            <a class="ledger__link" href="#journal" data-cursor="OPEN" data-preview="assets/objects/04-pewter-halo.webp" data-preview-label="N°03 — PEWTER, QUIETLY">
+              <span class="ledger__num mono">N°03</span>
+              <span class="ledger__title display">Pewter, Quietly</span>
+              <span class="ledger__kind mono">JOURNAL</span>
+              <span class="ledger__place mono">MATERIAL NOTES</span>
+              <span class="ledger__date mono">28.01.2027</span>
+              <span class="ledger__tag mono">READ</span>
+              <span class="ledger__line" aria-hidden="true"></span>
+            </a>
+          </li>
+          <li class="ledger__row" data-reveal>
+            <a class="ledger__link" href="#journal" data-cursor="OPEN" data-preview="assets/objects/01-nocturne-vessel.webp" data-preview-label="N°04 — A STUDY IN AMBER">
+              <span class="ledger__num mono">N°04</span>
+              <span class="ledger__title display">A Study in Amber</span>
+              <span class="ledger__kind mono">COLLABORATION</span>
+              <span class="ledger__place mono">MAISON LUNE</span>
+              <span class="ledger__date mono">09.11.2026</span>
+              <span class="ledger__tag mono">ARCHIVE</span>
+              <span class="ledger__line" aria-hidden="true"></span>
+            </a>
+          </li>
+          <li class="ledger__row" data-reveal>
+            <a class="ledger__link" href="#journal" data-cursor="OPEN" data-preview="assets/objects/06-brume-dome.webp" data-preview-label="N°05 — SEOUL, LIGHT AT NOON">
+              <span class="ledger__num mono">N°05</span>
+              <span class="ledger__title display">Seoul — Light at Noon</span>
+              <span class="ledger__kind mono">SHOWROOM</span>
+              <span class="ledger__place mono">CHEONGDAM, SEOUL</span>
+              <span class="ledger__date mono">20.03.2027</span>
+              <span class="ledger__tag mono">BY APPOINTMENT</span>
+              <span class="ledger__line" aria-hidden="true"></span>
+            </a>
+          </li>
+          <li class="ledger__row" data-reveal>
+            <a class="ledger__link" href="#journal" data-cursor="OPEN" data-preview="assets/objects/07-obsidian-obelisk.webp" data-preview-label="N°06 — SIX WAYS TO HOLD SHADOW">
+              <span class="ledger__num mono">N°06</span>
+              <span class="ledger__title display">Six Ways to Hold Shadow</span>
+              <span class="ledger__kind mono">JOURNAL</span>
+              <span class="ledger__place mono">COLLECTION INDEX</span>
+              <span class="ledger__date mono">02.02.2027</span>
+              <span class="ledger__tag mono">READ</span>
+              <span class="ledger__line" aria-hidden="true"></span>
+            </a>
+          </li>
+        </ol>
+      </div>
+
+      <div class="preview" id="journal-preview" aria-hidden="true">
+        <div class="preview__frame"><img id="journal-preview-img" src="assets/objects/03-fumee-arch.webp" alt="" width="300" height="375"></div>
+        <span class="preview__label mono" id="journal-preview-label">N°01 — THE WEIGHT OF SMOKE</span>
+      </div>
+    </section>
+
+    <!-- ══════════════ 06 · PRIVATE VIEWING / NEWSLETTER ══════════════ -->
+    <section class="private" id="private" aria-labelledby="private-title">
+      <div class="wrap private__grid">
+        <div class="private__side">
+          <p class="label mono" data-reveal>06 — PRIVATE VIEWING</p>
+          <h2 class="private__title display" id="private-title" data-reveal>Before <em>the rest.</em></h2>
+          <p class="private__sub" data-reveal style="--d:.08s">Six letters a year — never more. Private viewings in Paris &amp; Seoul.</p>
+        </div>
+
+        <form class="private__form" id="private-form" novalidate data-reveal style="--d:.1s">
+          <div class="field" id="field-email">
+            <label class="field__label mono" for="pv-email">EMAIL ADDRESS</label>
+            <input class="field__input" id="pv-email" name="email" type="email" autocomplete="email" placeholder="name@studio.com" aria-describedby="pv-email-err" required>
+            <p class="field__err mono" id="pv-email-err" role="alert"></p>
+          </div>
+          <div class="field" id="field-city">
+            <label class="field__label mono" for="pv-city">CITY — PARIS / SEOUL / ELSEWHERE</label>
+            <input class="field__input" id="pv-city" name="city" type="text" autocomplete="address-level2" placeholder="Seoul" aria-describedby="pv-city-err" required>
+            <p class="field__err mono" id="pv-city-err" role="alert"></p>
+          </div>
+          <button class="btn-solid btn-solid--wide" type="submit" data-cursor="OPEN">Request Your Invitation</button>
+          <p class="private__done mono" id="private-done" role="status" hidden></p>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- ══════════════ FOOTER ══════════════ -->
+  <footer class="footer" id="footer">
+    <div class="wrap">
+      <p class="footer__word display" data-fit aria-hidden="true">VERRE</p>
+
+      <div class="footer__cols">
+        <div class="footer__col">
+          <p class="footer__h mono">COLLECTION</p>
+          <a href="#collection">All Objects</a>
+          <a href="#collection">Smoked Amber</a>
+          <a href="#collection">Blown Obsidian</a>
+          <a href="#collection">Brushed Pewter</a>
+          <a href="#collection">Editions</a>
+        </div>
+        <div class="footer__col">
+          <p class="footer__h mono">MAISON</p>
+          <a href="#method">Method</a>
+          <a href="#craft">Craft</a>
+          <a href="#atelier">Atelier</a>
+          <a href="#journal">Journal</a>
+          <a href="#private">Private Viewing</a>
+        </div>
+        <div class="footer__col">
+          <p class="footer__h mono">PARIS</p>
+          <p class="footer__addr">14 Rue de Turenne<br>75003 Paris<br>By appointment</p>
+        </div>
+        <div class="footer__col">
+          <p class="footer__h mono">SEOUL</p>
+          <p class="footer__addr">22 Seolleung-ro 148-gil<br>Gangnam, Seoul<br>Showroom</p>
+        </div>
+      </div>
+
+      <div class="footer__clocks mono">
+        <p>PARIS <b id="clock-paris">--:--:--</b></p>
+        <p>SEOUL <b id="clock-seoul">--:--:--</b></p>
+        <p class="footer__clock-note" id="clock-note">LOCAL TIME · CET / KST</p>
+      </div>
+
+      <div class="footer__base mono">
+        <p>© 2027 VERRE MAISON — SINGLE-SITE COMMERCIAL TEMPLATE LICENSE</p>
+        <p><a href="#top" data-cursor="SCROLL">BACK TO TOP ↑</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ══════════════ QUICK VIEW MODAL ══════════════ -->
+  <div class="modal" id="quickview" role="dialog" aria-modal="true" aria-labelledby="qv-name" hidden>
+    <div class="modal__backdrop" data-qv-close></div>
+    <div class="modal__panel" role="document">
+      <button class="modal__close mono" type="button" data-qv-close data-cursor="OPEN" aria-label="Close quick view">CLOSE <span>ESC</span></button>
+      <div class="qv">
+        <figure class="qv__media">
+          <img id="qv-img" src="assets/objects/01-nocturne-vessel.webp" alt="" width="1200" height="900">
+          <figcaption class="qv__cap mono" id="qv-cap">FIG. 01 — VERRE OBJECTS</figcaption>
+        </figure>
+        <div class="qv__body">
+          <p class="qv__idx mono" id="qv-idx">01 / 06</p>
+          <h2 class="qv__name display" id="qv-name">Nocturne Vessel</h2>
+          <p class="qv__sub mono" id="qv-sub">SMOKED AMBER · HAND-BLOWN VESSEL</p>
+          <p class="qv__price mono" id="qv-price">$1,480</p>
+          <p class="qv__desc" id="qv-desc"></p>
+          <dl class="qv__specs" id="qv-specs"></dl>
+          <div class="qv__actions">
+            <div class="qty" role="group" aria-label="Quantity">
+              <button class="qty__btn" type="button" id="qv-dec" aria-label="Decrease quantity">−</button>
+              <span class="qty__val mono" id="qv-qty">1</span>
+              <button class="qty__btn" type="button" id="qv-inc" aria-label="Increase quantity">+</button>
+            </div>
+            <button class="btn-solid qv__add" type="button" id="qv-add" data-cursor="OPEN">Add to Bag <span class="mono" id="qv-add-price">— $1,480</span></button>
+          </div>
+          <p class="qv__note mono">LEAD TIME 4–6 WEEKS · INSURED DELIVERY WORLDWIDE</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ BAG DRAWER ══════════════ -->
+  <aside class="drawer" id="bag-drawer" role="dialog" aria-modal="true" aria-labelledby="bag-title" hidden>
+    <div class="drawer__backdrop" data-bag-close></div>
+    <div class="drawer__panel">
+      <header class="drawer__head">
+        <p class="drawer__title mono" id="bag-title">BAG — <span id="bag-count-2">(0)</span></p>
+        <button class="drawer__close mono" type="button" data-bag-close data-cursor="OPEN" aria-label="Close bag">CLOSE</button>
+      </header>
+      <div class="drawer__body" id="bag-items"></div>
+      <footer class="drawer__foot">
+        <div class="drawer__row">
+          <span class="mono">SUBTOTAL</span>
+          <span class="mono" id="bag-subtotal">$0</span>
+        </div>
+        <p class="drawer__note mono">Duties and insured shipping are confirmed by the atelier before payment.</p>
+        <button class="btn-solid btn-solid--wide" id="bag-checkout" type="button" data-cursor="OPEN">Request Checkout</button>
+        <p class="drawer__msg mono" id="bag-msg" role="status"></p>
+      </footer>
+    </div>
+  </aside>
+
+  <script src="vendor/three.min.js"></script>
+  <script src="liquid-engine.js"></script>
+  <script src="app.js"></script>
+
+  <a class="verre-demo-badge" href="https://larbqor.gumroad.com/l/verre-liquid-template" target="_blank" rel="noopener">
+    <span class="k">LIVE DEMO</span>
+    <span>·</span>
+    <span>Full kit on Gumroad — $9</span>
+  </a>
+</body>
+</html>

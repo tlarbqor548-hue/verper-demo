@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="blueprint">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MECHANISM — Plate 05 · AI Server Blade Stack</title>
+  <meta name="description" content="Plate 05 — AI Server Blade Stack · GPU package isometric exploded drawing">
+  <meta name="theme-color" content="#0B224D">
+  <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg">
+  <link rel="stylesheet" href="../assets/fonts.css">
+  <link rel="stylesheet" href="../assets/mechanism.css">
+</head>
+<body>
+<div class="sheet">
+  <header class="topbar">
+    <a class="brand" href="../index.html" aria-label="MECHANISM — kit index"><b>MECHANISM<i>.</i></b><span>Isometric Exploded View Kit</span></a>
+    <div class="topbar__mid"><span class="plate-tag">PLATE 05 / 05</span><span>DWG SK-GB200</span></div>
+    <nav class="topbar__tools" aria-label="View controls">
+      <div class="tgrp">
+        <button type="button" class="tg is-on" data-m="t-labels" aria-pressed="true">Labels</button>
+        <button type="button" class="tg is-on" data-m="t-dims" aria-pressed="true">Dims</button>
+        <button type="button" class="tg" data-m="t-wire" aria-pressed="false">Wireframe</button>
+      </div>
+      <div class="tgrp" role="group" aria-label="Drafting theme">
+        <button type="button" class="tg" data-m="theme" data-val="vellum">Vellum</button>
+        <button type="button" class="tg" data-m="theme" data-val="blueprint">Blueprint</button>
+        <button type="button" class="tg" data-m="theme" data-val="obsidian">Obsidian</button>
+      </div>
+    </nav>
+  </header>
+
+  <aside class="panel panel--left" aria-label="Part index and readout">
+    <div class="panel__head">Part Index <span><b data-meta="parts">—</b> Units</span></div>
+    <ol class="index" data-m="index"></ol>
+    <div class="readout">
+      <div class="readout__title">READOUT — LIVE</div>
+      <div class="ro ro--big"><span>ΔZ TRAVEL</span><b data-m="ro-dz">0.0 mm</b></div>
+      <div class="ro"><span>EXPLODE FACTOR</span><b data-m="ro-pct">000%</b></div>
+      <div class="ro"><span>PARTS IN PLATE</span><b data-meta="parts">—</b></div>
+      <div class="ro"><span>STACK HEIGHT</span><b data-meta="h">—</b></div>
+      <div class="ro"><span>DATUM</span><b data-meta="diam">—</b></div>
+      <div class="ro ro--cursor"><span>CURSOR X / Y / Z</span><b data-m="ro-xyz">— / — / —</b></div>
+    </div>
+  </aside>
+
+  <section class="stage" data-m="stage" aria-label="Isometric exploded drawing">
+    <svg class="mech-svg" data-m="svg" role="img" aria-label="Plate 05 — AI Server Blade Stack exploded isometric drawing"></svg>
+  </section>
+
+  <aside class="panel panel--right" aria-label="Plate file and inspector">
+    <div class="panel__head">Plate File <span data-meta="sheet">PLATE 05 / 05</span></div>
+    <section class="plate-info">
+      <h1 class="plate-info__title" data-meta="title">AI Server Blade Stack</h1>
+      <p class="plate-info__sub" data-meta="subtitle"></p>
+      <p class="plate-info__desc" data-meta="desc"></p>
+    </section>
+    <div class="panel__head">Inspector</div>
+    <section class="spec" data-m="spec" aria-live="polite"></section>
+  </aside>
+
+  <footer class="dock">
+    <div class="dock__explode">
+      <label class="dock__label" for="explode-range">Explode Factor</label>
+      <input class="explode" id="explode-range" type="range" min="0" max="1000" value="0" step="1" data-m="slider" aria-label="Explode factor, 0 to 100 percent">
+      <output data-m="out" for="explode-range">EXPLODE 000%  ·  ΔZ 0.0 mm</output>
+      <button type="button" class="btn btn--primary dock__auto" data-m="auto" aria-pressed="false"><span data-auto-label>AUTO DEMO</span></button>
+    </div>
+    <div class="dock__actions">
+      <button type="button" class="btn" data-m="dl">Download SVG</button>
+      <button type="button" class="btn" data-m="copy">Copy SVG</button>
+    </div>
+    <div class="toast" data-m="toast" role="status" aria-live="polite"></div>
+  </footer>
+</div>
+<script src="../assets/mechanism-engine.js"></script>
+<script src="../assets/data/05-server-blade.js"></script>
+<script>
+  (function () {
+    window.__mechInst = Mech.mount(document, '05', { apiHost: document.body });
+  })();
+</script>
+</body>
+</html>

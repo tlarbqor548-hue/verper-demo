@@ -1,0 +1,40 @@
+/* MECHANISM — self-hosted fonts (zero external requests)
+   Chakra Petch (500 / 600 / 700) · SIL OFL 1.1
+   Onest (variable 400–700)       · SIL OFL 1.1
+   Chivo Mono (variable 400–500)  · SIL OFL 1.1 */
+
+@font-face {
+  font-family: 'Chakra Petch';
+  src: url('./fonts/chakra-petch-500.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Chakra Petch';
+  src: url('./fonts/chakra-petch-600.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Chakra Petch';
+  src: url('./fonts/chakra-petch-700.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Onest';
+  src: url('./fonts/onest-var.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Chivo Mono';
+  src: url('./fonts/chivo-mono-var.woff2') format('woff2');
+  font-weight: 400 500;
+  font-style: normal;
+  font-display: swap;
+}

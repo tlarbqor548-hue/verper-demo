@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="vellum">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MECHANISM — Isometric Exploded View Kit · v1.0</title>
+  <meta name="description" content="MECHANISM — five precision drafting plates of hardware drawn as live 30° isometric exploded views. Explode 0–100 %, inspect parts, export standalone SVG. Vellum, Blueprint and Obsidian skins.">
+  <meta name="theme-color" content="#F2EFE8">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="stylesheet" href="assets/fonts.css">
+  <link rel="stylesheet" href="assets/mechanism.css">
+  <link rel="stylesheet" href="assets/hub.css">
+</head>
+<body class="hub">
+
+<header class="hub-nav">
+  <a class="brand" href="#top" aria-label="MECHANISM — top"><b>MECHANISM<i>.</i></b><span>Isometric Exploded View Kit · v1.0</span></a>
+  <nav class="hub-nav__links" aria-label="Sections">
+    <a href="#plates">Plates</a>
+    <a href="#engine">Engine</a>
+    <a href="#inside">Inside</a>
+    <a href="#prompts">Prompts</a>
+  </nav>
+  <div class="topbar__tools" role="group" aria-label="Drafting theme">
+    <div class="tgrp">
+      <button type="button" class="tg" data-m="theme" data-val="vellum">Vellum</button>
+      <button type="button" class="tg" data-m="theme" data-val="blueprint">Blueprint</button>
+      <button type="button" class="tg" data-m="theme" data-val="obsidian">Obsidian</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- ─────────────── HERO / LIVE PLATE ─────────────── -->
+  <section class="hero" id="top">
+    <div class="hero__copy">
+      <div class="eyebrow"><span><b>ISOMETRIC EXPLODED VIEW KIT</b></span><span>VOL. 01 · 2026</span></div>
+      <h1 class="hero__title">MECHANISM<span>®</span></h1>
+      <p class="hero__lede">Five precision objects — a mechanical watch, a 50 mm prime lens, a keyboard switch, a direct-drive turntable and an AI server blade — rebuilt as live 30° isometric exploded views. Scroll to disassemble, click to inspect, export as standalone SVG.</p>
+      <dl class="hero__stats">
+        <div><dt>PLATES</dt><dd>05</dd></div>
+        <div><dt>PARTS</dt><dd>48</dd></div>
+        <div><dt>SKINS</dt><dd>03</dd></div>
+        <div><dt>FONTS</dt><dd>03</dd></div>
+        <div><dt>REQUESTS</dt><dd>00</dd></div>
+      </dl>
+      <div class="hero__cta">
+        <a class="btn btn--primary" href="plates/01-mechanical-watch.html">OPEN PLATE 01 →</a>
+        <a class="btn" href="#plates">ALL FIVE PLATES</a>
+      </div>
+    </div>
+
+    <div class="hero__stage" id="hero-demo">
+      <div class="hero__stage-head"><span>Live plate — 01 / Automatic Movement</span><span>DWG MW-07A · ISO 30°</span></div>
+      <section class="stage stage--hero" data-m="stage" aria-label="Live interactive exploded view of plate 01">
+        <svg class="mech-svg" data-m="svg" role="img" aria-label="Live interactive exploded isometric view of an automatic watch movement"></svg>
+      </section>
+      <div class="hero__controls">
+        <label class="dock__label" for="hero-range">Explode</label>
+        <input class="explode" id="hero-range" type="range" min="0" max="1000" value="520" step="1" data-m="slider" aria-label="Explode factor, 0 to 100 percent">
+        <output data-m="out" for="hero-range">EXPLODE 052%  ·  ΔZ 26.0 mm</output>
+        <button type="button" class="btn btn--primary" data-m="auto" aria-pressed="false"><span data-auto-label>AUTO DEMO</span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─────────────── 01 PLATES ─────────────── -->
+  <section class="sec" id="plates">
+    <header class="sec__head">
+      <span class="sec__no">01 / PLATES</span>
+      <h2>Five objects,<br>forty-eight parts</h2>
+      <p>Every plate is a real 3D polygon model projected at 30° — prisms, gears, annuli, lenses and fins generated from true dimensions in millimetres. Each ships as a standalone HTML sheet: open it, pull the Explode Factor, pick a part, save the vector.</p>
+    </header>
+    <div class="cards">
+
+      <a class="card" href="plates/01-mechanical-watch.html">
+        <div class="card__thumb"><svg class="thumb-svg" data-thumb="01" data-factor="0.66" data-theme-thumb="vellum" role="img" aria-label="Automatic movement thumbnail"></svg></div>
+        <div class="card__body">
+          <div class="card__meta"><span>PLATE 01</span><span>MW-07A</span></div>
+          <h3>Automatic Movement</h3>
+          <p>Calibre MW-07A · Ø 40 mm · 11 parts — caseback, rotor, gear train, bridges, dial, hands, sapphire, crown.</p>
+          <span class="card__go">OPEN PLATE →</span>
+        </div>
+      </a>
+
+      <a class="card" href="plates/02-camera-lens.html">
+        <div class="card__thumb"><svg class="thumb-svg" data-thumb="02" data-factor="0.70" data-theme-thumb="blueprint" role="img" aria-label="Prime lens thumbnail"></svg></div>
+        <div class="card__body">
+          <div class="card__meta"><span>PLATE 02</span><span>LN-50A</span></div>
+          <h3>Prime Lens Assembly</h3>
+          <p>50 mm f/1.4 · Ø 72 mm barrel · 8 parts — mount, rear group, barrel, 9-blade iris, focus ring, optics.</p>
+          <span class="card__go">OPEN PLATE →</span>
+        </div>
+      </a>
+
+      <a class="card" href="plates/03-mechanical-switch.html">
+        <div class="card__thumb"><svg class="thumb-svg" data-thumb="03" data-factor="0.70" data-theme-thumb="obsidian" role="img" aria-label="Mechanical switch thumbnail"></svg></div>
+        <div class="card__body">
+          <div class="card__meta"><span>PLATE 03</span><span>SW-MX84</span></div>
+          <h3>Mechanical Switch</h3>
+          <p>MX-style tactile switch · hot-swap PCB · 8 parts — housing, leaf, spring, stem, SA keycap, socket.</p>
+          <span class="card__go">OPEN PLATE →</span>
+        </div>
+      </a>
+
+      <a class="card" href="plates/04-audio-turntable.html">
+        <div class="card__thumb"><svg class="thumb-svg" data-thumb="04" data-factor="0.64" data-theme-thumb="vellum" role="img" aria-label="Direct-drive turntable thumbnail"></svg></div>
+        <div class="card__body">
+          <div class="card__meta"><span>PLATE 04</span><span>DD-300</span></div>
+          <h3>Direct-Drive Turntable</h3>
+          <p>Ø 300 mm drive unit · 10 parts — deck, stator, rotor, platter, mat, gimbal, tone-arm, counterweight.</p>
+          <span class="card__go">OPEN PLATE →</span>
+        </div>
+      </a>
+
+      <a class="card" href="plates/05-server-blade.html">
+        <div class="card__thumb"><svg class="thumb-svg" data-thumb="05" data-factor="0.68" data-theme-thumb="blueprint" role="img" aria-label="AI server blade thumbnail"></svg></div>
+        <div class="card__body">
+          <div class="card__meta"><span>PLATE 05</span><span>SK-GB200</span></div>
+          <h3>AI Server Blade</h3>
+          <p>OCP 3.0 · 600 W TDP · 11 parts — PCB, I/O cages, VRM, interposer, GPU die, HBM3E, vapour chamber, fins.</p>
+          <span class="card__go">OPEN PLATE →</span>
+        </div>
+      </a>
+
+    </div>
+  </section>
+
+  <!-- ─────────────── 02 ENGINE ─────────────── -->
+  <section class="sec" id="engine">
+    <header class="sec__head">
+      <span class="sec__no">02 / ENGINE</span>
+      <h2>One file.<br>Zero requests.</h2>
+      <p>The whole plate is one dependency-free JavaScript engine — orthographic projection, painter-ordered polygons, callout layout, dimension lines, theme resolver and SVG serializer. No frameworks, no CDN, no build step.</p>
+    </header>
+    <div class="feat-grid">
+      <div class="feat">
+        <div class="feat__k">F-01</div>
+        <h3>Explode 0 – 100 %</h3>
+        <p>Drag the dock slider, scroll the wheel over the sheet, drag vertically on touch, or press AUTO DEMO for a 9-second disassembly loop. Every part carries its own 3D travel vector in millimetres.</p>
+      </div>
+      <div class="feat">
+        <div class="feat__k">F-02</div>
+        <h3>Part inspector</h3>
+        <p>Hover or click any polygon to isolate it — the rest of the stack dims to 13 %. Leader lines, part index and the spec card update together: material, tolerance, mass, stack Z.</p>
+      </div>
+      <div class="feat">
+        <div class="feat__k">F-03</div>
+        <h3>Engineering dimensions</h3>
+        <p>Overall stack height, live ΔZ travel and datum diameter are drawn with extension lines, 45° slash ticks and rotated mono labels — all in the same SVG layer as the parts.</p>
+      </div>
+      <div class="feat">
+        <div class="feat__k">F-04</div>
+        <h3>Wireframe X-ray</h3>
+        <p>One click drops every face fill and switches the plate to hairline wireframe — an X-ray mode that reveals how annuli, lens slopes and gear teeth were built.</p>
+      </div>
+      <div class="feat">
+        <div class="feat__k">F-05</div>
+        <h3>Three drafting skins</h3>
+        <p>Drafting Vellum — warm tracing paper and india ink. Blueprint — cyanotype blue with cyan accents. Obsidian CAD — carbon black with signal orange. The theme persists across plates.</p>
+      </div>
+      <div class="feat">
+        <div class="feat__k">F-06</div>
+        <h3>Standalone SVG export</h3>
+        <p>Download or copy the current state exactly as shown — explode position, theme, labels, dimensions — as a clean vector file with the three typefaces embedded.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─────────────── 03 INSIDE ─────────────── -->
+  <section class="sec" id="inside">
+    <header class="sec__head">
+      <span class="sec__no">03 / INSIDE</span>
+      <h2>What ships<br>in the kit</h2>
+      <p>Self-hosted typefaces, an editable geometry layer and plain documentation. Drop the folder on any static host, open a file straight from disk, or lift the engine into your own product.</p>
+    </header>
+    <div class="inside">
+      <pre class="tree">mechanism-kit/
+├─ <b>index.html</b>                  <i>showcase hub (this page)</i>
+├─ <b>plates/</b>
+│  ├─ 01-mechanical-watch.html
+│  ├─ 02-camera-lens.html
+│  ├─ 03-mechanical-switch.html
+│  ├─ 04-audio-turntable.html
+│  └─ 05-server-blade.html
+├─ assets/
+│  ├─ mechanism-engine.js     <i>~60 KB · projection + render + export</i>
+│  ├─ mechanism.css           <i>plate sheet · 3 themes</i>
+│  ├─ hub.css                 <i>showcase styles</i>
+│  ├─ fonts.css               <i>@font-face · self-hosted</i>
+│  ├─ fonts-inline.js         <i>base64 copies for SVG export</i>
+│  ├─ fonts/                  <i>5 × .woff2 · SIL OFL 1.1</i>
+│  └─ data/                   <i>01…05 coordinate data (mm)</i>
+├─ prompts/                   <i>system + 5 reproduction prompts</i>
+├─ <b>PROMPTS.md</b>              <i>prompt pack · one file</i>
+├─ <b>README.md</b>               <i>usage · import · customization</i>
+└─ <b>LICENSE.md</b>              <i>single commercial license</i></pre>
+      <ul class="spec-list">
+        <li><span>TYPEFACES</span><span><b>Chakra Petch</b> 500/600/700 — display &amp; part names<br><b>Onest</b> variable 400–700 — interface &amp; body copy<br><b>Chivo Mono</b> variable 400–500 — readouts, dimensions, codes</span></li>
+        <li><span>LICENCE</span><span>All three families are <b>SIL Open Font License 1.1</b> — free for commercial products, self-hosted as local <code>.woff2</code>.</span></li>
+        <li><span>NETWORK</span><span><b>Zero external requests.</b> Open any plate offline from the file system — fonts, engine and data all resolve locally.</span></li>
+        <li><span>GEOMETRY</span><span>Parts are plain arrays of 3D polygons in millimetres. Edit a radius, a tooth count or an explode vector in <code>assets/data/*.js</code> and reload.</span></li>
+        <li><span>EXPORT</span><span>SVG carries its fills, strokes, hairlines and <code>@font-face</code> as data URIs — drop it into Figma, Webflow, Notion, Keynote or a print layout.</span></li>
+        <li><span>RESPONSIVE</span><span>1440 px sheet with dock · 1024 px compact columns · 390 px stacked sheet with the SVG re-laid out and labels reduced to one line.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ─────────────── 04 PROMPTS ─────────────── -->
+  <section class="sec" id="prompts">
+    <header class="sec__head">
+      <span class="sec__no">04 / PROMPTS</span>
+      <h2>Reproduce it<br>with any model</h2>
+      <p>The kit includes the prompt pack used to specify these plates — an isometric projection system prompt plus one prompt per plate with exact part lists, exploded travel and dimension rules.</p>
+    </header>
+    <div class="prompt-duo">
+      <a href="https://larbqor.gumroad.com/l/mechanism-isometric-svg-kit" target="_blank" rel="noopener">
+        <b>00 — Isometric SVG System</b>
+        <span>Projection matrix, 30° axis convention, layer ordering, face shading model, hairline rules, callout grammar and dimension line specification.</span>
+        <i>INCLUDED IN THE FULL KIT ↗</i>
+      </a>
+      <a href="https://larbqor.gumroad.com/l/mechanism-isometric-svg-kit" target="_blank" rel="noopener">
+        <b>01 – 05 — Plate Prompts</b>
+        <span>Part-by-part build sheets for the watch movement, prime lens, mechanical switch, turntable drive unit and AI server blade package.</span>
+        <i>INCLUDED IN THE FULL KIT ↗</i>
+      </a>
+    </div>
+  </section>
+</main>
+
+<footer class="hub-foot">
+  <span>MECHANISM® v1.0 — Isometric Exploded View Kit</span>
+  <span><a href="README.md">README</a> · <a href="LICENSE.md">LICENSE</a> · <a href="https://larbqor.gumroad.com/l/mechanism-isometric-svg-kit" target="_blank" rel="noopener">PROMPTS</a></span>
+  <span>Drafting Vellum · Blueprint · Obsidian CAD</span>
+</footer>
+
+<script src="assets/mechanism-engine.js"></script>
+<script src="assets/data/01-mechanical-watch.js"></script>
+<script src="assets/data/02-camera-lens.js"></script>
+<script src="assets/data/03-mechanical-switch.js"></script>
+<script src="assets/data/04-audio-turntable.js"></script>
+<script src="assets/data/05-server-blade.js"></script>
+<script>
+  (function () {
+    window.__mechInst = Mech.mount(document, '01', { factor: 0.52, apiHost: document.body });
+    var thumbs = document.querySelectorAll('svg[data-thumb]');
+    for (var i = 0; i < thumbs.length; i++) {
+      var el = thumbs[i];
+      Mech.thumb(el, el.getAttribute('data-thumb'), {
+        factor: parseFloat(el.getAttribute('data-factor') || '0.62'),
+        theme: el.getAttribute('data-theme-thumb') || 'vellum'
+      });
+    }
+  })();
+</script>
+<!-- ================= LIVE-DEMO BADGE (GitHub Pages deploy copy only — not in the Gumroad ZIP) ================= -->
+<a id="demo-badge" class="demo-badge" href="https://larbqor.gumroad.com/l/mechanism-isometric-svg-kit" target="_blank" rel="noopener" aria-label="LIVE DEMO · Full kit on Gumroad — $14 launch (opens in a new tab)">
+  <i class="db-sq" aria-hidden="true"></i><span class="db-k">LIVE DEMO</span><span class="db-sep" aria-hidden="true">·</span><span class="db-t">FULL KIT ON GUMROAD — $14 LAUNCH</span><span class="db-arr" aria-hidden="true">↗</span>
+</a>
+</body>
+</html>

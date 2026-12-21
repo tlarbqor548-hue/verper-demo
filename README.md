@@ -26,3 +26,4 @@ Not licensed for redistribution of the source files. See the licence inside the 
 | `/kord-hardware-homepage/` | KORD — Swiss-industrial hardware & audio homepage template (Canvas 2D oscilloscope & EQ) | https://larbqor.gumroad.com/l/kord-hardware-homepage |
 | `/refract-optical-studio/` | REFRACT — Optical Glass & Shader Studio (browser WebGL tool: 4 glass layers, 12 presets, PNG / WebM / embed export) | https://larbqor.gumroad.com/l/refract-optical-studio |
 | `/axon-isometric-archive/` | AXON — Isometric Architecture & Hyper-Metric Spatial Archive (orthographic Three.js diorama, 4 view modes, live 3D→2D SVG dimensions) | https://larbqor.gumroad.com/l/axon-isometric-archive |
+| `/mechanism-isometric-svg-kit/` | MECHANISM — Interactive Isometric Exploded-View SVG Kit (5 drafting plates, 48 parts, 30° orthographic explode engine, 3 skins, SVG export) | https://larbqor.gumroad.com/l/mechanism-isometric-svg-kit |

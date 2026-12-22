@@ -1,0 +1,28 @@
+/* MOCKSTAGE — locally bundled SIL Open Font License typefaces.
+   Bricolage Grotesque (display), Schibsted Grotesk (text), Spline Sans Mono (technical mono).
+   No external font CDNs — everything is served from this folder. */
+
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-style: normal;
+  font-weight: 200 800;
+  font-stretch: 75% 100%;
+  font-display: block;
+  src: url("./fonts/bricolage-grotesque-var.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Schibsted Grotesk";
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: block;
+  src: url("./fonts/schibsted-grotesk-var.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Spline Sans Mono";
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: block;
+  src: url("./fonts/spline-sans-mono-var.woff2") format("woff2");
+}

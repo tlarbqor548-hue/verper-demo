@@ -1,0 +1,38 @@
+MOCKSTAGE — Isometric 3D Mockup Studio
+License (v1.0)
+==================================================
+
+Copyright (c) 2026 Larbqor. All rights reserved.
+
+WHAT YOU MAY DO
+---------------
+- Use MOCKSTAGE for personal projects.
+- Use MOCKSTAGE for commercial projects, including client work and
+  paid deliverables. The mockup PNGs you render and export with
+  MOCKSTAGE (HD / 4K / 6K, opaque or transparent) are yours: sell
+  them, publish them, and hand them to clients without restriction.
+- Modify the files for your own use, and install the studio on the
+  computers used by one person (the buyer).
+
+WHAT YOU MAY NOT DO
+-------------------
+- Resell, sublicense, rent, share, publish, or otherwise redistribute
+  MOCKSTAGE or its source files (in whole or in part), whether
+  modified or not, free or paid.
+- Bundle MOCKSTAGE or its source files into another product, template
+  pack, course, or asset marketplace listing.
+- Claim authorship of the MOCKSTAGE studio itself.
+
+THIRD-PARTY COMPONENTS
+----------------------
+The bundled typefaces (Bricolage Grotesque, Schibsted Grotesk, Spline
+Sans Mono) are licensed separately under the SIL Open Font License 1.1.
+See assets/fonts/FONT-LICENSES.txt.
+
+NO WARRANTY
+-----------
+MOCKSTAGE is provided "as is", without warranty of any kind, express
+or implied. In no event shall the author be liable for any claim,
+damages, or other liability arising from the use of the software.
+
+This license applies to the MOCKSTAGE studio and its source files.

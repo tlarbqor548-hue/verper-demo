@@ -1,0 +1,17 @@
+MOCKSTAGE — bundled typefaces (self-hosted, no external requests)
+
+1. Bricolage Grotesque  — display
+   Designer: Mathieu Triay · SIL Open Font License 1.1
+   Source: https://fonts.google.com/specimen/Bricolage+Grotesque  (variable, wght 200–800, wdth 75–100)
+
+2. Schibsted Grotesk    — interface text
+   Designer: Schibsted / Playtype · SIL Open Font License 1.1
+   Source: https://fonts.google.com/specimen/Schibsted+Grotesk   (variable, wght 400–900)
+
+3. Spline Sans Mono     — technical mono
+   Designer: Eben Sorkin (Mirko Velimirović) · SIL Open Font License 1.1
+   Source: https://fonts.google.com/specimen/Spline+Sans+Mono    (variable, wght 300–700)
+
+All three are latin-subset woff2 builds downloaded from the Google Fonts CDN and bundled locally
+under assets/fonts/. SIL OFL 1.1 permits bundling and redistribution with software — see
+https://openfontlicense.org for the full licence text.

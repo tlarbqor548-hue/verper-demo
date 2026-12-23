@@ -656,3 +656,120 @@ input[type=color]::-webkit-color-swatch { border: 0; border-radius: 0; }
 @keyframes dsPulse { 0% { opacity: 1; } 50% { opacity: .25; } 100% { opacity: 1; } }
 .mode-note-tight { margin-top: 5px; }
 
+
+/* ══════════════════════════════════════════════════════════════════════
+   DEMO-ONLY · Spec Sheet purchase CTA  (data-demo-cta="true")
+   Injected in this live-demo build only — NOT part of the paid kit.
+   Spec-sheet / receipt typography: square corners, 1px hairline, no pills,
+   no gradients. Desktop: fixed stage bottom-right panel (208px).
+   ≤960px: full-width bottom strip, 2 compact rows.
+   ══════════════════════════════════════════════════════════════════════ */
+.spec-cta {
+  position: absolute;
+  right: 24px;
+  bottom: 44px;
+  width: 208px;
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  background: rgba(7, 7, 9, .86);
+  border: 1px solid #26262b;
+  border-radius: 0;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  font-family: var(--f-mono);
+  font-size: 10px;
+  line-height: 1.2;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: #f2f2ee;
+}
+.spec-cta .sc-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 8px 10px;
+  border-bottom: 1px solid #26262b;
+}
+.spec-cta .sc-k { color: #8a8a92; font-size: 10px; letter-spacing: .1em; white-space: nowrap; }
+.spec-cta .sc-v { color: #f2f2ee; font-size: 10px; letter-spacing: .1em; white-space: nowrap; text-align: right; font-variant-numeric: tabular-nums; }
+.spec-cta .sc-now { color: #f2f2ee; font-weight: 700; }
+.spec-cta .sc-was { margin-left: 6px; color: #8a8a92; text-decoration: line-through; text-decoration-thickness: 1px; }
+.spec-cta .sc-btn {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 10px 8px;
+  background: #f2f2ee;
+  color: #070709;
+  border: 0;
+  border-radius: 0;
+  font-family: inherit;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  text-align: center;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background .12s;
+}
+.spec-cta .sc-btn:hover { background: #ffffff; color: #070709; }
+.spec-cta .sc-btn:focus-visible { outline: 1px solid #f2f2ee; outline-offset: 2px; }
+
+@media (max-width: 960px) {
+  /* CTA → full-width bottom strip, 2 rows:
+     row 1 · STUDIO V1.3 · 32 FILES | LICENSE COMMERCIAL
+     row 2 · PRICE $19 $29          | GET THE STUDIO ↗            */
+  .spec-cta {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: auto;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-left: 0;
+    border-right: 0;
+    border-bottom: 0;
+    z-index: 14;
+  }
+  .spec-cta .sc-row { padding: 7px 10px; }
+  .spec-cta .sc-row-h:first-child { border-right: 1px solid #26262b; }
+  .spec-cta .sc-row-price { border-bottom: 0; border-right: 1px solid #26262b; }
+  .spec-cta .sc-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 34px;
+    padding: 0 8px;
+  }
+  /* lift stage controls / caption / toast clear of the 62px strip */
+  .stage-tools { bottom: 72px; }
+  .stage-foot { bottom: 78px; }
+  .toast { bottom: 78px; }
+
+  /* direction tabs B · C: no horizontal clipping on narrow phones */
+  .dirs { width: 100%; min-width: 0; }
+  .dir { min-width: 0; padding-left: 6px; padding-right: 6px; column-gap: 5px; grid-template-columns: auto minmax(0, 1fr); }
+  .dir-t {
+    min-width: 0;
+    font-size: clamp(9px, 2.55vw, 10.5px);
+    line-height: 1.12;
+    white-space: normal;
+    overflow-wrap: normal;
+  }
+}
+
+@media (max-width: 380px) {
+  .dir { padding-left: 4px; padding-right: 4px; }
+  .spec-cta .sc-row { padding: 6px 7px; gap: 5px; }
+  .spec-cta .sc-k, .spec-cta .sc-v, .spec-cta .sc-btn { font-size: 9px; letter-spacing: .06em; }
+  .spec-cta .sc-was { margin-left: 4px; }
+  .spec-cta .sc-btn { padding: 0 6px; }
+}

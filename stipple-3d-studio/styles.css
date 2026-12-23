@@ -727,6 +727,7 @@ input[type=color]::-webkit-color-swatch { border: 0; border-radius: 0; }
   /* CTA → full-width bottom strip, 2 rows:
      row 1 · STUDIO V1.3 · 32 FILES | LICENSE COMMERCIAL
      row 2 · PRICE $19 $29          | GET THE STUDIO ↗            */
+  :root { --sc-strip-h: 72px; }   /* row 1 ≈27px + row 2 = 44px touch target (button) → 72px */
   .spec-cta {
     left: 0;
     right: 0;
@@ -737,7 +738,8 @@ input[type=color]::-webkit-color-swatch { border: 0; border-radius: 0; }
     border-left: 0;
     border-right: 0;
     border-bottom: 0;
-    z-index: 14;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    z-index: 40;   /* above canvas, HUD, tools (6), drop overlay (20) and toast (30) */
   }
   .spec-cta .sc-row { padding: 7px 10px; }
   .spec-cta .sc-row-h:first-child { border-right: 1px solid #26262b; }
@@ -746,13 +748,14 @@ input[type=color]::-webkit-color-swatch { border: 0; border-radius: 0; }
     display: flex;
     align-items: center;
     justify-content: center;
-    min-height: 34px;
+    min-height: 44px;   /* 44px minimum touch target */
     padding: 0 8px;
+    touch-action: manipulation;
   }
-  /* lift stage controls / caption / toast clear of the 62px strip */
-  .stage-tools { bottom: 72px; }
-  .stage-foot { bottom: 78px; }
-  .toast { bottom: 78px; }
+  /* lift stage controls / caption / toast clear of the 72px strip (+ iOS home-indicator inset) */
+  .stage-tools { bottom: calc(var(--sc-strip-h) + 10px + env(safe-area-inset-bottom, 0px)); }
+  .stage-foot { bottom: calc(var(--sc-strip-h) + 18px + env(safe-area-inset-bottom, 0px)); }
+  .toast { bottom: calc(var(--sc-strip-h) + 18px + env(safe-area-inset-bottom, 0px)); }
 
   /* direction tabs B · C: no horizontal clipping on narrow phones */
   .dirs { width: 100%; min-width: 0; }

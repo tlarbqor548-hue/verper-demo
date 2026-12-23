@@ -35,7 +35,7 @@
   /* ── art directions ─────────────────────────────────────────────────── */
   const DIRECTIONS = {
     obsidian: {
-      no: 'A', name: 'Obsidian Dust', eyebrow: 'DIRECTION A — OBSIDIAN · MICRO-DUST',
+      no: 'A', name: 'Obsidian Dust', eyebrow: 'DIRECTION A — OBSIDIAN DUST',
       defaults: {
         sample: 'cloud', shape: 'dust', mode: 'surface', density: 92, size: 0.55, drift: 0.42, scatter: 0.02,
         material: 'obsidian', colorMode: 'ramp', palette: 'obsidian', light: 'rim',

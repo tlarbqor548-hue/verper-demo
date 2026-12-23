@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="googlebot" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>STIPPLE 프리미엄 프리셋 팩 v1.0 — 12종 검수 시트</title>
+<style>
+  :root {
+    --bg: #0b0b0c; --panel: #121214; --line: rgba(255,255,255,.14); --line-2: rgba(255,255,255,.07);
+    --txt: #ecebe6; --dim: #9a9993; --accent: #e7c27a;
+    --mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, -apple-system, sans-serif;
+    --serif: "Fraunces", Georgia, "Times New Roman", serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--txt); }
+  body { font-family: var(--sans); line-height: 1.55; -webkit-font-smoothing: antialiased; }
+  .wrap { width: min(1280px, 100% - 48px); margin: 0 auto; }
+  header.top { padding: 40px 0 24px; border-bottom: 1px solid var(--line); }
+  .eyebrow { font-family: var(--mono); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--dim); }
+  h1 { margin: 10px 0 8px; font-size: clamp(24px, 3.4vw, 40px); font-weight: 600; letter-spacing: -.02em; line-height: 1.18; }
+  h1 .en, .en { font-family: var(--serif); font-weight: 400; font-style: italic; color: var(--dim); }
+  .lede { margin: 0; color: var(--dim); font-size: 14px; max-width: 72ch; }
+  .notice { display: inline-flex; gap: 8px; align-items: center; margin-top: 14px; padding: 5px 10px; border: 1px solid var(--line); font-family: var(--mono); font-size: 11px; color: var(--dim); }
+
+  .sheet { margin: 28px 0 8px; }
+  .sheet-btn { display: block; width: 100%; padding: 0; border: 1px solid var(--line); background: var(--panel); cursor: zoom-in; position: relative; overflow: hidden; }
+  .sheet-btn img { display: block; width: 100%; height: auto; }
+  .sheet-btn::after { content: "클릭해 확대"; position: absolute; right: 12px; bottom: 12px; padding: 5px 9px; background: rgba(11,11,12,.82); border: 1px solid var(--line); font-family: var(--mono); font-size: 11px; color: var(--txt); }
+  .sheet-cap { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 8px; font-family: var(--mono); font-size: 11px; color: var(--dim); }
+
+  .dir { margin: 36px 0 0; }
+  .dir-head { display: flex; align-items: baseline; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+  .dir-badge { font-family: var(--mono); font-size: 12px; color: var(--accent); border: 1px solid var(--line); padding: 2px 7px; }
+  .dir-head h2 { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -.01em; }
+  .dir-count { margin-left: auto; font-family: var(--mono); font-size: 11px; color: var(--dim); }
+  .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 16px; }
+  .tile { display: flex; flex-direction: column; padding: 0; border: 1px solid var(--line); background: var(--panel); color: inherit; text-align: left; cursor: zoom-in; font: inherit; transition: border-color .15s ease; }
+  .tile:hover, .tile:focus-visible { border-color: var(--accent); outline: none; }
+  .tile-img { display: block; background: #000; aspect-ratio: 4 / 3; overflow: hidden; }
+  .tile-img img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .tile-meta { display: flex; flex-direction: column; gap: 2px; padding: 10px 11px 12px; }
+  .tile-no { font-family: var(--mono); font-size: 11px; color: var(--accent); letter-spacing: .06em; }
+  .tile-name { font-size: 13px; font-weight: 600; line-height: 1.35; }
+  .tile-name .en { display: block; font-size: 12px; color: var(--dim); }
+  .tile-use { margin-top: 4px; font-size: 11px; color: var(--dim); line-height: 1.45; }
+
+  footer { margin-top: 44px; padding: 22px 0 40px; border-top: 1px solid var(--line); font-family: var(--mono); font-size: 11px; color: var(--dim); display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+
+  /* lightbox */
+  .lb { position: fixed; inset: 0; z-index: 50; display: none; background: rgba(6,6,7,.96); }
+  .lb.open { display: flex; flex-direction: column; }
+  .lb-bar { display: flex; align-items: center; gap: 12px; padding: 12px 18px; border-bottom: 1px solid var(--line); font-family: var(--mono); font-size: 12px; color: var(--dim); }
+  .lb-count { color: var(--accent); }
+  .lb-close { margin-left: auto; padding: 4px 10px; background: transparent; border: 1px solid var(--line); color: var(--txt); font-family: var(--mono); font-size: 12px; cursor: pointer; }
+  .lb-close:hover { border-color: var(--accent); }
+  .lb-stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 18px; position: relative; }
+  .lb-stage img { max-width: 100%; max-height: 100%; object-fit: contain; border: 1px solid var(--line); background: #000; }
+  .lb-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 42px; height: 42px; border: 1px solid var(--line); background: rgba(11,11,12,.8); color: var(--txt); font-size: 20px; line-height: 1; cursor: pointer; }
+  .lb-nav:hover { border-color: var(--accent); }
+  .lb-prev { left: 14px; } .lb-next { right: 14px; }
+  .lb-cap { padding: 10px 18px 16px; border-top: 1px solid var(--line); font-size: 13px; }
+  .lb-cap .sub { display: block; margin-top: 2px; font-size: 12px; color: var(--dim); }
+
+  @media (max-width: 980px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) {
+    .wrap { width: calc(100% - 28px); }
+    header.top { padding-top: 26px; }
+    .grid { grid-template-columns: 1fr; gap: 12px; }
+    .tile-img { aspect-ratio: 16 / 9; }
+    .lb-nav { width: 36px; height: 36px; }
+    .lb-prev { left: 6px; } .lb-next { right: 6px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="eyebrow">STIPPLE — 검수용 페이지 · Preset Review</div>
+    <h1>프리미엄 프리셋 팩 v1.0 <span class="en">Premium Preset Pack — 12 Presets</span></h1>
+    <p class="lede">STIPPLE Pro 한국어판 v1.3 위에 얹어 쓰는 추가 룩 12종입니다. 방향 A · 흑요석 더스트 / B · 실험실 알라바스터 / C · 트와일라잇 시그널 각 4종. 이미지를 누르면 크게 볼 수 있고, 확대 화면에서는 ← → 키로 이동합니다.</p>
+    <span class="notice">noindex · 검색 노출 없음</span>
+  </header>
+
+  <section class="sheet" aria-label="콘택트 시트">
+    <button class="sheet-btn" type="button" data-open="0" aria-label="12종 콘택트 시트 확대 보기">
+      <img src="preset-sheet-12.png" alt="STIPPLE 프리미엄 프리셋 12종 콘택트 시트" decoding="async">
+    </button>
+    <div class="sheet-cap"><span>preset-sheet-12.png · 12종 한눈에 보기</span><span>A-01 ~ C-04 · 클릭해 확대</span></div>
+  </section>
+
+  <section class="dir" id="dir-obsidian">
+    <header class="dir-head">
+      <span class="dir-badge">A</span>
+      <h2>흑요석 더스트 <span class="en">Obsidian Dust</span></h2>
+      <span class="dir-count">4종</span>
+    </header>
+    <div class="grid">
+      <button class="tile" type="button" data-open="1" aria-label="A-01 미드나잇 크롬 확대 보기">
+        <span class="tile-img"><img src="previews/A-01-midnight-chrome.png" alt="A-01 미드나잇 크롬 미리보기" loading="lazy" decoding="async"></span>
+        <span class="tile-meta">
+          <span class="tile-no">A-01</span>
+          <span class="tile-name">미드나잇 크롬<span class="en">Midnight Chrome</span></span>
+          <span class="tile-use">시네마틱 포스터 · 웹 히어로 (16:9)</span>
+        </span>
+      </button>
+      <button class="tile" type="button" data-open="2" aria-label="A-02 파운드리 모놀리스 확대 보기">
+        <span class="tile-img"><img src="previews/A-02-foundry-monolith.png" alt="A-02 파운드리 모놀리스 미리보기" loading="lazy" decoding="async"></span>
+        <span class="tile-meta">
+          <span class="tile-no">A-02</span>
+          <span class="tile-name">파운드리 모놀리스<span class="en">Foundry Monolith</span></span>
+          <span class="tile-use">산업풍 포스터 · 1:1 커버</span>
+        </span>
+      </button>
+      <button class="tile" type="button" data-open="3" aria-label="A-03 옵시디언 녹턴 확대 보기">
+        <span class="tile-img"><img src="previews/A-03-obsidian-nocturne.png" alt="A-03 옵시디언 녹턴 미리보기" loading="lazy" decoding="async"></span>
+        <span class="tile-meta">
+          <span class="tile-no">A-03</span>
+          <span class="tile-name">옵시디언 녹턴<span class="en">Obsidian Nocturne</span></span>
+          <span class="tile-use">앨범 커버 · 다크 포트폴리오</span>
+        </span>
+      </button>
+      <button class="tile" type="button" data-open="4" aria-label="A-04 더스트 시네마 9:16 확대 보기">
+        <span class="tile-img"><img src="previews/A-04-dust-cinema-916.png" alt="A-04 더스트 시네마 9:16 미리보기" loading="lazy" decoding="async"></span>
+        <span class="tile-meta">
+          <span class="tile-no">A-04</span>
+          <span class="tile-name">더스트 시네마 9:16<span class="en">Dust Cinema 9:16</span></span>
+          <span class="tile-use">세로형 포스터 · 스토리 커버 (9:16)</span>
+        </span>
+      </button>
+    </div>
+  </section>
+  <section class="dir" id="dir-alabaster">
+    <header class="dir-head">
+      <span class="dir-badge">B</span>
+      <h2>실험실 알라바스터 <span class="en">Laboratory Alabaster</span></h2>
+      <span class="dir-count">4종</span>
+    </header>
+    <div class="grid">
+      <button class="tile" type="button" data-open="5" aria-label="B-01 에디토리얼 스파인 확대 보기">
+        <span class="tile-img"><img src="previews/B-01-editorial-spine.png" alt="B-01 에디토리얼 스파인 미리보기" loading="lazy" decoding="async"></span>
+        <span class="tile-meta">
+          <span class="tile-no">B-01</span>
+          <span class="tile-name">에디토리얼 스파인<span class="en">Editorial Spine</span></span>
+          <span class="tile-use">에디토리얼 웹 히어로 · 매거진 (16:9)</span>
+        </span>
+      </button>
+      <button class="tile" type="button" data-open="6" aria-label="B-02 아카이브 스터디 확대 보기">
+        <span class="tile-img"><img src="previews/B-02-archive-study.png" alt="B-02 아카이브 스터디 미리보기" loading="lazy" decoding="async"></span>
+        <span class="tile-meta">
+          <span class="tile-no">B-02</span>
+          <span class="tile-name">아카이브 스터디<span class="en">Archive Study</span></span>
+          <span class="tile-use">아카이브 커버 · 인쇄 도판 (1:1)</span>
+        </span>
+      </button>
+      <button class="tile" type="button" data-open="7" aria-label="B-03 블루프린트 포리오 확대 보기">
+        <span class="tile-img"><img src="previews/B-03-blueprint-folio.png" alt="B-03 블루프린트 포리오 미리보기" loading="lazy" decoding="async"></span>
+        <span class="tile-meta">
+          <span class="tile-no">B-03</span>
+          <span class="tile-name">블루프린트 포리오<span class="en">Blueprint Folio</span></span>
+          <span class="tile-use">편집 디자인 도판 · 웹 배너 (16:9)</span>
+        </span>
+      </button>
+      <button class="tile" type="button" data-open="8" aria-label="B-04 알라바스터 더스트 9:16 확대 보기">
+        <span class="tile-img"><img src="previews/B-04-alabaster-dust-916.png" alt="B-04 알라바스터 더스트 9:16 미리보기" loading="lazy" decoding="async"></span>
+        <span class="tile-meta">
+          <span class="tile-no">B-04</span>
+          <span class="tile-name">알라바스터 더스트 9:16<span class="en">Alabaster Dust 9:16</span></span>
+          <span class="tile-use">인쇄 표지 · 세로형 편집면 (9:16)</span>
+        </span>
+      </button>
+    </div>
+  </section>
+  <section class="dir" id="dir-twilight">
+    <header class="dir-head">
+      <span class="dir-badge">C</span>
+      <h2>트와일라잇 시그널 <span class="en">Twilight Signal</span></h2>
+      <span class="dir-count">4종</span>
+    </header>
+    <div class="grid">
+      <button class="tile" type="button" data-open="9" aria-label="C-01 인디고 아케이드 확대 보기">
+        <span class="tile-img"><img src="previews/C-01-indigo-arcade.png" alt="C-01 인디고 아케이드 미리보기" loading="lazy" decoding="async"></span>
+        <span class="tile-meta">
+          <span class="tile-no">C-01</span>
+          <span class="tile-name">인디고 아케이드<span class="en">Indigo Arcade</span></span>
+          <span class="tile-use">웹 히어로 (16:9) · 360° 루프 영상</span>
+        </span>
+      </button>
+      <button class="tile" type="button" data-open="10" aria-label="C-02 앰버 시그널 확대 보기">
+        <span class="tile-img"><img src="previews/C-02-amber-signal.png" alt="C-02 앰버 시그널 미리보기" loading="lazy" decoding="async"></span>
+        <span class="tile-meta">
+          <span class="tile-no">C-02</span>
+          <span class="tile-name">앰버 시그널<span class="en">Amber Signal</span></span>
+          <span class="tile-use">프로모 타일 (1:1) · 호흡 모션 루프</span>
+        </span>
+      </button>
+      <button class="tile" type="button" data-open="11" aria-label="C-03 네온 래티스 확대 보기">
+        <span class="tile-img"><img src="previews/C-03-neon-lattice.png" alt="C-03 네온 래티스 미리보기" loading="lazy" decoding="async"></span>
+        <span class="tile-meta">
+          <span class="tile-no">C-03</span>
+          <span class="tile-name">네온 래티스<span class="en">Neon Lattice</span></span>
+          <span class="tile-use">웹 카드 · SNS 정사각 타일 (1:1)</span>
+        </span>
+      </button>
+      <button class="tile" type="button" data-open="12" aria-label="C-04 시그널 블룸 9:16 확대 보기">
+        <span class="tile-img"><img src="previews/C-04-signal-bloom-916.png" alt="C-04 시그널 블룸 9:16 미리보기" loading="lazy" decoding="async"></span>
+        <span class="tile-meta">
+          <span class="tile-no">C-04</span>
+          <span class="tile-name">시그널 블룸 9:16<span class="en">Signal Bloom 9:16</span></span>
+          <span class="tile-use">모바일 웹 히어로 · 스토리 루프 (9:16)</span>
+        </span>
+      </button>
+    </div>
+  </section>
+
+  <footer>
+    <span>STIPPLE Premium Preset Pack v1.0 · 검수용</span>
+    <span>noindex, nofollow · 외부 링크 없음</span>
+  </footer>
+</div>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="확대 보기">
+  <div class="lb-bar"><span class="lb-count" id="lbCount">1 / 13</span><span id="lbHead"></span><button class="lb-close" type="button" id="lbClose">닫기 ✕</button></div>
+  <div class="lb-stage">
+    <button class="lb-nav lb-prev" type="button" id="lbPrev" aria-label="이전">‹</button>
+    <img id="lbImg" src="" alt="">
+    <button class="lb-nav lb-next" type="button" id="lbNext" aria-label="다음">›</button>
+  </div>
+  <div class="lb-cap"><strong id="lbTitle"></strong><span class="sub" id="lbSub"></span></div>
+</div>
+
+<script>
+(function () {
+  var ITEMS = [{"file": "preset-sheet-12.png", "title": "12종 한눈에 보기 — 콘택트 시트", "sub": "2400 × 1826 · 방향 A / B / C 각 4종", "no": "SHEET", "use": ""}, {"file": "previews/A-01-midnight-chrome.png", "title": "A-01 · 미드나잇 크롬 <span class=\"en\">Midnight Chrome</span>", "sub": "A · 흑요석 더스트 — 시네마틱 포스터 · 웹 히어로 (16:9)", "no": "A-01", "use": "시네마틱 포스터 · 웹 히어로 (16:9)"}, {"file": "previews/A-02-foundry-monolith.png", "title": "A-02 · 파운드리 모놀리스 <span class=\"en\">Foundry Monolith</span>", "sub": "A · 흑요석 더스트 — 산업풍 포스터 · 1:1 커버", "no": "A-02", "use": "산업풍 포스터 · 1:1 커버"}, {"file": "previews/A-03-obsidian-nocturne.png", "title": "A-03 · 옵시디언 녹턴 <span class=\"en\">Obsidian Nocturne</span>", "sub": "A · 흑요석 더스트 — 앨범 커버 · 다크 포트폴리오", "no": "A-03", "use": "앨범 커버 · 다크 포트폴리오"}, {"file": "previews/A-04-dust-cinema-916.png", "title": "A-04 · 더스트 시네마 9:16 <span class=\"en\">Dust Cinema 9:16</span>", "sub": "A · 흑요석 더스트 — 세로형 포스터 · 스토리 커버 (9:16)", "no": "A-04", "use": "세로형 포스터 · 스토리 커버 (9:16)"}, {"file": "previews/B-01-editorial-spine.png", "title": "B-01 · 에디토리얼 스파인 <span class=\"en\">Editorial Spine</span>", "sub": "B · 실험실 알라바스터 — 에디토리얼 웹 히어로 · 매거진 (16:9)", "no": "B-01", "use": "에디토리얼 웹 히어로 · 매거진 (16:9)"}, {"file": "previews/B-02-archive-study.png", "title": "B-02 · 아카이브 스터디 <span class=\"en\">Archive Study</span>", "sub": "B · 실험실 알라바스터 — 아카이브 커버 · 인쇄 도판 (1:1)", "no": "B-02", "use": "아카이브 커버 · 인쇄 도판 (1:1)"}, {"file": "previews/B-03-blueprint-folio.png", "title": "B-03 · 블루프린트 포리오 <span class=\"en\">Blueprint Folio</span>", "sub": "B · 실험실 알라바스터 — 편집 디자인 도판 · 웹 배너 (16:9)", "no": "B-03", "use": "편집 디자인 도판 · 웹 배너 (16:9)"}, {"file": "previews/B-04-alabaster-dust-916.png", "title": "B-04 · 알라바스터 더스트 9:16 <span class=\"en\">Alabaster Dust 9:16</span>", "sub": "B · 실험실 알라바스터 — 인쇄 표지 · 세로형 편집면 (9:16)", "no": "B-04", "use": "인쇄 표지 · 세로형 편집면 (9:16)"}, {"file": "previews/C-01-indigo-arcade.png", "title": "C-01 · 인디고 아케이드 <span class=\"en\">Indigo Arcade</span>", "sub": "C · 트와일라잇 시그널 — 웹 히어로 (16:9) · 360° 루프 영상", "no": "C-01", "use": "웹 히어로 (16:9) · 360° 루프 영상"}, {"file": "previews/C-02-amber-signal.png", "title": "C-02 · 앰버 시그널 <span class=\"en\">Amber Signal</span>", "sub": "C · 트와일라잇 시그널 — 프로모 타일 (1:1) · 호흡 모션 루프", "no": "C-02", "use": "프로모 타일 (1:1) · 호흡 모션 루프"}, {"file": "previews/C-03-neon-lattice.png", "title": "C-03 · 네온 래티스 <span class=\"en\">Neon Lattice</span>", "sub": "C · 트와일라잇 시그널 — 웹 카드 · SNS 정사각 타일 (1:1)", "no": "C-03", "use": "웹 카드 · SNS 정사각 타일 (1:1)"}, {"file": "previews/C-04-signal-bloom-916.png", "title": "C-04 · 시그널 블룸 9:16 <span class=\"en\">Signal Bloom 9:16</span>", "sub": "C · 트와일라잇 시그널 — 모바일 웹 히어로 · 스토리 루프 (9:16)", "no": "C-04", "use": "모바일 웹 히어로 · 스토리 루프 (9:16)"}];
+  var lb = document.getElementById('lb'), img = document.getElementById('lbImg');
+  var cur = 0, lastFocus = null;
+  function render(i) {
+    cur = (i + ITEMS.length) % ITEMS.length;
+    var it = ITEMS[cur];
+    img.src = it.file; img.alt = it.title.replace(/<[^>]+>/g, '');
+    document.getElementById('lbCount').textContent = (cur + 1) + ' / ' + ITEMS.length;
+    document.getElementById('lbHead').textContent = it.no;
+    document.getElementById('lbTitle').innerHTML = it.title;
+    document.getElementById('lbSub').textContent = it.sub;
+  }
+  function open(i) { lastFocus = document.activeElement; render(i); lb.classList.add('open'); document.body.style.overflow = 'hidden'; document.getElementById('lbClose').focus(); }
+  function close() { lb.classList.remove('open'); document.body.style.overflow = ''; img.src = ''; if (lastFocus && lastFocus.focus) lastFocus.focus(); }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-open]'), function (b) {
+    b.addEventListener('click', function () { open(parseInt(b.getAttribute('data-open'), 10) || 0); });
+  });
+  document.getElementById('lbClose').addEventListener('click', close);
+  document.getElementById('lbPrev').addEventListener('click', function () { render(cur - 1); });
+  document.getElementById('lbNext').addEventListener('click', function () { render(cur + 1); });
+  lb.addEventListener('click', function (e) { if (e.target === lb || e.target.classList.contains('lb-stage')) close(); });
+  document.addEventListener('keydown', function (e) {
+    if (!lb.classList.contains('open')) return;
+    if (e.key === 'Escape') close();
+    else if (e.key === 'ArrowLeft') render(cur - 1);
+    else if (e.key === 'ArrowRight') render(cur + 1);
+  });
+})();
+</script>
+</body>
+</html>

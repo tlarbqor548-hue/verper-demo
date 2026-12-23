@@ -263,6 +263,17 @@ Filenames are derived from the source, e.g. `stipple-cloud-14086dots.glb`, `stip
 
 ---
 
+## Tested (v1.2.3, headless Chromium / SwiftShader — Dec 2026)
+
+- **Deployed preview load 1440×900 (`/stipple-3d-studio-v12/`):** HTTP 200 · title `STIPPLE — Dot & Particle 3D Studio · v1.2.3` · badge `V1.2.3` · **84,515 dots** · Flow ON · clump 0.66 (124,460 sample attempts) · wellAmt 0.78 · grain / `aGrain` present · **0 console errors, 0 page errors, 0 failed requests, 0 external network requests** (24 local requests), 0 horizontal overflow. Live `index.html / engine.js / samples.js / app.js / ai3d.js / README.md / styles.css` SHA-256 = local kit. v1.1 (`/stipple-3d-studio/`) untouched: HTTP 200, V1.1, 84,515 dots, 0 errors.
+- **Rounded ObsidianCloud eye (mean-luminance radial profile of the deployed frame, backdrop 42.4):** v1.2.2's hole edge **jumped 51.4 → 56.9 → 62.0 within 20 px** (hard cliff of the angular polygon). v1.2.3 ramps **43.7 (centre) → 44.9 → 46.3 → 47.6 → 49.8 → 51.0 → 52.6 → 53.3 (plateau by r ≈ 100 px)** — a smooth feathered hollow with no step.
+- **Motion (26-frame ping-pong GIF, 14 frames × 0.32 s, fixed camera, parked clock):** frame-to-frame mean abs diff **7.78** (17.3 % pixels changed), blurred silhouette IoU 0.97 per step, 0.76–1.0 across the 4.5 s window. **Motion OFF:** 0.000 mean abs diff over 0.8 s → exact rest shape.
+- **Wells / clump regression:** `Gravity wells` 0 / 1.00 / 0.78 → `uWellAmt` 0 / 1 / 0.78. `Organic clumping` 0 → 84,515 attempts · 0.66 → 124,460 attempts. PLY export header `comment STIPPLE v1.2.3 - Dot & Particle 3D Studio` (84,515 pts, 1,268,115 bytes). Every shape loads with 0 errors (shard 64,862 · sphere 44,667 · cube 36,377 · disk 36,377 · point/dust 84,515 · voxel 7,835 cells).
+- **Image → 2.5D relief honesty test** (clean studio marble bust on black, 864×1160 → engine downsamples to 360×480): as loaded (depth 0.80, cutout OFF, original colours) = 31,930 dots (z −0.32…+0.30) — a dim front-facing relief slab; cutout BLACK BG = 13,233 dots; slider max depth 1.40 → z −0.448…+0.524 while the image plane is 1.5 × 2.0 world units wide. Front view is at best a soft dot portrait; at 45° a tilted card; at 80° a thin ~0.5-unit strip — clearly a thin embossed sheet, **not** a 360° volume. (True 360° needs the AI 3D · 360° Tripo/Meshy route with your own key.)
+- **Previews (v1.2.3):** `downloads/stipple-3d-previews-v1.2.3/` — `preview-01-obsidian-rounded-1440.png`, `preview-02-obsidian-rounded-contrast-1440.png`, `motion-01-obsidian-rounded.gif`, plus the image-relief test set (`test-img-01-source.png`, `test-img-02…07*`, `test-img-08…11*` best-case config, `motion-02-img-relief.gif`, `motion-02b-img-relief-best.gif`). Package: `downloads/STIPPLE-Dot-Particle-3D-Studio-v1.2.3.zip`.
+
+---
+
 ## Tested (v1.2.2, headless Chromium / SwiftShader — Dec 2026)
 
 - **Default load 1440×900 (deployed preview URL):** 0 console errors, 0 page errors, **0 external network requests** (24 local requests), 0 horizontal overflow. Default state: **84,515 dots** · Flow ON (speed 0.28 · amp 0.26 → `uFlowAmp` 0.0884 · turbulence 0.42 → `uFlowFreq` 1.19 · breathing ON · cursor `swirl`) · **clump 0.66** (124,134 sample attempts) · **wellAmt 0.78** · badge `V1.2.2`.

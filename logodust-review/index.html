@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#09090a">
+<title>LOGODUST — 내부 검수용 페이지 (가상 로고 3종 × 3스타일 · 상표 아님)</title>
+<meta name="description" content="LOGODUST 샘플 루프 영상 9편 내부 검수 페이지 — 가상 로고 3종 × 스타일 3종, 1920×1080 · 30fps · 5.00s · H.264. 렌더 평균 58.0초/건.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2309090a'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='%23ece9e2' stroke-width='1.5'/%3E%3Ccircle cx='16' cy='16' r='2' fill='%2386d5f7'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:"Fraunces";src:url("assets/fonts/fraunces-var.woff2") format("woff2");font-weight:300 700;font-style:normal;font-display:swap}
+@font-face{font-family:"Familjen Grotesk";src:url("assets/fonts/familjen-grotesk-var.woff2") format("woff2");font-weight:400 700;font-style:normal;font-display:swap}
+@font-face{font-family:"Geist Mono";src:url("assets/fonts/geist-mono-var.woff2") format("woff2");font-weight:400 600;font-style:normal;font-display:swap}
+:root{
+  --bg:#09090a; --panel:#0f0f11; --panel-2:#141417;
+  --ink:#ece9e2; --muted:#a29f98; --dim:#6f6d67;
+  --line:rgba(236,233,226,.13); --line-strong:rgba(236,233,226,.30);
+  --amber:#d6a95c; --sky:#86d5f7;
+  --serif:"Fraunces","Iowan Old Style","Palatino Linotype",Georgia,serif;
+  --sans:"Familjen Grotesk",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Noto Sans CJK KR","Malgun Gothic","Helvetica Neue",Arial,sans-serif;
+  --mono:"Geist Mono",ui-monospace,"SF Mono","JetBrains Mono",Menlo,Consolas,"Courier New",monospace;
+  --max:1320px; --pad:clamp(18px,4vw,48px);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.6;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.05;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;
+  background:radial-gradient(1200px 620px at 50% -160px,rgba(236,233,226,.075),transparent 70%)}
+a{color:inherit}
+img,video{max-width:100%}
+.wrap{width:min(var(--max),100% - var(--pad)*2);margin-inline:auto}
+.skip{position:absolute;left:-9999px;top:0;background:var(--ink);color:#000;padding:8px 12px;font:600 12px var(--mono);z-index:100}
+.skip:focus{left:12px;top:12px}
+
+/* notice banner */
+.banner{position:relative;z-index:2;background:#17130c;border-bottom:1px solid rgba(214,169,92,.42);color:#ecd9b3;
+  font:600 11.5px/1.5 var(--mono);letter-spacing:.04em;text-align:center;padding:10px var(--pad);display:flex;gap:10px;justify-content:center;align-items:center;flex-wrap:wrap}
+.banner .bdot{width:6px;height:6px;border-radius:50%;background:var(--amber);flex:none;box-shadow:0 0 0 3px rgba(214,169,92,.16)}
+.banner strong{color:#fff0d2;font-weight:700}
+
+/* masthead */
+.mast{padding:clamp(44px,7vw,92px) 0 clamp(30px,4vw,48px);border-bottom:1px solid var(--line)}
+.eyebrow{display:flex;flex-wrap:wrap;gap:6px 18px;font:500 11px/1.4 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+.eyebrow span+span::before{content:"—";margin-right:18px;color:var(--line-strong)}
+.eyebrow .hot{color:var(--amber)}
+h1{margin:22px 0 0;font-family:var(--serif);font-weight:600;font-size:clamp(60px,12.5vw,176px);line-height:.84;letter-spacing:-.025em;color:var(--ink);font-variation-settings:"opsz" 144}
+h1 .thin{color:var(--dim);font-weight:300;letter-spacing:-.015em}
+.dek{margin:clamp(20px,2.6vw,32px) 0 0;max-width:700px;font-size:clamp(15px,1.5vw,19px);line-height:1.7;color:var(--muted);letter-spacing:-.005em}
+.dek em{font-style:normal;color:var(--ink);border-bottom:1px solid var(--line-strong);padding-bottom:1px}
+.dek b{color:var(--ink);font-weight:600}
+.ledger{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin:clamp(32px,4vw,52px) 0 0;border-top:1px solid var(--line-strong)}
+.ledger>div{padding:14px 14px 2px 0;min-width:0}
+.ledger>div+div{padding-left:14px;border-left:1px solid var(--line)}
+.ledger dt{font:500 9.5px/1.3 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin-bottom:6px}
+.ledger dd{margin:0;font:500 12.5px/1.45 var(--mono);color:var(--ink);letter-spacing:-.01em}
+.ledger dd i{font-style:normal;color:var(--dim)}
+
+/* sections */
+main{padding-bottom:20px}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px 24px;flex-wrap:wrap;margin-bottom:18px}
+.sec-head .k{font:500 10.5px/1.3 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+.sec-head .t{font:500 12.5px/1.4 var(--mono);color:var(--muted);letter-spacing:-.01em}
+
+.notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,2.4vw,32px);margin-top:clamp(36px,4.6vw,60px)}
+.note{border-top:1px solid var(--line-strong);padding-top:16px}
+.note.flag{border-top-color:var(--amber)}
+.note .n{display:block;font:500 10.5px/1.3 var(--mono);letter-spacing:.16em;color:var(--dim);margin-bottom:10px}
+.note.flag .n{color:var(--amber)}
+.note h2{margin:0 0 8px;font:600 16.5px/1.45 var(--sans);letter-spacing:-.015em;color:var(--ink)}
+.note p{margin:0 0 8px;font-size:13px;line-height:1.72;color:var(--muted)}
+.note p:last-child{margin-bottom:0}
+.note p b{color:var(--ink);font-weight:600}
+.note code{font:500 11.5px/1.5 var(--mono);color:var(--ink);background:rgba(236,233,226,.07);padding:1px 5px;border:1px solid var(--line)}
+.note .stat{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin:2px 0 10px}
+.note .stat strong{font-family:var(--serif);font-weight:600;font-size:34px;line-height:1;letter-spacing:-.02em;color:var(--ink);white-space:nowrap}
+.note .stat span{font:500 11px var(--mono);color:var(--dim)}
+
+/* timeline */
+.timeline{margin-top:clamp(36px,4.6vw,56px)}
+.tl-scroll{overflow-x:auto;border:1px solid var(--line);background:var(--panel)}
+.tl-bar{display:flex;min-width:880px}
+.tl-seg{padding:14px 14px 15px;border-right:1px solid var(--line);min-width:0;position:relative}
+.tl-seg:last-child{border-right:0}
+.tl-seg::before{content:"";display:block;height:6px;margin-bottom:11px;background:rgba(236,233,226,.16)}
+.tl-seg.disp::before{background:repeating-linear-gradient(135deg,rgba(236,233,226,.55) 0 2px,transparent 2px 6px);background-color:rgba(236,233,226,.05)}
+.tl-seg.peak::before{background:var(--sky);opacity:.8}
+.tl-seg .cap{display:block;font:500 10px/1.3 var(--mono);letter-spacing:.06em;color:var(--dim);margin-bottom:5px}
+.tl-seg .lbl{display:block;font:600 12.5px/1.4 var(--sans);color:var(--ink);letter-spacing:-.01em}
+.tl-seg .sub{display:block;margin-top:2px;font-size:11px;line-height:1.5;color:var(--dim)}
+
+/* style legend */
+.styles{margin-top:clamp(36px,4.6vw,56px)}
+.style-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2vw,28px)}
+.style-item{border-top:2px solid var(--accent);padding-top:14px}
+.style-code{font:500 10px/1.3 var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+.style-item h3{margin:8px 0 6px;font-family:var(--serif);font-weight:600;font-size:clamp(20px,2vw,25px);line-height:1.15;letter-spacing:-.015em;color:var(--ink)}
+.style-item p{margin:0;font-size:12.5px;line-height:1.65;color:var(--muted)}
+
+/* logo sections & cards */
+.logo-sec{margin-top:clamp(52px,6vw,84px);scroll-margin-top:24px}
+.logo-head{display:flex;align-items:flex-start;gap:16px 22px;flex-wrap:wrap;padding-bottom:16px;border-bottom:1px solid var(--line-strong)}
+.logo-idx{font-family:var(--serif);font-weight:600;font-size:clamp(34px,3.4vw,46px);line-height:.9;letter-spacing:-.02em;color:var(--dim);min-width:2ch}
+.logo-meta{flex:1 1 320px;min-width:0}
+.logo-head h2{margin:0;font-family:var(--serif);font-weight:600;font-size:clamp(28px,3.2vw,42px);line-height:1;letter-spacing:-.02em;color:var(--ink)}
+.logo-head h2 .type{font-family:var(--sans);font-weight:500;font-size:.34em;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);vertical-align:middle;margin-left:10px;position:relative;top:-.18em}
+.logo-head p{margin:8px 0 0;font-size:13px;line-height:1.65;color:var(--muted);max-width:820px}
+.logo-count{font:500 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--dim);padding-top:6px;white-space:nowrap}
+
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,1.6vw,22px);margin-top:clamp(14px,1.6vw,22px)}
+.card{position:relative;background:var(--panel);border:1px solid var(--line);padding:16px 16px 16px;display:flex;flex-direction:column;transition:border-color .25s ease,background-color .25s ease;min-width:0}
+.card::before{content:"";position:absolute;top:-1px;left:-1px;width:56px;height:2px;background:var(--accent)}
+.card:hover{border-color:var(--line-strong);background:var(--panel-2)}
+.card:focus-within{border-color:var(--line-strong)}
+.card-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font:500 10px/1.4 var(--mono);letter-spacing:.12em;text-transform:uppercase}
+.card-no{color:var(--ink)}
+.card-no i{font-style:normal;color:var(--dim)}
+.card-tag{color:var(--accent);letter-spacing:.14em}
+.card-title{margin:8px 0 12px;font:600 15.5px/1.4 var(--sans);letter-spacing:-.015em;color:var(--ink)}
+.card-title .sep{color:var(--dim);font-weight:400;margin:0 2px}
+.video-wrap{position:relative;aspect-ratio:16/9;background:#000;border:1px solid var(--line);overflow:hidden}
+.video-wrap video{display:block;width:100%;height:100%;object-fit:cover;background:#000}
+.specs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;margin:12px 0 0}
+.specs>div{min-width:0}
+.specs dt{font:500 9px/1.3 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-bottom:2px}
+.specs dd{margin:0;font:500 11px/1.45 var(--mono);color:var(--ink);letter-spacing:-.01em;word-break:keep-all;overflow-wrap:anywhere}
+.specs dd i{font-style:normal;color:var(--dim);font-size:10px}
+.filmstrip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:12px}
+.filmstrip a{display:block;text-decoration:none;color:var(--dim)}
+.filmstrip img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border:1px solid var(--line);background:#000;transition:border-color .2s}
+.filmstrip a:hover img,.filmstrip a:focus-visible img{border-color:var(--line-strong)}
+.filmstrip span{display:block;margin-top:5px;font:500 9.5px/1.3 var(--mono);letter-spacing:.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.filmstrip b{color:var(--ink);font-weight:600}
+.links{list-style:none;display:flex;flex-wrap:wrap;gap:6px 16px;margin:14px 0 0;padding:12px 0 0;border-top:1px solid var(--line)}
+.links a{font:500 10.5px/1.5 var(--mono);letter-spacing:-.005em;text-decoration:none;color:var(--ink);border-bottom:1px solid var(--line-strong);padding-bottom:1px;transition:color .18s,border-color .18s;white-space:nowrap}
+.links a:hover,.links a:focus-visible{color:var(--accent);border-color:var(--accent)}
+.links .ar{color:var(--dim);margin-left:2px}
+.links a:hover .ar{color:var(--accent)}
+a:focus-visible,video:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+
+footer{margin-top:clamp(56px,6vw,88px);border-top:1px solid var(--line-strong);padding:26px 0 56px}
+.foot{display:flex;justify-content:space-between;gap:12px 28px;flex-wrap:wrap;font:500 11px/1.65 var(--mono);color:var(--dim);letter-spacing:-.005em}
+.foot .warn{color:#d9c193}
+.foot a{color:var(--muted);text-decoration:none;border-bottom:1px solid var(--line)}
+
+@media (max-width:1080px){
+  .ledger{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .ledger>div:nth-child(4){border-left:0;padding-left:0}
+  .ledger>div:nth-child(n+4){border-top:1px solid var(--line);padding-top:14px}
+  .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .notes{grid-template-columns:1fr}
+  .style-grid{grid-template-columns:1fr}
+}
+@media (max-width:720px){
+  .ledger{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ledger>div{border-left:0!important;padding-left:0!important}
+  .ledger>div:nth-child(even){border-left:1px solid var(--line)!important;padding-left:14px!important}
+  .ledger>div:nth-child(n+3){border-top:1px solid var(--line);padding-top:12px}
+  .cards{grid-template-columns:1fr}
+  .logo-idx{font-size:30px}
+  .foot{flex-direction:column}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *{transition:none!important}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#logo-symbol-kora">검수 그리드로 건너뛰기</a>
+
+<div class="banner" role="note">
+  <span class="bdot" aria-hidden="true"></span>
+  <span><strong>LOGODUST — 내부 검수용 페이지 (가상 로고 3종 × 3스타일 · 상표 아님)</strong></span>
+  <span aria-hidden="true">·</span>
+  <span>렌더 평균 58.0초/건</span>
+  <span aria-hidden="true">·</span>
+  <span>1920×1080 · 30fps · 5.00s</span>
+</div>
+
+<header class="mast">
+  <div class="wrap">
+    <div class="eyebrow">
+      <span>LOGODUST</span>
+      <span>Internal Review</span>
+      <span>2026-12-23</span>
+      <span class="hot">가상 로고 · 상표 아님</span>
+    </div>
+    <h1>LOGO<span class="thin">DUST</span></h1>
+    <p class="dek">로고를 미세한 <em>먼지 입자</em>로 흩어뜨렸다가 다시 또렷한 원래 형태로 모으는 <b>5초 루프 영상</b>. 내부 검수용 샘플 9편 — 가상 로고 3종 × 스타일 3종의 실측 결과입니다.</p>
+    <dl class="ledger">
+      <div><dt>Clips</dt><dd>09 <i>· 3 logos × 3 styles</i></dd></div>
+      <div><dt>Format</dt><dd>1920×1080 · 30fps</dd></div>
+      <div><dt>Runtime</dt><dd>5.00s · 150f <i>· H.264</i></dd></div>
+      <div><dt>Particles</dt><dd>≈64,000 <i>/ clip</i></dd></div>
+      <div><dt>Total Size</dt><dd>79.81 MB <i>· 9 MP4 + 27 PNG</i></dd></div>
+    </dl>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="notes" aria-label="검수 안내">
+    <div class="note">
+      <span class="n">01 — NOTICE</span>
+      <h2>내부 검수용 · 가상 로고(상표 아님)</h2>
+      <p>이 페이지는 <b>LOGODUST</b> 상품화 전 내부 검수용입니다. 세 로고 <b>KORA · veldt · NZ</b>는 모두 이번 검수를 위해 새로 만든 <b>가상 로고</b>이며 실존 상표·브랜드와 무관합니다. 외부 등록·제출 전 내부 확인 용도로만 사용합니다.</p>
+      <p>외부 공개 링크·프로모션에는 사용하지 않습니다. <code>noindex</code> 설정됨.</p>
+    </div>
+    <div class="note">
+      <span class="n">02 — RENDER TIME</span>
+      <h2>렌더 평균 58.0초/건</h2>
+      <div class="stat"><strong>58.0초</strong><span>/ clip · 42.2–69.5초 · 9건 합계 521.8초 (8.7분)</span></div>
+      <p>로고 PNG 입력 → 샘플링 → 150프레임 렌더 → H.264 인코딩까지 포함한 실측값입니다(준비 0.3s · 렌더 14.7–36.9s · 인코딩 20.4–40.7s). 스타일 C(Twilight Signal)가 가장 무겁고, B(Laboratory Alabaster)가 가장 빠릅니다.</p>
+    </div>
+    <div class="note flag">
+      <span class="n">03 — LIMIT · HAIRLINE</span>
+      <h2>1.5px 이하 얇은 서브라인 분산 한계</h2>
+      <p>1080p · 64,000 파티클 기준, <b>획 두께 ≲ 1.5px</b>의 헤어라인·작은 슬로건은 샘플링 간격(1.2–1.65px) 이하라 분산이 시작되면 가장 먼저 형태가 무너집니다.</p>
+      <p><b>실측 — NZ 모노그램 하단 서브라인</b> <code>NOVA ZENITH · EST. 2026</code> (획 ≈1.7px, 마스크 면적의 2.6%): 형태 유지 NCC <b>1.30s 0.884 → 1.45s 0.656 → 1.60s 0.412</b> (같은 시각 본체보다 0.09–0.24 낮음). 정지는 커버리지 99.96%로 버티지만, 1.3s 이후에는 실질적으로 먼지로 발산합니다. 상품 FAQ의 “매우 얇은 획·작은 텍스트” 한계 문구와 일치합니다.</p>
+      <p>대응: 파티클 2–3배 확대(렌더 시간 비례 증가) · 서브라인 굵게/크게 또는 제거 · 작은 텍스트는 별도 레이어 유지.</p>
+    </div>
+  </section>
+
+  <section class="timeline" aria-label="5초 루프 타임라인">
+    <div class="sec-head"><span class="k">Timeline — 5.00s loop</span><span class="t">전 영상 공통 모션 설계 · 프레임 링크는 0.00s / 3.20s(최대 분산) / 4.97s 지점</span></div>
+    <div class="tl-scroll">
+      <div class="tl-bar">
+          <div class="tl-seg " style="flex:18 1 0">
+            <span class="cap">0.00–1.00s</span>
+            <span class="lbl">선명 유지</span>
+            <span class="sub">크리스프 로고 레이어 + 64,000 입자 제자리 트윙클</span>
+          </div>
+          <div class="tl-seg disp" style="flex:34 1 0">
+            <span class="cap">1.00–3.10s</span>
+            <span class="lbl">분산 (dispersal)</span>
+            <span class="sub">로고 레이어 디졸브, 스월 + 노이즈 + 상승 바람, 130–690px</span>
+          </div>
+          <div class="tl-seg peak" style="flex:13 1 0">
+            <span class="cap">3.10–3.30s</span>
+            <span class="lbl">최대 분산 홀드</span>
+            <span class="sub">중심 보이드가 있는 먼지 구름 (중간 분산 프레임 3.20s)</span>
+          </div>
+          <div class="tl-seg disp" style="flex:25 1 0">
+            <span class="cap">3.30–4.85s</span>
+            <span class="lbl">재응집 (reassemble)</span>
+            <span class="sub">같은 커브로 홈 좌표 수렴, 로고 레이어 재등장</span>
+          </div>
+          <div class="tl-seg " style="flex:10 1 0">
+            <span class="cap">4.85–5.00s</span>
+            <span class="lbl">정지 홀드 · 루프</span>
+            <span class="sub">첫 프레임과 동일 상태 (마지막 프레임 4.97s)</span>
+          </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="styles" aria-label="스타일 3종">
+    <div class="sec-head"><span class="k">Styles — A / B / C</span><span class="t">세 스타일 모두 1920×1080 · 30fps · 5.00s · H.264 · 무음 · faststart</span></div>
+    <div class="style-grid">
+        <div class="style-item" style="--accent:#cfd6df">
+          <span class="style-code">Style A</span>
+          <h3>A · Obsidian Dust</h3>
+          <p>어두운 스튜디오(obsidian cyclorama) · 브러시드 메탈릭 실버 입자 · 화이트 글린트</p>
+        </div>
+        <div class="style-item" style="--accent:#efe9da">
+          <span class="style-code">Style B</span>
+          <h3>B · Laboratory Alabaster</h3>
+          <p>오프화이트 페이퍼(#F2F1EC) + 드래프팅 그리드 · 그래파이트/차콜 잉크 입자</p>
+        </div>
+        <div class="style-item" style="--accent:#86d5f7">
+          <span class="style-code">Style C</span>
+          <h3>C · Twilight Signal</h3>
+          <p>딥 슬레이트 스테이지 · 시안→인디고→바이올렛→마젠타 발광 입자</p>
+        </div>
+    </div>
+  </section>
+
+      <section class="logo-sec" id="logo-symbol-kora" aria-labelledby="h-symbol-kora">
+        <header class="logo-head">
+          <span class="logo-idx">01</span>
+          <div class="logo-meta">
+            <h2 id="h-symbol-kora">KORA <span class="type">심볼</span></h2>
+            <p>원반(지름 768/1024) + 네거티브 스페이스 ‘K’ 컷아웃 + 포인트 도트 1개</p>
+          </div>
+          <span class="logo-count">3 clips · A / B / C</span>
+        </header>
+        <div class="cards">
+        <article class="card" data-style="A" style="--accent:#cfd6df">
+          <div class="card-top">
+            <span class="card-no">01 <i>/ 09</i></span>
+            <span class="card-tag">STYLE A</span>
+          </div>
+          <h3 class="card-title">KORA 심볼 <span class="sep">/</span> A · Obsidian Dust</h3>
+          <div class="video-wrap">
+            <video controls loop muted playsinline preload="metadata" width="1920" height="1080" aria-label="KORA 심볼 / A · Obsidian Dust 5초 루프 영상">
+              <source src="videos/symbol-kora__A-obsidian-dust.mp4" type="video/mp4">
+              브라우저가 영상을 재생할 수 없습니다. <a href="videos/symbol-kora__A-obsidian-dust.mp4">MP4 원본 다운로드</a>
+            </video>
+          </div>
+          <dl class="specs">
+            <div><dt>규격</dt><dd>1920×1080 · 30fps · 5.00s</dd></div>
+            <div><dt>프레임</dt><dd>150f · H.264 High L4.1 · yuv420p</dd></div>
+            <div><dt>용량</dt><dd>8.97 MB <i>(8,969,337 B)</i></dd></div>
+            <div><dt>인코딩</dt><dd>14.4 Mbps · CRF 23 · 무음 · faststart</dd></div>
+          </dl>
+          <div class="filmstrip">
+            <a href="frames/symbol-kora__A-obsidian-dust__first-0.0s.png" target="_blank" rel="noopener" title="symbol-kora__A-obsidian-dust__first-0.0s.png (443 KB)">
+              <img src="frames/symbol-kora__A-obsidian-dust__first-0.0s.png" alt="KORA 심볼 / A · Obsidian Dust 첫 프레임 0.00s" loading="lazy" width="1920" height="1080">
+              <span>첫 프레임 <b>0.00s</b></span>
+            </a>
+            <a href="frames/symbol-kora__A-obsidian-dust__mid-dispersed-3.2s.png" target="_blank" rel="noopener" title="symbol-kora__A-obsidian-dust__mid-dispersed-3.2s.png (1.52 MB)">
+              <img src="frames/symbol-kora__A-obsidian-dust__mid-dispersed-3.2s.png" alt="KORA 심볼 / A · Obsidian Dust 중간 분산 프레임 3.20s" loading="lazy" width="1920" height="1080">
+              <span>중간 분산 <b>3.20s</b></span>
+            </a>
+            <a href="frames/symbol-kora__A-obsidian-dust__last-4.97s.png" target="_blank" rel="noopener" title="symbol-kora__A-obsidian-dust__last-4.97s.png (511 KB)">
+              <img src="frames/symbol-kora__A-obsidian-dust__last-4.97s.png" alt="KORA 심볼 / A · Obsidian Dust 마지막 프레임 4.97s" loading="lazy" width="1920" height="1080">
+              <span>마지막 <b>4.97s</b></span>
+            </a>
+          </div>
+          <ul class="links" aria-label="원본 파일 직접 링크">
+            <li><a href="videos/symbol-kora__A-obsidian-dust.mp4" target="_blank" rel="noopener" title="symbol-kora__A-obsidian-dust.mp4 (8.97 MB)">MP4 원본 <span class="ar">↗</span></a></li>
+            <li><a href="frames/symbol-kora__A-obsidian-dust__first-0.0s.png" target="_blank" rel="noopener" title="symbol-kora__A-obsidian-dust__first-0.0s.png (443 KB)">첫 프레임 PNG <span class="ar">↗</span></a></li>
+            <li><a href="frames/symbol-kora__A-obsidian-dust__mid-dispersed-3.2s.png" target="_blank" rel="noopener" title="symbol-kora__A-obsidian-dust__mid-dispersed-3.2s.png (1.52 MB)">중간 분산 PNG <span class="ar">↗</span></a></li>
+            <li><a href="frames/symbol-kora__A-obsidian-dust__last-4.97s.png" target="_blank" rel="noopener" title="symbol-kora__A-obsidian-dust__last-4.97s.png (511 KB)">마지막 프레임 PNG <span class="ar">↗</span></a></li>
+          </ul>
+        </article>
+        <article class="card" data-style="B" style="--accent:#efe9da">
+          <div class="card-top">
+            <span class="card-no">02 <i>/ 09</i></span>
+            <span class="card-tag">STYLE B</span>
+          </div>
+          <h3 class="card-title">KORA 심볼 <span class="sep">/</span> B · Laboratory Alabaster</h3>
+          <div class="video-wrap">
+            <video controls loop muted playsinline preload="metadata" width="1920" height="1080" aria-label="KORA 심볼 / B · Laboratory Alabaster 5초 루프 영상">
+              <source src="videos/symbol-kora__B-alabaster.mp4" type="video/mp4">
+              브라우저가 영상을 재생할 수 없습니다. <a href="videos/symbol-kora__B-alabaster.mp4">MP4 원본 다운로드</a>
+            </video>
+          </div>
+          <dl class="specs">
+            <div><dt>규격</dt><dd>1920×1080 · 30fps · 5.00s</dd></div>
+            <div><dt>프레임</dt><dd>150f · H.264 High L4.1 · yuv420p</dd></div>
+            <div><dt>용량</dt><dd>9.75 MB <i>(9,754,809 B)</i></dd></div>
+            <div><dt>인코딩</dt><dd>15.6 Mbps · CRF 23 · 무음 · faststart</dd></div>
+          </dl>
+          <div class="filmstrip">
+            <a href="frames/symbol-kora__B-alabaster__first-0.0s.png" target="_blank" rel="noopener" title="symbol-kora__B-alabaster__first-0.0s.png (1.24 MB)">
+              <img src="frames/symbol-kora__B-alabaster__first-0.0s.png" alt="KORA 심볼 / B · Laboratory Alabaster 첫 프레임 0.00s" loading="lazy" width="1920" height="1080">
+              <span>첫 프레임 <b>0.00s</b></span>
+            </a>
+            <a href="frames/symbol-kora__B-alabaster__mid-dispersed-3.2s.png" target="_blank" rel="noopener" title="symbol-kora__B-alabaster__mid-dispersed-3.2s.png (1.86 MB)">
+              <img src="frames/symbol-kora__B-alabaster__mid-dispersed-3.2s.png" alt="KORA 심볼 / B · Laboratory Alabaster 중간 분산 프레임 3.20s" loading="lazy" width="1920" height="1080">
+              <span>중간 분산 <b>3.20s</b></span>
+            </a>
+            <a href="frames/symbol-kora__B-alabaster__last-4.97s.png" target="_blank" rel="noopener" title="symbol-kora__B-alabaster__last-4.97s.png (1.00 MB)">
+              <img src="frames/symbol-kora__B-alabaster__last-4.97s.png" alt="KORA 심볼 / B · Laboratory Alabaster 마지막 프레임 4.97s" loading="lazy" width="1920" height="1080">
+              <span>마지막 <b>4.97s</b></span>
+            </a>
+          </div>
+          <ul class="links" aria-label="원본 파일 직접 링크">
+            <li><a href="videos/symbol-kora__B-alabaster.mp4" target="_blank" rel="noopener" title="symbol-kora__B-alabaster.mp4 (9.75 MB)">MP4 원본 <span class="ar">↗</span></a></li>
+            <li><a href="frames/symbol-kora__B-alabaster__first-0.0s.png" target="_blank" rel="noopener" title="symbol-kora__B-alabaster__first-0.0s.png (1.24 MB)">첫 프레임 PNG <span class="ar">↗</span></a></li>
+            <li><a href="frames/symbol-kora__B-alabaster__mid-dispersed-3.2s.png" target="_blank" rel="noopener" title="symbol-kora__B-alabaster__mid-dispersed-3.2s.png (1.86 MB)">중간 분산 PNG <span class="ar">↗</span></a></li>
+            <li><a href="frames/symbol-kora__B-alabaster__last-4.97s.png" target="_blank" rel="noopener" title="symbol-kora__B-alabaster__last-4.97s.png (1.00 MB)">마지막 프레임 PNG <span class="ar">↗</span></a></li>
+          </ul>
+        </article>
+        <article class="card" data-style="C" style="--accent:#86d5f7">
+          <div class="card-top">
+            <span class="card-no">03 <i>/ 09</i></span>
+            <span class="card-tag">STYLE C</span>
+          </div>
+          <h3 class="card-title">KORA 심볼 <span class="sep">/</span> C · Twilight Signal</h3>
+          <div class="video-wrap">
+            <video controls loop muted playsinline preload="metadata" width="1920" height="1080" aria-label="KORA 심볼 / C · Twilight Signal 5초 루프 영상">
+              <source src="videos/symbol-kora__C-twilight-signal.mp4" type="video/mp4">
+              브라우저가 영상을 재생할 수 없습니다. <a href="videos/symbol-kora__C-twilight-signal.mp4">MP4 원본 다운로드</a>
+            </video>
+          </div>
+          <dl class="specs">
+            <div><dt>규격</dt><dd>1920×1080 · 30fps · 5.00s</dd></div>
+            <div><dt>프레임</dt><dd>150f · H.264 High L4.1 · yuv420p</dd></div>
+            <div><dt>용량</dt><dd>7.72 MB <i>(7,720,161 B)</i></dd></div>
+            <div><dt>인코딩</dt><dd>12.4 Mbps · CRF 23 · 무음 · faststart</dd></div>
+          </dl>
+          <div class="filmstrip">
+            <a href="frames/symbol-kora__C-twilight-signal__first-0.0s.png" target="_blank" rel="noopener" title="symbol-kora__C-twilight-signal__first-0.0s.png (292 KB)">
+              <img src="frames/symbol-kora__C-twilight-signal__first-0.0s.png" alt="KORA 심볼 / C · Twilight Signal 첫 프레임 0.00s" loading="lazy" width="1920" height="1080">
+              <span>첫 프레임 <b>0.00s</b></span>
+            </a>
+            <a href="frames/symbol-kora__C-twilight-signal__mid-dispersed-3.2s.png" target="_blank" rel="noopener" title="symbol-kora__C-twilight-signal__mid-dispersed-3.2s.png (1.68 MB)">
+              <img src="frames/symbol-kora__C-twilight-signal__mid-dispersed-3.2s.png" alt="KORA 심볼 / C · Twilight Signal 중간 분산 프레임 3.20s" loading="lazy" width="1920" height="1080">
+              <span>중간 분산 <b>3.20s</b></span>
+            </a>
+            <a href="frames/symbol-kora__C-twilight-signal__last-4.97s.png" target="_blank" rel="noopener" title="symbol-kora__C-twilight-signal__last-4.97s.png (222 KB)">
+              <img src="frames/symbol-kora__C-twilight-signal__last-4.97s.png" alt="KORA 심볼 / C · Twilight Signal 마지막 프레임 4.97s" loading="lazy" width="1920" height="1080">
+              <span>마지막 <b>4.97s</b></span>
+            </a>
+          </div>
+          <ul class="links" aria-label="원본 파일 직접 링크">
+            <li><a href="videos/symbol-kora__C-twilight-signal.mp4" target="_blank" rel="noopener" title="symbol-kora__C-twilight-signal.mp4 (7.72 MB)">MP4 원본 <span class="ar">↗</span></a></li>
+            <li><a href="frames/symbol-kora__C-twilight-signal__first-0.0s.png" target="_blank" rel="noopener" title="symbol-kora__C-twilight-signal__first-0.0s.png (292 KB)">첫 프레임 PNG <span class="ar">↗</span></a></li>
+            <li><a href="frames/symbol-kora__C-twilight-signal__mid-dispersed-3.2s.png" target="_blank" rel="noopener" title="symbol-kora__C-twilight-signal__mid-dispersed-3.2s.png (1.68 MB)">중간 분산 PNG <span class="ar">↗</span></a></li>
+            <li><a href="frames/symbol-kora__C-twilight-signal__last-4.97s.png" target="_blank" rel="noopener" title="symbol-kora__C-twilight-signal__last-4.97s.png (222 KB)">마지막 프레임 PNG <span class="ar">↗</span></a></li>
+          </ul>
+        </article></div>
+      </section>
+      <section class="logo-sec" id="logo-wordmark-veldt" aria-labelledby="h-wordmark-veldt">
+        <header class="logo-head">
+          <span class="logo-idx">02</span>
+          <div class="logo-meta">
+            <h2 id="h-wordmark-veldt">veldt <span class="type">워드마크</span></h2>
+            <p>소문자 veldt — Familjen Grotesk 700 아웃라인, 트래킹 −0.035em, 글자 두께 90–170px</p>
+          </div>
+          <span class="logo-count">3 clips · A / B / C</span>
+        </header>
+        <div class="cards">
+        <article class="card" data-style="A" style="--accent:#cfd6df">
+          <div class="card-top">
+            <span class="card-no">04 <i>/ 09</i></span>
+            <span class="card-tag">STYLE A</span>
+          </div>
+          <h3 class="card-title">veldt 워드마크 <span class="sep">/</span> A · Obsidian Dust</h3>
+          <div class="video-wrap">
+            <video controls loop muted playsinline preload="metadata" width="1920" height="1080" aria-label="veldt 워드마크 / A · Obsidian Dust 5초 루프 영상">
+              <source src="videos/wordmark-veldt__A-obsidian-dust.mp4" type="video/mp4">
+              브라우저가 영상을 재생할 수 없습니다. <a href="videos/wordmark-veldt__A-obsidian-dust.mp4">MP4 원본 다운로드</a>
+            </video>
+          </div>
+          <dl class="specs">
+            <div><dt>규격</dt><dd>1920×1080 · 30fps · 5.00s</dd></div>
+            <div><dt>프레임</dt><dd>150f · H.264 High L4.1 · yuv420p</dd></div>
+            <div><dt>용량</dt><dd>9.45 MB <i>(9,454,348 B)</i></dd></div>
+            <div><dt>인코딩</dt><dd>15.1 Mbps · CRF 23 · 무음 · faststart</dd></div>
+          </dl>
+          <div class="filmstrip">
+            <a href="frames/wordmark-veldt__A-obsidian-dust__first-0.0s.png" target="_blank" rel="noopener" title="wordmark-veldt__A-obsidian-dust__first-0.0s.png (477 KB)">
+              <img src="frames/wordmark-veldt__A-obsidian-dust__first-0.0s.png" alt="veldt 워드마크 / A · Obsidian Dust 첫 프레임 0.00s" loading="lazy" width="1920" height="1080">
+              <span>첫 프레임 <b>0.00s</b></span>
+            </a>
+            <a href="frames/wordmark-veldt__A-obsidian-dust__mid-dispersed-3.2s.png" target="_blank" rel="noopener" title="wordmark-veldt__A-obsidian-dust__mid-dispersed-3.2s.png (1.51 MB)">
+              <img src="frames/wordmark-veldt__A-obsidian-dust__mid-dispersed-3.2s.png" alt="veldt 워드마크 / A · Obsidian Dust 중간 분산 프레임 3.20s" loading="lazy" width="1920" height="1080">
+              <span>중간 분산 <b>3.20s</b></span>
+            </a>
+            <a href="frames/wordmark-veldt__A-obsidian-dust__last-4.97s.png" target="_blank" rel="noopener" title="wordmark-veldt__A-obsidian-dust__last-4.97s.png (541 KB)">
+              <img src="frames/wordmark-veldt__A-obsidian-dust__last-4.97s.png" alt="veldt 워드마크 / A · Obsidian Dust 마지막 프레임 4.97s" loading="lazy" width="1920" height="1080">
+              <span>마지막 <b>4.97s</b></span>
+            </a>
+          </div>
+          <ul class="links" aria-label="원본 파일 직접 링크">
+            <li><a href="videos/wordmark-veldt__A-obsidian-dust.mp4" target="_blank" rel="noopener" title="wordmark-veldt__A-obsidian-dust.mp4 (9.45 MB)">MP4 원본 <span class="ar">↗</span></a></li>
+            <li><a href="frames/wordmark-veldt__A-obsidian-dust__first-0.0s.png" target="_blank" rel="noopener" title="wordmark-veldt__A-obsidian-dust__first-0.0s.png (477 KB)">첫 프레임 PNG <span class="ar">↗</span></a></li>
+            <li><a href="frames/wordmark-veldt__A-obsidian-dust__mid-dispersed-3.2s.png" target="_blank" rel="noopener" title="wordmark-veldt__A-obsidian-dust__mid-dispersed-3.2s.png (1.51 MB)">중간 분산 PNG <span class="ar">↗</span></a></li>
+            <li><a href="frames/wordmark-veldt__A-obsidian-dust__last-4.97s.png" target="_blank" rel="noopener" title="wordmark-veldt__A-obsidian-dust__last-4.97s.png (541 KB)">마지막 프레임 PNG <span class="ar">↗</span></a></li>
+          </ul>
+        </article>
+        <article class="card" data-style="B" style="--accent:#efe9da">
+          <div class="card-top">
+            <span class="card-no">05 <i>/ 09</i></span>
+            <span class="card-tag">STYLE B</span>
+          </div>
+          <h3 class="card-title">veldt 워드마크 <span class="sep">/</span> B · Laboratory Alabaster</h3>
+          <div class="video-wrap">
+            <video controls loop muted playsinline preload="metadata" width="1920" height="1080" aria-label="veldt 워드마크 / B · Laboratory Alabaster 5초 루프 영상">
+              <source src="videos/wordmark-veldt__B-alabaster.mp4" type="video/mp4">
+              브라우저가 영상을 재생할 수 없습니다. <a href="videos/wordmark-veldt__B-alabaster.mp4">MP4 원본 다운로드</a>
+            </video>
+          </div>
+          <dl class="specs">
+            <div><dt>규격</dt><dd>1920×1080 · 30fps · 5.00s</dd></div>
+            <div><dt>프레임</dt><dd>150f · H.264 High L4.1 · yuv420p</dd></div>
+            <div><dt>용량</dt><dd>7.82 MB <i>(7,815,047 B)</i></dd></div>
+            <div><dt>인코딩</dt><dd>12.5 Mbps · CRF 25 · 무음 · faststart</dd></div>
+          </dl>
+          <div class="filmstrip">
+            <a href="frames/wordmark-veldt__B-alabaster__first-0.0s.png" target="_blank" rel="noopener" title="wordmark-veldt__B-alabaster__first-0.0s.png (1.17 MB)">
+              <img src="frames/wordmark-veldt__B-alabaster__first-0.0s.png" alt="veldt 워드마크 / B · Laboratory Alabaster 첫 프레임 0.00s" loading="lazy" width="1920" height="1080">
+              <span>첫 프레임 <b>0.00s</b></span>
+            </a>
+            <a href="frames/wordmark-veldt__B-alabaster__mid-dispersed-3.2s.png" target="_blank" rel="noopener" title="wordmark-veldt__B-alabaster__mid-dispersed-3.2s.png (1.82 MB)">
+              <img src="frames/wordmark-veldt__B-alabaster__mid-dispersed-3.2s.png" alt="veldt 워드마크 / B · Laboratory Alabaster 중간 분산 프레임 3.20s" loading="lazy" width="1920" height="1080">
+              <span>중간 분산 <b>3.20s</b></span>
+            </a>
+            <a href="frames/wordmark-veldt__B-alabaster__last-4.97s.png" target="_blank" rel="noopener" title="wordmark-veldt__B-alabaster__last-4.97s.png (1.14 MB)">
+              <img src="frames/wordmark-veldt__B-alabaster__last-4.97s.png" alt="veldt 워드마크 / B · Laboratory Alabaster 마지막 프레임 4.97s" loading="lazy" width="1920" height="1080">
+              <span>마지막 <b>4.97s</b></span>
+            </a>
+          </div>
+          <ul class="links" aria-label="원본 파일 직접 링크">
+            <li><a href="videos/wordmark-veldt__B-alabaster.mp4" target="_blank" rel="noopener" title="wordmark-veldt__B-alabaster.mp4 (7.82 MB)">MP4 원본 <span class="ar">↗</span></a></li>
+            <li><a href="frames/wordmark-veldt__B-alabaster__first-0.0s.png" target="_blank" rel="noopener" title="wordmark-veldt__B-alabaster__first-0.0s.png (1.17 MB)">첫 프레임 PNG <span class="ar">↗</span></a></li>
+            <li><a href="frames/wordmark-veldt__B-alabaster__mid-dispersed-3.2s.png" target="_blank" rel="noopener" title="wordmark-veldt__B-alabaster__mid-dispersed-3.2s.png (1.82 MB)">중간 분산 PNG <span class="ar">↗</span></a></li>
+            <li><a href="frames/wordmark-veldt__B-alabaster__last-4.97s.png" target="_blank" rel="noopener" title="wordmark-veldt__B-alabaster__last-4.97s.png (1.14 MB)">마지막 프레임 PNG <span class="ar">↗</span></a></li>
+          </ul>
+        </article>
+        <article class="card" data-style="C" style="--accent:#86d5f7">
+          <div class="card-top">
+            <span class="card-no">06 <i>/ 09</i></span>
+            <span class="card-tag">STYLE C</span>
+          </div>
+          <h3 class="card-title">veldt 워드마크 <span class="sep">/</span> C · Twilight Signal</h3>
+          <div class="video-wrap">
+            <video controls loop muted playsinline preload="metadata" width="1920" height="1080" aria-label="veldt 워드마크 / C · Twilight Signal 5초 루프 영상">
+              <source src="videos/wordmark-veldt__C-twilight-signal.mp4" type="video/mp4">
+              브라우저가 영상을 재생할 수 없습니다. <a href="videos/wordmark-veldt__C-twilight-signal.mp4">MP4 원본 다운로드</a>
+            </video>
+          </div>
+          <dl class="specs">
+            <div><dt>규격</dt><dd>1920×1080 · 30fps · 5.00s</dd></div>
+            <div><dt>프레임</dt><dd>150f · H.264 High L4.1 · yuv420p</dd></div>
+            <div><dt>용량</dt><dd>8.27 MB <i>(8,269,474 B)</i></dd></div>
+            <div><dt>인코딩</dt><dd>13.2 Mbps · CRF 23 · 무음 · faststart</dd></div>
+          </dl>
+          <div class="filmstrip">
+            <a href="frames/wordmark-veldt__C-twilight-signal__first-0.0s.png" target="_blank" rel="noopener" title="wordmark-veldt__C-twilight-signal__first-0.0s.png (336 KB)">
+              <img src="frames/wordmark-veldt__C-twilight-signal__first-0.0s.png" alt="veldt 워드마크 / C · Twilight Signal 첫 프레임 0.00s" loading="lazy" width="1920" height="1080">
+              <span>첫 프레임 <b>0.00s</b></span>
+            </a>
+            <a href="frames/wordmark-veldt__C-twilight-signal__mid-dispersed-3.2s.png" target="_blank" rel="noopener" title="wordmark-veldt__C-twilight-signal__mid-dispersed-3.2s.png (1.65 MB)">
+              <img src="frames/wordmark-veldt__C-twilight-signal__mid-dispersed-3.2s.png" alt="veldt 워드마크 / C · Twilight Signal 중간 분산 프레임 3.20s" loading="lazy" width="1920" height="1080">
+              <span>중간 분산 <b>3.20s</b></span>
+            </a>
+            <a href="frames/wordmark-veldt__C-twilight-signal__last-4.97s.png" target="_blank" rel="noopener" title="wordmark-veldt__C-twilight-signal__last-4.97s.png (404 KB)">
+              <img src="frames/wordmark-veldt__C-twilight-signal__last-4.97s.png" alt="veldt 워드마크 / C · Twilight Signal 마지막 프레임 4.97s" loading="lazy" width="1920" height="1080">
+              <span>마지막 <b>4.97s</b></span>
+            </a>
+          </div>
+          <ul class="links" aria-label="원본 파일 직접 링크">
+            <li><a href="videos/wordmark-veldt__C-twilight-signal.mp4" target="_blank" rel="noopener" title="wordmark-veldt__C-twilight-signal.mp4 (8.27 MB)">MP4 원본 <span class="ar">↗</span></a></li>
+            <li><a href="frames/wordmark-veldt__C-twilight-signal__first-0.0s.png" target="_blank" rel="noopener" title="wordmark-veldt__C-twilight-signal__first-0.0s.png (336 KB)">첫 프레임 PNG <span class="ar">↗</span></a></li>
+            <li><a href="frames/wordmark-veldt__C-twilight-signal__mid-dispersed-3.2s.png" target="_blank" rel="noopener" title="wordmark-veldt__C-twilight-signal__mid-dispersed-3.2s.png (1.65 MB)">중간 분산 PNG <span class="ar">↗</span></a></li>
+            <li><a href="frames/wordmark-veldt__C-twilight-signal__last-4.97s.png" target="_blank" rel="noopener" title="wordmark-veldt__C-twilight-signal__last-4.97s.png (404 KB)">마지막 프레임 PNG <span class="ar">↗</span></a></li>
+          </ul>
+        </article></div>
+      </section>
+      <section class="logo-sec" id="logo-monogram-nz" aria-labelledby="h-monogram-nz">
+        <header class="logo-head">
+          <span class="logo-idx">03</span>
+          <div class="logo-meta">
+            <h2 id="h-monogram-nz">NZ <span class="type">모노그램</span></h2>
+            <p>N·Z가 수직 줄기 하나를 공유하는 결합 모노그램(획 94px) + 헤어라인 룰 + 얇은 서브라인 ‘NOVA ZENITH · EST. 2026’</p>
+          </div>
+          <span class="logo-count">3 clips · A / B / C</span>
+        </header>
+        <div class="cards">
+        <article class="card" data-style="A" style="--accent:#cfd6df">
+          <div class="card-top">
+            <span class="card-no">07 <i>/ 09</i></span>
+            <span class="card-tag">STYLE A</span>
+          </div>
+          <h3 class="card-title">NZ 모노그램 <span class="sep">/</span> A · Obsidian Dust</h3>
+          <div class="video-wrap">
+            <video controls loop muted playsinline preload="metadata" width="1920" height="1080" aria-label="NZ 모노그램 / A · Obsidian Dust 5초 루프 영상">
+              <source src="videos/monogram-nz__A-obsidian-dust.mp4" type="video/mp4">
+              브라우저가 영상을 재생할 수 없습니다. <a href="videos/monogram-nz__A-obsidian-dust.mp4">MP4 원본 다운로드</a>
+            </video>
+          </div>
+          <dl class="specs">
+            <div><dt>규격</dt><dd>1920×1080 · 30fps · 5.00s</dd></div>
+            <div><dt>프레임</dt><dd>150f · H.264 High L4.1 · yuv420p</dd></div>
+            <div><dt>용량</dt><dd>8.65 MB <i>(8,646,940 B)</i></dd></div>
+            <div><dt>인코딩</dt><dd>13.8 Mbps · CRF 23 · 무음 · faststart</dd></div>
+          </dl>
+          <div class="filmstrip">
+            <a href="frames/monogram-nz__A-obsidian-dust__first-0.0s.png" target="_blank" rel="noopener" title="monogram-nz__A-obsidian-dust__first-0.0s.png (384 KB)">
+              <img src="frames/monogram-nz__A-obsidian-dust__first-0.0s.png" alt="NZ 모노그램 / A · Obsidian Dust 첫 프레임 0.00s" loading="lazy" width="1920" height="1080">
+              <span>첫 프레임 <b>0.00s</b></span>
+            </a>
+            <a href="frames/monogram-nz__A-obsidian-dust__mid-dispersed-3.2s.png" target="_blank" rel="noopener" title="monogram-nz__A-obsidian-dust__mid-dispersed-3.2s.png (1.51 MB)">
+              <img src="frames/monogram-nz__A-obsidian-dust__mid-dispersed-3.2s.png" alt="NZ 모노그램 / A · Obsidian Dust 중간 분산 프레임 3.20s" loading="lazy" width="1920" height="1080">
+              <span>중간 분산 <b>3.20s</b></span>
+            </a>
+            <a href="frames/monogram-nz__A-obsidian-dust__last-4.97s.png" target="_blank" rel="noopener" title="monogram-nz__A-obsidian-dust__last-4.97s.png (458 KB)">
+              <img src="frames/monogram-nz__A-obsidian-dust__last-4.97s.png" alt="NZ 모노그램 / A · Obsidian Dust 마지막 프레임 4.97s" loading="lazy" width="1920" height="1080">
+              <span>마지막 <b>4.97s</b></span>
+            </a>
+          </div>
+          <ul class="links" aria-label="원본 파일 직접 링크">
+            <li><a href="videos/monogram-nz__A-obsidian-dust.mp4" target="_blank" rel="noopener" title="monogram-nz__A-obsidian-dust.mp4 (8.65 MB)">MP4 원본 <span class="ar">↗</span></a></li>
+            <li><a href="frames/monogram-nz__A-obsidian-dust__first-0.0s.png" target="_blank" rel="noopener" title="monogram-nz__A-obsidian-dust__first-0.0s.png (384 KB)">첫 프레임 PNG <span class="ar">↗</span></a></li>
+            <li><a href="frames/monogram-nz__A-obsidian-dust__mid-dispersed-3.2s.png" target="_blank" rel="noopener" title="monogram-nz__A-obsidian-dust__mid-dispersed-3.2s.png (1.51 MB)">중간 분산 PNG <span class="ar">↗</span></a></li>
+            <li><a href="frames/monogram-nz__A-obsidian-dust__last-4.97s.png" target="_blank" rel="noopener" title="monogram-nz__A-obsidian-dust__last-4.97s.png (458 KB)">마지막 프레임 PNG <span class="ar">↗</span></a></li>
+          </ul>
+        </article>
+        <article class="card" data-style="B" style="--accent:#efe9da">
+          <div class="card-top">
+            <span class="card-no">08 <i>/ 09</i></span>
+            <span class="card-tag">STYLE B</span>
+          </div>
+          <h3 class="card-title">NZ 모노그램 <span class="sep">/</span> B · Laboratory Alabaster</h3>
+          <div class="video-wrap">
+            <video controls loop muted playsinline preload="metadata" width="1920" height="1080" aria-label="NZ 모노그램 / B · Laboratory Alabaster 5초 루프 영상">
+              <source src="videos/monogram-nz__B-alabaster.mp4" type="video/mp4">
+              브라우저가 영상을 재생할 수 없습니다. <a href="videos/monogram-nz__B-alabaster.mp4">MP4 원본 다운로드</a>
+            </video>
+          </div>
+          <dl class="specs">
+            <div><dt>규격</dt><dd>1920×1080 · 30fps · 5.00s</dd></div>
+            <div><dt>프레임</dt><dd>150f · H.264 High L4.1 · yuv420p</dd></div>
+            <div><dt>용량</dt><dd>9.31 MB <i>(9,313,999 B)</i></dd></div>
+            <div><dt>인코딩</dt><dd>14.9 Mbps · CRF 23 · 무음 · faststart</dd></div>
+          </dl>
+          <div class="filmstrip">
+            <a href="frames/monogram-nz__B-alabaster__first-0.0s.png" target="_blank" rel="noopener" title="monogram-nz__B-alabaster__first-0.0s.png (1.19 MB)">
+              <img src="frames/monogram-nz__B-alabaster__first-0.0s.png" alt="NZ 모노그램 / B · Laboratory Alabaster 첫 프레임 0.00s" loading="lazy" width="1920" height="1080">
+              <span>첫 프레임 <b>0.00s</b></span>
+            </a>
+            <a href="frames/monogram-nz__B-alabaster__mid-dispersed-3.2s.png" target="_blank" rel="noopener" title="monogram-nz__B-alabaster__mid-dispersed-3.2s.png (1.83 MB)">
+              <img src="frames/monogram-nz__B-alabaster__mid-dispersed-3.2s.png" alt="NZ 모노그램 / B · Laboratory Alabaster 중간 분산 프레임 3.20s" loading="lazy" width="1920" height="1080">
+              <span>중간 분산 <b>3.20s</b></span>
+            </a>
+            <a href="frames/monogram-nz__B-alabaster__last-4.97s.png" target="_blank" rel="noopener" title="monogram-nz__B-alabaster__last-4.97s.png (945 KB)">
+              <img src="frames/monogram-nz__B-alabaster__last-4.97s.png" alt="NZ 모노그램 / B · Laboratory Alabaster 마지막 프레임 4.97s" loading="lazy" width="1920" height="1080">
+              <span>마지막 <b>4.97s</b></span>
+            </a>
+          </div>
+          <ul class="links" aria-label="원본 파일 직접 링크">
+            <li><a href="videos/monogram-nz__B-alabaster.mp4" target="_blank" rel="noopener" title="monogram-nz__B-alabaster.mp4 (9.31 MB)">MP4 원본 <span class="ar">↗</span></a></li>
+            <li><a href="frames/monogram-nz__B-alabaster__first-0.0s.png" target="_blank" rel="noopener" title="monogram-nz__B-alabaster__first-0.0s.png (1.19 MB)">첫 프레임 PNG <span class="ar">↗</span></a></li>
+            <li><a href="frames/monogram-nz__B-alabaster__mid-dispersed-3.2s.png" target="_blank" rel="noopener" title="monogram-nz__B-alabaster__mid-dispersed-3.2s.png (1.83 MB)">중간 분산 PNG <span class="ar">↗</span></a></li>
+            <li><a href="frames/monogram-nz__B-alabaster__last-4.97s.png" target="_blank" rel="noopener" title="monogram-nz__B-alabaster__last-4.97s.png (945 KB)">마지막 프레임 PNG <span class="ar">↗</span></a></li>
+          </ul>
+        </article>
+        <article class="card" data-style="C" style="--accent:#86d5f7">
+          <div class="card-top">
+            <span class="card-no">09 <i>/ 09</i></span>
+            <span class="card-tag">STYLE C</span>
+          </div>
+          <h3 class="card-title">NZ 모노그램 <span class="sep">/</span> C · Twilight Signal</h3>
+          <div class="video-wrap">
+            <video controls loop muted playsinline preload="metadata" width="1920" height="1080" aria-label="NZ 모노그램 / C · Twilight Signal 5초 루프 영상">
+              <source src="videos/monogram-nz__C-twilight-signal.mp4" type="video/mp4">
+              브라우저가 영상을 재생할 수 없습니다. <a href="videos/monogram-nz__C-twilight-signal.mp4">MP4 원본 다운로드</a>
+            </video>
+          </div>
+          <dl class="specs">
+            <div><dt>규격</dt><dd>1920×1080 · 30fps · 5.00s</dd></div>
+            <div><dt>프레임</dt><dd>150f · H.264 High L4.1 · yuv420p</dd></div>
+            <div><dt>용량</dt><dd>9.87 MB <i>(9,869,280 B)</i></dd></div>
+            <div><dt>인코딩</dt><dd>15.8 Mbps · CRF 21 · 무음 · faststart</dd></div>
+          </dl>
+          <div class="filmstrip">
+            <a href="frames/monogram-nz__C-twilight-signal__first-0.0s.png" target="_blank" rel="noopener" title="monogram-nz__C-twilight-signal__first-0.0s.png (399 KB)">
+              <img src="frames/monogram-nz__C-twilight-signal__first-0.0s.png" alt="NZ 모노그램 / C · Twilight Signal 첫 프레임 0.00s" loading="lazy" width="1920" height="1080">
+              <span>첫 프레임 <b>0.00s</b></span>
+            </a>
+            <a href="frames/monogram-nz__C-twilight-signal__mid-dispersed-3.2s.png" target="_blank" rel="noopener" title="monogram-nz__C-twilight-signal__mid-dispersed-3.2s.png (1.76 MB)">
+              <img src="frames/monogram-nz__C-twilight-signal__mid-dispersed-3.2s.png" alt="NZ 모노그램 / C · Twilight Signal 중간 분산 프레임 3.20s" loading="lazy" width="1920" height="1080">
+              <span>중간 분산 <b>3.20s</b></span>
+            </a>
+            <a href="frames/monogram-nz__C-twilight-signal__last-4.97s.png" target="_blank" rel="noopener" title="monogram-nz__C-twilight-signal__last-4.97s.png (272 KB)">
+              <img src="frames/monogram-nz__C-twilight-signal__last-4.97s.png" alt="NZ 모노그램 / C · Twilight Signal 마지막 프레임 4.97s" loading="lazy" width="1920" height="1080">
+              <span>마지막 <b>4.97s</b></span>
+            </a>
+          </div>
+          <ul class="links" aria-label="원본 파일 직접 링크">
+            <li><a href="videos/monogram-nz__C-twilight-signal.mp4" target="_blank" rel="noopener" title="monogram-nz__C-twilight-signal.mp4 (9.87 MB)">MP4 원본 <span class="ar">↗</span></a></li>
+            <li><a href="frames/monogram-nz__C-twilight-signal__first-0.0s.png" target="_blank" rel="noopener" title="monogram-nz__C-twilight-signal__first-0.0s.png (399 KB)">첫 프레임 PNG <span class="ar">↗</span></a></li>
+            <li><a href="frames/monogram-nz__C-twilight-signal__mid-dispersed-3.2s.png" target="_blank" rel="noopener" title="monogram-nz__C-twilight-signal__mid-dispersed-3.2s.png (1.76 MB)">중간 분산 PNG <span class="ar">↗</span></a></li>
+            <li><a href="frames/monogram-nz__C-twilight-signal__last-4.97s.png" target="_blank" rel="noopener" title="monogram-nz__C-twilight-signal__last-4.97s.png (272 KB)">마지막 프레임 PNG <span class="ar">↗</span></a></li>
+          </ul>
+        </article></div>
+      </section>
+
+  <footer>
+    <div class="foot">
+      <span class="warn">LOGODUST — 내부 검수용 페이지 (가상 로고 3종 × 3스타일 · 상표 아님)</span>
+      <span>KORA · veldt · NZ는 창작 가상 로고이며 실존 상표와 무관 · Built 2026-12-23 · <a href="../">verper-demo</a></span>
+    </div>
+  </footer>
+</main>
+</body>
+</html>

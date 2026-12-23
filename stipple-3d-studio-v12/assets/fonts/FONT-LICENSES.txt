@@ -1,0 +1,24 @@
+STIPPLE — bundled typefaces
+================================
+
+All three typefaces are self-hosted locally (latin-subset variable .woff2) and
+licensed under the SIL Open Font License, Version 1.1 — free for personal and
+commercial use, and safe to bundle with this product.
+
+1. Familjen Grotesk — Variable (wght 400–700)
+   Designer: Christian Thiel / Familjen Stockholm
+   Source:   https://fonts.google.com/specimen/Familjen+Grotesk
+   License:  SIL Open Font License 1.1 — https://openfontlicense.org
+
+2. Fraunces — Variable (opsz, wght 300–700)
+   Designer: Phaedra Charles, Flavia Zimbardi (Undercase Type)
+   Source:   https://fonts.google.com/specimen/Fraunces
+   License:  SIL Open Font License 1.1 — https://openfontlicense.org
+
+3. Geist Mono — Variable (wght 400–600)
+   Designer: Vercel & Basement Studio
+   Source:   https://fonts.google.com/specimen/Geist+Mono
+   License:  SIL Open Font License 1.1 — https://openfontlicense.org
+
+You may redistribute these font files together with this product. You may not
+sell the font files by themselves.

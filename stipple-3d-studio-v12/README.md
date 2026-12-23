@@ -1,0 +1,255 @@
+# STIPPLE — Dot & Particle 3D Studio
+
+**v1.2 · Flow Motion + AI 3D Bridge (bring-your-own API key)** — A browser-only studio that turns a 3D model or a single image into a 360° shard / dust / dot / voxel sculpture you can restyle live and export as GLB, PLY or high-res PNG.
+
+Opens on **A · Micro Dust** — an obsidian vortex cloud of ~84,000 ultra-fine dust grains that now *breathes and drifts* with a silky, form-preserving **Flow Motion** field, a glowing focal orb and a soft studio backdrop. Every other mode (**SHARD**, SPHERE, CUBE, DISK, POINT) and both other directions (**B · Laboratory Alabaster**, **C · Twilight Signal**) are one click away.
+
+**Live demo (v1.1 is deployed today — v1.2 goes live with the Day 2 re-deploy):** https://tlarbqor548-hue.github.io/verper-demo/stipple-3d-studio/
+
+100% local by default. No install, no account, no build step, **zero network requests on load** — open `index.html` and it runs (double-click the file, or serve the folder from any static server). The only time STIPPLE touches the network is when *you* type your own Tripo / Meshy API key and press **Generate 360° 3D Model**.
+
+---
+
+## Quick start
+
+1. Unzip `stipple-3d-studio/`.
+2. Open `index.html` in Chrome, Edge, Safari or Firefox (WebGL required; a desktop GPU is recommended for the heaviest clouds).
+3. The studio opens on **A · Micro Dust** with **Flow Motion ON**. Pick another preset, one of the five built-in procedural samples, or drop in your own file:
+   - **3D files** — `.glb`, `.gltf`, `.obj` → sampled on the surface or voxelised into a solid dot grid.
+   - **Images** — `.png`, `.jpg`, `.webp` → **two honest modes** in `01 SOURCE`:
+     - **Local 2.5D Relief** (default, instant, 100% offline) — luminance becomes depth, producing a front-facing 2.5D relief. It is **not** a true 360° volume, and the UI says so.
+     - **AI 3D · 360° (API)** — real Tripo 3D / Meshy reconstruction using your own API key (provider credits apply). See the AI section below.
+4. Choose one of the three art directions (A / B / C) or one of the 4 one-click looks in each.
+5. Tune **06 · Flow Motion** (speed, amplitude, turbulence, breathing, cursor field).
+6. Export **GLB** (merged particle mesh for Blender / C4D), **PLY** (binary RGB point cloud) or **PNG** (1× / 2× / 3×, optional transparent alpha).
+
+No file you open ever leaves your device unless you personally press *Generate* in the AI 3D tab with your own key — the studio has no server and makes zero background requests.
+
+---
+
+## What's new in v1.2
+
+### 1) Flow Motion — silky, luxury organic living motion (DEFAULT ON)
+- **GPU curl-field displacement** inside the vertex shader for *every* form: DUST / POINT (`THREE.Points` via `onBeforeCompile`) and SHARD / SPHERE / CUBE / DISK (`InstancedMesh` via `onBeforeCompile` on the PBR/basic materials). 85k+ particles animate on the GPU — no per-frame CPU matrix loops.
+- The field is the **analytical curl of a 3-wave harmonic potential** (divergence-free swirl, two octaves) plus a slow **breathing radial ripple**. Every particle orbits its *own home position* with a bounded amplitude, so the silhouette stays crisp and never drifts off screen.
+- **Cursor Field** (mouse): a damped, transient soft vortex (**Swirl**) or fluid push (**Repel**) as the pointer glides across the stage; it springs back to form when the cursor leaves. `Off` disables it.
+- New **`06 · FLOW MOTION`** panel: **Motion** toggle (ON by default), **Breathing** toggle, **Flow speed**, **Amplitude / Drift**, **Turbulence / Scale**, **Cursor field** (`Off / Repel / Swirl`). Also a **Flow motion** button in the top bar, a **Flow** button in the mobile stage tools, and the **`M`** key.
+- **Each art direction tunes its own signature feel:**
+  - **A · Obsidian Dust** — ultra-slow suspended dark-matter shimmer & soft breathing ripples (speed 0.28, amp 0.26, turbulence 0.42).
+  - **B · Laboratory Alabaster** — whisper-soft carbon-ink paper wave drifting gently like wind over sand (speed 0.30, amp 0.22, turbulence 0.52).
+  - **C · Twilight Signal** — silky slow iridescent plasma currents (speed 0.34, amp 0.30, turbulence 0.46).
+- **`Space` still toggles Auto-rotate only; `M` / the Flow button toggles Flow Motion** — the two are clearly separate controls. Changing Flow Motion sliders only updates shader uniforms (no geometry rebuild), so dragging stays instant.
+- **Exports stay clean:** PNG captures the live frame at the current Flow Motion time (the transient pointer field is frozen to 0 for the snapshot); PLY / GLB capture the clean rest shape (shader flow is not baked).
+- If the OS requests *reduced motion* (`prefers-reduced-motion`), Flow Motion and Auto-rotate start **OFF**.
+
+### 2) AI 3D · 360° bridge — honest, bring-your-own API key (Tripo / Meshy)
+Inside `01 SOURCE`, an **Image → 3D** switch separates the two modes instead of pretending they are the same:
+- **Local 2.5D Relief** — labelled as offline luminance-depth relief (not a 360° volume).
+- **AI 3D · 360° (API)** — real volume reconstruction, using **your own key**:
+  - Provider selector **`Tripo 3D (v3/v2)`** | **`Meshy (v2/v1)`**, plus an API-version toggle (current vs legacy).
+  - **Password-masked API key** field, **`Save key in this browser`** opt-in (off by default — memory only for this tab), **`Clear`** button, and a "Get a key ↗" link to the provider's key page.
+  - **Optional Local proxy URL** field + bundled zero-dependency proxy (`tools/cors-proxy.py`, `tools/cors-proxy.mjs`).
+  - **`Generate 360° 3D Model`** button → live staged progress (upload → task → poll → download → build). Press again while running to **cancel**.
+  - On success the returned **.glb** is parsed straight into STIPPLE's living dot/shard engine (you can then restyle it, apply Flow Motion, export GLB / PLY / PNG).
+  - Failures are explained inline: missing image / missing key / CORS / proxy unreachable / 401 bad key / 402 out of credits / task failed / download blocked.
+
+**Documented REST flows implemented (verified against the Dec-2026 docs):**
+
+| Provider | Version | Create | Poll | Result URL |
+|---|---|---|---|---|
+| Tripo 3D | **v3** (current) | `POST https://openapi.tripo3d.ai/v3/files` (multipart `file` → `file_token`) → `POST /v3/generation/image-to-model` `{ input, model: "v3.5-20261108", texture:false, pbr:false }` | `GET /v3/tasks/{task_id}` | `output.model_url` |
+| Tripo 3D | **v2** (legacy) | `POST https://api.tripo3d.ai/v2/openapi/upload` (multipart → `image_token`) → `POST /v2/openapi/task` `{ type:"image_to_model", file:{ type:"png", file_token } }` | `GET /v2/openapi/task/{task_id}` | `output.pbr_model` / `model` |
+| Meshy | **v2** (current) | `POST https://api.meshy.ai/openapi/v2/image-to-3d` `{ image_url: dataURI, should_texture:false, target_formats:["glb"] }` | `GET /openapi/v2/tasks/{id}` | `output.model_urls.glb` |
+| Meshy | **v1** (legacy) | `POST https://api.meshy.ai/openapi/v1/image-to-3d` `{ image_url: dataURI, should_texture:false }` | `GET /openapi/v1/image-to-3d/{id}` | `model_urls.glb` |
+
+All requests use `Authorization: Bearer <your key>`. The dropped image is normalised in-browser to a ≤1280 px PNG before upload. STIPPLE samples geometry only (textures are ignored by design), so the requests ask for an **untextured** mesh — cheaper and faster on your provider credits.
+
+**The honest CORS reality (documented by both vendors):**
+- **Tripo API does NOT support browser CORS calls** (Tripo help centre: it recommends a backend proxy; result CDN files also omit CORS headers). **Meshy also blocks CORS** (Meshy help centre: JS clients get 403). So a *direct* browser call from `file://` or a static host will normally fail with a network/CORS error — STIPPLE catches this and says exactly that instead of failing silently.
+- **Option A — bundled local proxy (works for real):**
+  ```
+  python3 tools/cors-proxy.py            # http://localhost:8787  (Python 3, stdlib only)
+  node tools/cors-proxy.mjs              # or Node 18+ (zero deps)
+  ```
+  Then paste **`http://localhost:8787`** into **Local proxy URL**. The proxy forwards only `/?url=<https target>` requests (method, `Authorization`, `Content-Type`, body), adds CORS headers, exposes `Retry-After` / `Location`, follows redirects and never logs keys. It binds to `127.0.0.1` only. Only use a proxy you trust — your key passes through it.
+- **Option B — no proxy at all:** generate on Tripo / Meshy's own site, download the `.glb`, and **drop it onto STIPPLE** — it loads instantly like any 3D file.
+
+**QA / demo mock path (zero network, no key):** open `index.html?mock=ai3d` (or set `window.__STIPPLE_AI3D_MOCK__ = true` before load). The panel is clearly labelled **`MOCK · NO API CALL`**, plays the staged progress and loads a tiny embedded 80-triangle GLB through the same parser — useful for demos and automated tests. Nothing is simulated without that flag.
+
+---
+
+## What's inside
+
+```
+stipple-3d-studio/
+├─ index.html               studio markup · classic <script> tags (works from file://)
+├─ styles.css               three art directions · 1px hairline UI system · responsive
+├─ app.js                   state, presets, UI wiring, file input, export, Flow Motion + image-mode controls
+├─ engine.js                sampling (surface · voxel · image relief), instanced shards/dots/dust,
+│                           PBR materials, procedural PMREM IBL, drift dispersion, studio backdrop,
+│                           focal orb, bloom, export, and the v1.2 GPU Flow Motion vertex field
+├─ ai3d.js                  v1.2 AI 3D · 360° bridge — Tripo v3/v2 + Meshy v2/v1 REST flows, BYO key,
+│                           opt-in localStorage, proxy routing, error mapping, labelled mock path
+├─ samples.js               5 procedural sample models (no external assets)
+├─ tools/
+│  ├─ cors-proxy.py         tiny local CORS proxy (Python 3, stdlib only)
+│  └─ cors-proxy.mjs        same, Node 18+ (zero deps)
+├─ assets/
+│  ├─ fonts.css             @font-face (self-hosted latin variable woff2)
+│  └─ fonts/                Familjen Grotesk · Fraunces · Geist Mono (SIL OFL,
+│                           see FONT-LICENSES.txt)
+├─ vendor/                  local Three.js r128 bundle (see list below)
+├─ examples/
+│  └─ sample-emblem.png     original transparent emblem for trying the image relief / AI 3D flow
+├─ README.md
+└─ LICENSE.txt
+```
+
+**Vendored locally (no CDN):** `three.min.js` (r128), `OrbitControls`, `EffectComposer`, `RenderPass`, `ShaderPass`, `MaskPass`, `Pass`, `UnrealBloomPass`, `CopyShader`, `LuminosityHighPassShader`, `GammaCorrectionShader`, `GLTFLoader`, `OBJLoader`, `GLTFExporter`, `PLYExporter`.
+
+STIPPLE's point-cloud PLY output is written by its own compact binary writer inside `engine.js`; Three.js's stock `PLYExporter.js` is bundled for reference / mesh use.
+
+---
+
+## The studio at a glance
+
+| # | Panel | What it does |
+|---|-------|--------------|
+| 01 | **Source** | 5 built-in samples, or drop/browse `.glb .gltf .obj .png .jpg .webp`. **Image → 3D** tabs: **Local 2.5D Relief** (Relief depth 0.10–1.40, Cutout Off / White BG / Black BG) or **AI 3D · 360° (API)** (Tripo / Meshy, BYO key, optional local proxy, Generate + progress). |
+| 02 | **Presets** | 4 curated one-click looks per art direction (12 total). |
+| 03 | **Form** | Particle form: **Sphere · Cube · Disk · Point · Shard · Dust**. Sampling: **Surface / Relief ↔ Voxel Grid**. Sliders: **Density** (0–100), **Particle size** (0.10–2.40×), **Drift / Dispersion** (0–1.00), **Scatter** (0–1.00). |
+| 04 | **Material** | **Matte · Brushed · Chrome · Glass · Obsidian · Emissive**. Colour mode: **Original · Ramp · Solid** + 9 palettes (Obsidian, Phosphor, Amber, Electric, Carbon, Cyanotype, Twilight, Ember, Botanic). |
+| 05 | **Light & Stage** | Light rig presets **Studio · Rim · Soft · Night** + Key / Rim / Ambient multipliers. Background colour picker + **Transparent**. **Studio backdrop** and **Focal orb** toggles. **Bloom** toggle with Strength / Threshold / Radius. |
+| 06 | **Flow Motion** | **Motion** (ON by default) · **Breathing** · **Flow speed** · **Amplitude / Drift** · **Turbulence / Scale** · **Cursor field** (`Off / Repel / Swirl`). |
+| 07 | **Export** | **GLB**, **PLY**, **PNG** (1× / 2× / 3×, follows the Transparent toggle) + inline GLB cap readout. |
+
+View: drag to orbit · scroll / pinch to zoom · double-click to reset.
+Keyboard: `R` reset view · `Space` toggle auto-rotate · `M` toggle Flow Motion · `1` `2` `3` switch art direction · `Esc` close export menu.
+
+### Three art directions
+
+- **A · Obsidian Dust (default)** — deep studio black `#070709` with a soft radial cyclorama + floor sheen, silver hairline HUD, **Obsidian Cloud** sample as **DUST** micro powder (84k grains at default density 92, size 0.55×, drift 0.42, **OBSIDIAN** material, focal orb on, restrained bloom). Presets: **Micro Dust** (default) · **Obsidian Shards** · Shatter Monolith · Obsidian Knot.
+- **B · Laboratory Alabaster** — warm paper `#F3F1EC`, fine carbon-ink **DUST** stipple, a drafting grid behind the stage, serif display type (Fraunces) over Swiss mono specs. Dieter Rams / Swiss lab mood. Presets: Paper Ribbon (59k) · Drafting Monolith · Carbon Knot · Ink Core.
+- **C · Twilight Signal** — midnight indigo `#080D18`, luminous cyan → violet → pink micro-dust cloud with additive glow and controlled bloom. Presets: Signal Core · Ion Ribbon · Violet Monolith · Cyan Knot.
+
+Each direction is a full curated state (background, palette, material, light, bloom, sample, backdrop, focal, Flow Motion tuning) and keeps your uploaded model if you have one. Switching direction restyles the upload rather than replacing it.
+
+---
+
+## Flow Motion — how it works
+
+- **Vertex field** (`STIPPLE_FLOW_GLSL` in `engine.js`): `stippleCurl(q, t)` is the analytical curl of a 3-wave vector potential (`A·sin(k·q + ωt)` per axis, two octaves, counter-drifting), so the displacement is incompressible swirl with zero look-up tables. A radial **breathing** term adds `sin(t·0.82 + k·home + h·0.9)` ripple. Per-particle hash varies amplitude (0.55–1.25×) and phase.
+- **Anchored:** displacement is always evaluated at the particle's *home* (its scattered/drifted rest position) and added on top — nothing integrates over time, so particles ripple around the form and the silhouette stays locked.
+- **Points** (DUST / POINT): injected at `#include <begin_vertex>` → `transformed += stippleFlow(position)`.
+- **Instanced** (SHARD / SPHERE / CUBE / DISK): `<project_vertex>` replaced by `mvPosition = instanceMatrix * mvPosition; mvPosition.xyz += stippleFlow(instanceMatrix[3].xyz);` — a rigid per-shard displacement that never warps the crystal shape.
+- **Uniforms** (shared refs across every dot material): `uFlowTime`, `uFlowAmp`, `uFlowFreq`, `uFlowBreath`, `uCursor`, `uCursorStr`, `uCursorMode` (0 off / 1 repel / 2 swirl), `uCursorR` (0.62 world units).
+- **Slider mapping:** `uFlowAmp = flowAmp × 0.34` (max 0.34 world units on the 2-unit sculpture — bounded); `uFlowFreq = 0.35 + flowFreq × 2.0`; clock advances `dt × flowSpeed × 1.45`; Motion **OFF** sets `uFlowAmp = 0` and freezes the clock → exact rest shape.
+- **Cursor field:** the pointer ray is intersected with the camera-facing plane through the origin; position and strength are exponential-damped in `_loop` (≈9/s and ≈7/s), so moving the mouse drags a soft vortex/repulsion and leaving lets the cloud spring back.
+- **Performance:** Flow sliders only change uniforms — `apply()` skips the geometry/colour re-upload unless an upload-relevant key changed (shape, material, palette, size, drift, scatter, density, mode, image depth/cutout, direction, bg, transparent).
+
+---
+
+## AI 3D · 360° — how it works
+
+- **Key handling:** typed keys live in memory only (`StippleAI3D.state.keys`) unless **Save key in this browser** is ticked (then `localStorage["stipple.ai3d.keys.v1"]` per provider). **Clear** wipes memory + storage. Keys are never logged, never put in URLs, and only appear in the `Authorization: Bearer …` header sent to the chosen provider (or your own proxy).
+- **Image prep:** any dropped PNG/JPG/WebP is redrawn to a ≤1280 px canvas and encoded as PNG — used as the multipart upload (Tripo) or `data:image/png;base64,…` (Meshy).
+- **Polling:** Tripo ~1.1 s for the first 3 polls then ~2.3 s; Meshy ~1.1 s then ~2.4 s; both cap at 8 minutes with the task id in the timeout message. Terminal states: Tripo `success / failed / banned / expired / cancelled`; Meshy `SUCCEEDED / FAILED / CANCELED`.
+- **Model download:** the result URL is fetched (through the proxy URL if set) → `ArrayBuffer` → `THREE.GLTFLoader.parse` → the studio's own sampling pipeline (same as a dropped `.glb`). If the CDN blocks the download (CORS), the error shows an **Open the .glb URL ↗** link so you can save it manually and drop it in.
+- **Proxy protocol (`tools/cors-proxy.py` / `.mjs`):** `<proxy>/?url=<url-encoded https target>`. Forwards method, `Authorization`, `Content-Type`, `Accept`, body; returns the upstream status/body plus `Access-Control-Allow-Origin: *`, exposes `Retry-After` / `Location`; answers `OPTIONS` preflight; follows redirects; HTTPS-only (use `--allow-local` for `http://127.0.0.1` test upstreams); binds `127.0.0.1:8787` by default; logs one line per request without headers.
+- **Mock path:** `?mock=ai3d` or `window.__STIPPLE_AI3D_MOCK__ = true` → labelled `MOCK · NO API CALL`, no key, no network; loads a base64-embedded 80-triangle GLB through the real parser.
+
+---
+
+## How sampling works
+
+- **3D → surface:** triangles are sampled uniformly by area. Live count is log-mapped from Density up to the form ceiling (DUST / POINT 120,000 · SHARD 90,000 · SPHERE 60,000 · CUBE / DISK 48,000). Normals, vertex colours (if the file carries them) and a form weight gradient drive the ramp.
+- **Drift / Dispersion:** each particle carries a seeded 3D-noise + outward-radial displacement vector (with a long tail for far-flung fragments). The slider scales it from 0 to 0.44 world units; the layout is deterministic, so it is stable while dragging.
+- **SHARD:** every instance is a flat-faceted triangular-bipyramid shard with seeded random 3D rotation and an elongated aspect ratio (0.72–2.17× length, width/depth variance), rendered with one `InstancedMesh` draw call.
+- **DUST:** crisp micro-spark point cloud (hard core + rapid falloff + faint 4-point glint) with per-grain brightness variation; additive on dark stages, normal ink blending on paper.
+- **3D → voxel grid:** the surface is rasterised into a grid (12 … 42 cells on the longest axis), then each Z column is parity-filled to a solid; you get axis-aligned voxels exactly like a massing model.
+- **Image → relief (Local 2.5D):** the image is averaged into a dot grid (up to 220 cells on the long edge). Luminance becomes Z depth and a luminance gradient becomes the normal; pixel RGB becomes the source colour. **Voxel Grid** snaps the same image into blocky relief columns. **Cutout** drops near-white or near-black backdrops for logos.
+- **Scatter** adds seeded Gaussian jitter (deterministic, so the layout is stable while you drag sliders).
+
+Everything is normalised to a 2-unit bounding box, centred at the origin, **Y-up**.
+
+---
+
+## Lighting & environment
+
+- **Procedural PMREM environment:** each direction builds its reflection environment from an in-memory canvas (dark studio gradient + softboxes for A, bright paper studio for B, indigo studio for C) via `PMREMGenerator`. Zero HDR/texture downloads.
+- **OBSIDIAN material:** `MeshPhysicalMaterial` dielectric black glass — low roughness, clearcoat 1.0, high env intensity — so flat shard facets catch crisp white strip-light glints against a near-black body.
+- **Studio backdrop:** a clip-space shader quad (radial charcoal glow + floor sheen + vignette + fine dither against banding). Shown only when the toggle is on and the output is opaque.
+- **Focal orb:** small emissive core + tiny secondary spark + soft additive halo + a low-intensity point light that kisses nearby shards.
+
+---
+
+## Export reference
+
+| Format | Contents | Notes |
+|--------|----------|-------|
+| **GLB** | One merged, indexed mesh (`STIPPLE_Dots`) with `POSITION`, `NORMAL`, `COLOR_0` and a PBR material named `STIPPLE_<material>` | **Auto-capped** evenly strided from the full cloud: **18,000 shards** (6-tri crystal), **16,000** dust/point spheres, **7,000** sphere dots, **9,000** disks, **5,000** cube voxels. Includes drift offsets, shard aspect ratios and rotations — **rest shape** (shader flow is not baked). Typical size 2–10 MB. |
+| **PLY** | Binary little-endian point cloud: `x y z` float32 + `red green blue` uchar per vertex (15 bytes / point) | Up to **120,000** points. Includes scatter + drift offsets — **rest shape**. Colour is sRGB. Opens in CloudCompare, MeshLab, Blender, QGIS. |
+| **PNG** | Current camera view at 1× / 2× / 3× the stage size | Renders full live density **at the current Flow Motion time** (the transient cursor field is zeroed for a clean capture). Opaque includes the studio backdrop (when on) or background colour; tick **Transparent** for RGBA alpha (backdrop and bloom are skipped on transparent PNGs). |
+
+Filenames are derived from the source, e.g. `stipple-cloud-14086dots.glb`, `stipple-cloud-84515pts.ply`, `stipple-cloud-1716x1632.png`, `tripo-360-sample-emblem.glb`.
+
+### File tips
+- Prefer **`.glb`** (single binary file). If you use `.gltf`, it must be self-contained (embedded buffers as data URIs) — external `.bin` files are blocked by the browser when running from `file://`.
+- Only geometry and vertex colours are sampled; textures and materials in the uploaded model are ignored by design.
+- Very large models are strided down to a 360k-triangle sampling proxy so the tab stays responsive.
+- `.obj` files load as geometry; UVs / MTL files are ignored.
+
+---
+
+## Tested (v1.2, headless Chromium / SwiftShader — Dec 2026)
+
+- **Default load 1440×900, 390×844 mobile and `file://`:** 0 console errors, 0 page errors, **0 external network requests**, 0 horizontal overflow (also on the open AI 3D tab). Default state: 84,515 dots · Flow Motion ON (speed 0.28 · amp 0.26 → `uFlowAmp` 0.0884 · turbulence 0.42 → `uFlowFreq` 1.19 · breathing ON · cursor field `swirl`).
+- **Flow Motion pixel proof (fixed camera, 0.8 s apart):** dust mean abs diff **9.43** / 20.2% pixels changed; blurred-mask silhouette IoU **0.85–0.87** per 0.8 s step (form preserved). Motion OFF: 0.003 diff (0.0% pixels changed) → exact rest shape. Amplitude 0.8 → 0.272 uniform → 10.3 diff.
+- **Every form animates on the GPU** (fresh page per form, 0 errors): dust 9.4 · point 11.3 · shard 5.8 · sphere 9.1 · cube 17.4 · disk 9.2 (mean abs diff over 0.8 s); all report `userData.stippleFlow = true` (points + instanced paths).
+- **Cursor field:** pointer at centre → `uCursorStr` 1.0, `uCursor` [0,0,0]; pointer leaves → strength decays to ~3e-7 within 1.5 s. `Off/Repel/Swirl` → uniform mode 0/1/2.
+- **Controls:** speed 1.20 → clock +1.77/s; amp 1.00 → 0.34, 0.00 → 0; turbulence 1.00 → 2.35; breathing toggle 1/0; top-bar **Flow motion** button, **M** key and mobile **Flow** button toggle Motion; **Space** toggles Auto-rotate only without touching Flow Motion. All 12 presets and 3 directions run with their own Flow tuning (A 0.28/0.26/0.42 · B 0.30/0.22/0.52 · C 0.34/0.30/0.46).
+- **Exports (Flow ON):** PNG 2× 1716×1632 RGBA (1.21 MB, also captured cleanly with the cursor field active) · PLY 84,515 pts (header says `STIPPLE v1.2`, exact N×15 body) · GLB 14,086 dots 9.47 MB (`glTF` magic, capped from 84,515).
+- **AI 3D bridge (Playwright network mocks, zero real API calls):**
+  - **Tripo v3** — `POST /v3/files` (439,842-byte multipart PNG, filename `stipple-input.png`) → `POST /v3/generation/image-to-model` body `{"input":"file_test_123","model":"v3.5-20261108","texture":false,"pbr":false}` → 3 polls (`queued` → `running 45` → `success`) → `model_url` downloaded → 80-tri model loaded as `tripo-360-sample-emblem.glb`, Readout `3D FILE`, 84,515 dots, progress 100%.
+  - **Meshy v2** — body keys `image_url` (data URI PNG) + `should_texture:false` + `target_formats:["glb"]` → 3 polls on `/openapi/v2/tasks/{id}` → `output.model_urls.glb` → loaded as `meshy-360-…glb`.
+  - **Tripo v2** — `/v2/openapi/upload` → `/v2/openapi/task` body `{type:"image_to_model", file:{type:"png", file_token}}` → `/v2/openapi/task/{id}` → `output.pbr_model` → loaded.
+  - **Meshy v1** — `{result}` create id → `/openapi/v1/image-to-3d/{id}` → `model_urls.glb` → loaded.
+  - **Proxy route** — with `http://localhost:8787` set, all 6/6 requests (upload, create, 3 polls, .glb download) went through `?url=<encoded>`; `tools/cors-proxy.py` verified end-to-end against a local upstream (OPTIONS 204, GET/POST JSON, 5,160-byte multipart with Authorization intact, binary GLB + redirect, 401 passthrough, 403 non-https, 400 missing url, 404 bad path, **no key in logs**).
+  - **Honest errors** — simulated network fail without proxy → "Blocked by CORS … run python3 tools/cors-proxy.py …"; with proxy set → "Could not reach the proxy at …"; mock 401 → "API key rejected (HTTP 401)…". No-image and no-key clicks are blocked locally without any request.
+  - **Persistence** — Save in browser checked → `{"tripo":"tsk_persist_key_123"}` in localStorage, restored (value + checkbox + hint) after reload; Clear wipes memory + storage; default is unchecked and nothing is stored.
+  - **Mock path** — `?mock=ai3d` → `MOCK · NO API CALL`, staged progress 5→100%, `mock-360-sample-emblem.glb` loaded via the real GLTF parser, **0 external requests**.
+- **Previews:** `downloads/stipple-3d-previews-v1.2/` — `preview-01-a-micro-dust-1440.png`, `preview-02-ai3d-api-panel-1440.png`, `preview-03/04/05-motion-t0/t1/t2.png`, `motion-preview-micro-dust.gif` (22-frame ping-pong, 440×440, 150 ms/frame, 2.81 MB), `preview-06-b-alabaster-1440.png`, `preview-07-mobile-390.png`.
+
+### Honest limitations
+- **AI providers block browser CORS** — direct calls from a static page will fail; the bundled local proxy (or downloading the `.glb` manually) is the supported real-world path. STIPPLE states this in the UI before you click Generate.
+- **Tripo v3 requires an explicit model id** — pinned to the Docs-recommended flagship `v3.5-20261108` (Dec 2026). If Tripo retires it, update `TRIPO_V3_MODEL` at the top of `ai3d.js`. Tripo v2 is kept as a legacy toggle; Meshy v1 is deprecated by Meshy (sunset Mar 2027) and kept as legacy.
+- **Textures are ignored** — STIPPLE samples geometry + vertex colour only, so AI requests ask for untextured meshes; the sculpt is always restyled by STIPPLE's palette/material system.
+- Headless QA runs on **SwiftShader (software Vulkan)** — live FPS readouts in the screenshots (10–42 fps) are CPU-rasterised; real GPUs run the same 60k–120k particle clouds far faster. Under sustained heavy switching SwiftShader can drop the WebGL context; the studio pauses, shows "Graphics context was reset — restoring…" and rebuilds environment + dots on restore (verified with `WEBGL_lose_context`).
+- GLB is intentionally capped for file size (see table); use PLY or PNG for full density.
+- The Node proxy (`tools/cors-proxy.mjs`) mirrors the Python proxy line-for-line but requires Node 18+; the Python one was exercised end-to-end in QA.
+
+---
+
+## Fonts
+
+Self-hosted latin-subset variable `.woff2` files, all under the **SIL Open Font License 1.1**:
+
+- **Familjen Grotesk** — Christian Thiel / Familjen Stockholm (UI + display, directions A & C)
+- **Fraunces** — Undercase Type (display serif, direction B)
+- **Geist Mono** — Vercel & Basement Studio (labels, numerics, HUD)
+
+See `assets/fonts/FONT-LICENSES.txt`. The three families are bundled so the studio works offline; they may not be sold on their own.
+
+---
+
+## Browser support
+
+Any current WebGL-capable browser. Desktop Chrome/Edge/Safari/Firefox recommended; the layout adapts down to 390 px phones (OrbitControls touch gestures work, view Reset / Auto / Flow buttons appear inside the stage). If a GPU reset occurs while the tab is in the background, rendering pauses and resumes automatically when the context is restored.
+
+---
+
+## License
+
+See `LICENSE.txt` — personal and commercial projects are allowed (including client work and selling the images, models and point clouds you export); reselling or redistributing the studio source itself is not.
+
+STIPPLE v1.2 · 2026 · built for designers, 3D artists and creative coders.

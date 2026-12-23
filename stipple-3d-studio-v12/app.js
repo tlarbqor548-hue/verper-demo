@@ -1,5 +1,5 @@
 /* ══════════════════════════════════════════════════════════════════════
-   STIPPLE — Dot & Particle 3D Studio · v1.2.1
+   STIPPLE — Dot & Particle 3D Studio · v1.2.2
    app.js — state, art directions, presets, UI wiring, file input, export,
    Flow Motion controls (gravity wells · organic clumping), Local 2.5D Relief ↔ AI 3D (API) source modes
    ══════════════════════════════════════════════════════════════════════ */

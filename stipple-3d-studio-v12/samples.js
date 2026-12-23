@@ -1,5 +1,5 @@
 /* ══════════════════════════════════════════════════════════════════════
-   STIPPLE — Dot & Particle 3D Studio · v1.2.1
+   STIPPLE — Dot & Particle 3D Studio · v1.2.2
    samples.js — five procedural built-in sample models (no external assets)
    Everything here is generated in code: Obsidian Cloud (organic vortex
    form) · Torus Knot · Monolith · Atom Core · Wave Ribbon. The engine

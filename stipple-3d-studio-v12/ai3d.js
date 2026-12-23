@@ -1,5 +1,5 @@
 /* ══════════════════════════════════════════════════════════════════════
-   STIPPLE — Dot & Particle 3D Studio · v1.2.1
+   STIPPLE — Dot & Particle 3D Studio · v1.2.2
    ai3d.js — honest "AI 3D · 360° (API)" bridge (bring your own API key)
 
    Providers (REST flows verified against the Dec-2026 docs):

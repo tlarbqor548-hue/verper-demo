@@ -1,9 +1,9 @@
 /* ══════════════════════════════════════════════════════════════════════
-   STIPPLE — Dot & Particle 3D Studio · v1.2.1
+   STIPPLE — Dot & Particle 3D Studio · v1.2.2
    engine.js — sampling, obsidian micro-shards & dust, PBR studio lighting,
    procedural PMREM environment, drift dispersion, focal orb, exports,
    v1.2 GPU Flow Motion (curl field · breathing · cursor field)
-   v1.2.1 non-uniform organic clumping + emergent / dissolving gravity wells
+   v1.2.2 continuous Gaussian + domain-warped gravity wells (v1.2.1 clumping kept)
    100% local · no network · works from file:// or any static server
    ══════════════════════════════════════════════════════════════════════ */
 (function (global) {
@@ -820,18 +820,21 @@
     return drift;
   }
 
-  /* ═══════════════════════ FLOW MOTION SHADER (v1.2 · wells v1.2.1) ══
+  /* ═══════════════════════ FLOW MOTION SHADER (v1.2 · wells v1.2.2) ══
      GPU vertex-field displacement shared by DUST / POINT and every
      instanced form (SHARD · SPHERE · CUBE · DISK).
        · curl of a 3-wave harmonic potential → divergence-free silky swirl
+       · v1.2.2 slow low-frequency domain warp BEFORE wells & drift, so every
+         gravity region is an organic curved ribbon — never a rigid circle
        · slow breathing radial ripple
        · v1.2.1 heavy-tailed per-particle speed / phase / amplitude (calm core,
          lively mid-field filaments, a few wandering halo grains)
-       · v1.2.1 4 staggered, ephemeral gravity wells: pull → swirl → dissolve
-         → re-spawn; occasional soft void wells part the dust to breathe
+       · v1.2.2 continuous Gaussian gravity wells (zero hard cutoff, zero inner
+         donut ring): soft dipole pull/push + gentle vortex, asymptotic decay
+       · v1.2.2 smooth tanh displacement saturation (no invisible wall / crease)
        · transient pointer field (repel / swirl) that springs back on leave
-     Displacement orbits the particle's own home position and is hard-clamped,
-     so the silhouette stays crisp. uFlowAmp = 0 ⇒ exact rest shape.        */
+     Displacement orbits the particle's own home position. uFlowAmp = 0 ⇒
+     exact rest shape.                                                    */
   const STIPPLE_FLOW_GLSL = [
     'uniform float uFlowTime;',
     'uniform float uFlowAmp;',
@@ -870,8 +873,25 @@
     '  vec3 curl2 = vec3(g6.y - g5.z, g4.z - g6.x, g5.x - g4.y);',
     '  return curl * 0.62 + curl2 * 0.30;',
     '}',
-    '/* uWellA[i] = (centre xyz, radius).  uWellB[i] = (strength, swirl, fade 0..1, polarity +1 pull / -1 push) */',
-    'vec3 stippleWells(vec3 home) {',
+    '/* v1.2.2 — slow low-frequency domain warp, evaluated BEFORE wells & drift. A circular Gaussian in warped space lands as a curved asymmetric organic ribbon. */',
+    'vec3 stippleWarp(vec3 p, float t) {',
+    '  float a1 = sin(p.y * 1.15 + p.z * 0.62 + t * 0.191);',
+    '  float b1 = cos(p.z * 1.07 - p.x * 0.71 - t * 0.157);',
+    '  float a2 = sin(p.x * 1.23 - p.y * 0.83 + t * 0.223);',
+    '  float b2 = cos(p.y * 0.97 + p.z * 1.11 + t * 0.139);',
+    '  float a3 = sin(p.z * 1.31 + p.x * 0.69 - t * 0.173);',
+    '  float b3 = cos(p.x * 0.94 - p.z * 0.88 + t * 0.203);',
+    '  vec3 w = vec3(',
+    '    a1 * b1 + 0.42 * sin(p.x * 2.37 + p.y * 0.71 + t * 0.117),',
+    '    a2 * b2 + 0.42 * sin(p.y * 2.21 + p.z * 0.64 - t * 0.131),',
+    '    a3 * b3 + 0.42 * sin(p.z * 2.53 + p.x * 0.58 + t * 0.149));',
+    '  return p + w * 0.34;',
+    '}',
+    '/* uWellA[i] = (centre xyz, sigma).  uWellB[i] = (strength, swirl, fade 0..1, polarity +1 pull / -1 push).',
+    '   v1.2.2 — pure continuous Gaussian influence: NO radius cutoff and NO inner donut ring.',
+    '     radial  = d * exp(-r²/2σ²)            → smooth dipole, linear at centre, zero at infinity',
+    '     swirl   = cross(axis, d)/sqrt(r²+ε²) * exp(-r²/2σ²) → gentle vortex vanishing at centre */',
+    'vec3 stippleWells(vec3 q) {',
     '  if (uWellAmt <= 0.0001) return vec3(0.0);',
     '  vec3 disp = vec3(0.0);',
     '  for (int i = 0; i < 4; i++) {',
@@ -879,33 +899,34 @@
     '    vec4 B = uWellB[i];',
     '    float fade = B.z;',
     '    if (fade < 0.002) continue;',
-    '    vec3 d = A.xyz - home;',
-    '    float dist = length(d);',
-    '    float R = max(A.w, 0.08);',
-    '    if (dist > R * 1.30) continue;',
-    '    vec3 dir = d / max(dist, 0.0001);',
+    '    float sig = max(A.w, 0.10);',
+    '    vec3 d = A.xyz - q;',
+    '    float r2 = dot(d, d);',
+    '    float g = exp(-r2 / (2.0 * sig * sig));',
     '    float fi = float(i);',
     '    vec3 axis = normalize(vec3(sin(fi * 2.13 + 0.7), 0.55 + 0.35 * cos(fi * 1.71), cos(fi * 3.31 + 1.9)));',
-    '    vec3 tang = cross(axis, dir);',
-    '    float tl = length(tang);',
-    '    tang = tl > 0.0001 ? tang / tl : vec3(0.0);',
-    '    float r0 = R * 0.22;',
-    '    vec3 wd = vec3(0.0);',
-    '    if (B.w > 0.0) {',
-    '      // attracting well — pinch the surrounding band toward a swirling inner ring (never a single dot)',
-    '      float t = clamp((dist - r0) / max(R - r0, 0.0001), 0.0, 1.0);',
-    '      float env = 1.0 - t * t * (3.0 - 2.0 * t);',
-    '      wd += dir * (B.x * (dist - r0) * env * 1.55);',
-    '      wd += tang * (B.y * env * R * 0.92 * (0.30 + 0.70 * t));',
-    '    } else {',
-    '      // soft void well — part particles outward to open a breathing pocket',
-    '      float env = 1.0 - smoothstep(0.0, R, dist);',
-    '      wd -= dir * (B.x * R * 0.72 * env);',
-    '      wd += tang * (B.y * R * 0.48 * env);',
-    '    }',
+    '    vec3 tang = cross(axis, d) * inversesqrt(r2 + 0.02);',
+    '    vec3 wd = d * (g * B.x * 0.86 * B.w);',
+    '    wd += tang * (g * B.y * sig * 0.68);',
     '    disp += wd * (fade * uWellAmt);',
     '  }',
     '  return disp;',
+    '}',
+    '/* v1.2.2 — signed wake strength of the warped Gaussian field (subtle per-grain shimmer) */',
+    'float stippleWake(vec3 q) {',
+    '  if (uWellAmt <= 0.0001) return 0.0;',
+    '  float s = 0.0;',
+    '  for (int i = 0; i < 4; i++) {',
+    '    vec4 A = uWellA[i];',
+    '    vec4 B = uWellB[i];',
+    '    float fade = B.z;',
+    '    if (fade < 0.002) continue;',
+    '    float sig = max(A.w, 0.10);',
+    '    vec3 d = A.xyz - q;',
+    '    float g = exp(-dot(d, d) / (2.0 * sig * sig));',
+    '    s += g * fade * B.w * B.x;',
+    '  }',
+    '  return clamp(s * 0.85, -1.0, 1.0);',
     '}',
     'vec3 stippleFlow(vec3 home) {',
     '  if (uFlowAmp <= 0.00001) return vec3(0.0);',
@@ -916,16 +937,18 @@
     '  float rl = length(home);',
     '  float live = mix(0.55, 1.16, smoothstep(0.18, 0.85, rl));',
     '  float ampVar = (mix(0.26, 1.04, h1) + tail * 1.55) * live;',
-    '  vec3 disp = stippleCurl(home * uFlowFreq, uFlowTime) * uFlowAmp * ampVar;',
-    '  vec3 rdir = rl > 0.0001 ? home / rl : vec3(0.0, 1.0, 0.0);',
-    '  float br = sin(uFlowTime * 0.82 + dot(home, vec3(0.9, 1.3, 0.7)) + h1 * 1.7);',
+    '  vec3 q = stippleWarp(home, uFlowTime);',
+    '  vec3 disp = stippleCurl(q * uFlowFreq, uFlowTime) * uFlowAmp * ampVar;',
+    '  float ql = length(q);',
+    '  vec3 rdir = ql > 0.0001 ? q / ql : vec3(0.0, 1.0, 0.0);',
+    '  float br = sin(uFlowTime * 0.82 + dot(q, vec3(0.9, 1.3, 0.7)) + h1 * 1.7);',
     '  disp += rdir * (uFlowAmp * uFlowBreath * (0.30 + 0.34 * br) * (0.55 + 0.45 * ampVar));',
     '  vec3 wob = vec3(',
     '    sin(uFlowTime * (0.85 + h3 * 1.20) + h1 * 41.0),',
     '    sin(uFlowTime * (0.72 + h2 * 1.25) + h2 * 57.0 + 1.7),',
     '    sin(uFlowTime * (0.95 + h1 * 1.15) + h3 * 23.0 + 4.1));',
     '  disp += wob * (uFlowAmp * (0.045 + 0.16 * tail));',
-    '  disp += stippleWells(home) * mix(0.55, 1.30, h1);',
+    '  disp += stippleWells(q) * mix(0.55, 1.30, h1);',
     '  if (uCursorStr > 0.001) {',
     '    vec3 d = home - uCursor;',
     '    float dl = length(d);',
@@ -938,10 +961,10 @@
     '      disp += (d / (dl + 0.001)) * (f * uCursorStr * 0.20);',
     '    }',
     '  }',
-    '  // hard tether — wells + flow can never tear a grain far from its home anchor',
+    '  // v1.2.2 — smooth tanh tether: asymptotic saturation, never a hard wall or fold crease',
     '  float dl = length(disp);',
     '  float dmax = 0.46 + 0.36 * uWellAmt;',
-    '  if (dl > dmax) disp *= dmax / dl;',
+    '  disp *= dmax * tanh(dl / max(dmax, 1e-4)) / max(dl, 1e-4);',
     '  return disp;',
     '}'
   ].join('\n');
@@ -961,13 +984,15 @@
   /* state keys that actually require a geometry / colour re-upload */
   const UPLOAD_KEYS = ['shape', 'material', 'colorMode', 'palette', 'bg', 'transparent', 'direction', 'size', 'drift', 'scatter', 'clump'];
 
-  /* v1.2.1 — four staggered, non-repeating gravity wells (period in seconds at the default flow speed).
-     mix:true wells occasionally flip polarity to a soft void that parts the dust. */
+  /* v1.2.2 — four slow, non-commensurate Gaussian gravity wells (period in seconds at the
+     default flow speed: 9.3 · 11.7 · 14.1 · 16.9).  Each breathes in and out on a raised-
+     cosine envelope over `active` of its cycle, then lies dormant — never pops or snaps.
+     mix:true wells occasionally flip polarity to a soft outward push that parts the dust. */
   const WELL_DEFS = [
-    { T: 5.70,  off: 2.40, swirl: 1.15, mix: false, repelP: 0.00 },
-    { T: 7.90,  off: 5.80, swirl: 1.35, mix: false, repelP: 0.00 },
-    { T: 10.30, off: 1.10, swirl: 0.95, mix: true,  repelP: 0.46 },
-    { T: 13.10, off: 9.30, swirl: 0.85, mix: true,  repelP: 0.34 }
+    { T: 9.30,  off: 0.00,  swirl: 1.15, mix: false, repelP: 0.00, active: 0.64 },
+    { T: 11.70, off: 4.20,  swirl: 1.30, mix: false, repelP: 0.00, active: 0.60 },
+    { T: 14.10, off: 8.10,  swirl: 0.95, mix: true,  repelP: 0.40, active: 0.62 },
+    { T: 16.90, off: 12.60, swirl: 0.85, mix: true,  repelP: 0.30, active: 0.58 }
   ];
   function wellRand(i, cyc, k) {
     let h = Math.imul(i + 17, 374761393) ^ Math.imul(cyc + 31, 668265263) ^ Math.imul(k + 7, 0x7fffffff);
@@ -1306,21 +1331,22 @@
         shader.uniforms.uWellAmt = u.uWellAmt;
         shader.uniforms.uWellA = u.uWellA;
         shader.uniforms.uWellB = u.uWellB;
-        shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\n' + STIPPLE_FLOW_GLSL + (withGrain ? '\nattribute float aGrain;\nvarying float vGrain;' : ''));
+        shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\n' + STIPPLE_FLOW_GLSL + (withGrain ? '\nattribute float aGrain;\nvarying float vGrain;\nvarying float vShimmer;' : ''));
         if (isInstanced) {
           shader.vertexShader = shader.vertexShader.replace('#include <project_vertex>', STIPPLE_FLOW_PROJECT_INST);
         } else if (withGrain) {
-          // each grain carries its own size factor, and larger (halo) grains read softer
-          shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = vec3( position );\n\ttransformed += stippleFlow( position );\n\tvGrain = aGrain;');
-          shader.vertexShader = shader.vertexShader.replace('gl_PointSize = size;', 'gl_PointSize = size * aGrain;');
-          shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vGrain;');
-          shader.fragmentShader = shader.fragmentShader.replace('#include <map_particle_fragment>', '#include <map_particle_fragment>\n\tdiffuseColor.a *= clamp(1.30 - 0.40 * vGrain, 0.30, 1.0);');
+          // each grain carries its own size factor; larger (halo) grains read softer;
+          // v1.2.2 — a faint shimmer tracks the warped Gaussian wake (dims in push wells, glints in pull ribbons)
+          shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = vec3( position );\n\ttransformed += stippleFlow( position );\n\tvGrain = aGrain;\n\tvShimmer = ( uFlowAmp > 0.00001 && uWellAmt > 0.0001 ) ? stippleWake( stippleWarp( position, uFlowTime ) ) : 0.0;');
+          shader.vertexShader = shader.vertexShader.replace('gl_PointSize = size;', 'gl_PointSize = size * aGrain * ( 1.0 + 0.12 * vShimmer );');
+          shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vGrain;\nvarying float vShimmer;');
+          shader.fragmentShader = shader.fragmentShader.replace('#include <map_particle_fragment>', '#include <map_particle_fragment>\n\tdiffuseColor.a *= clamp(1.30 - 0.40 * vGrain, 0.30, 1.0) * clamp(1.0 + 0.26 * vShimmer, 0.70, 1.30);');
           material.userData.stippleGrain = true;
         } else {
           shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = vec3( position );\n\ttransformed += stippleFlow( position );');
         }
       };
-      material.customProgramCacheKey = function () { return isInstanced ? 'stipple-flow-inst-v121' : (withGrain ? 'stipple-flow-pts-v121-g' : 'stipple-flow-pts-v121'); };
+      material.customProgramCacheKey = function () { return isInstanced ? 'stipple-flow-inst-v122' : (withGrain ? 'stipple-flow-pts-v122-g' : 'stipple-flow-pts-v122'); };
       material.userData.stippleFlow = true;
       return material;
     }
@@ -1695,10 +1721,11 @@
       this.controls.autoRotate = !!state.autoRotate;
     }
 
-    /* v1.2.1 — ephemeral gravity wells: each one fades in → holds → dissolves to 0 →
-       lies dormant → re-spawns on a fresh grain anchor of the current form.
-       Cycles are staggered (5.7 · 7.9 · 10.3 · 13.1 s) and hashed per cycle so
-       the field never repeats visibly. */
+    /* v1.2.2 — ephemeral Gaussian gravity wells: each one breathes in/out on a smooth
+       raised-cosine (sin²) envelope over the active part of its cycle, drifts slowly along
+       a curved orbit, then dissolves to exactly 0 before re-spawning on a fresh grain
+       anchor.  Cycles are long and non-commensurate (9.3 · 11.7 · 14.1 · 16.9 s) and
+       hashed per cycle, so the field never repeats visibly and never pops. */
     _updateWells() {
       const fu = this._flowUniforms;
       const A = fu.uWellA.value, B = fu.uWellB.value;
@@ -1715,25 +1742,29 @@
         const tt = t + w.off;
         const cyc = Math.floor(tt / w.T);
         const ph = tt / w.T - cyc;
+        // raised-cosine breathe: 0 → 1 → 0 over the active window, zero slope at both ends
         let env = 0;
-        if (ph < 0.16) { const k = ph / 0.16; env = k * k * (3 - 2 * k); }
-        else if (ph < 0.58) env = 0.90 + 0.10 * Math.sin((ph - 0.16) * 21.0 + i * 1.7);
-        else if (ph < 0.86) { const k = 1 - (ph - 0.58) / 0.28; env = k * k * (3 - 2 * k); }
-        else env = 0;
+        if (ph < w.active) {
+          const s = Math.sin(Math.PI * (ph / w.active));
+          env = Math.pow(s * s, 0.90);
+        }
         // anchor: a grain of the current cloud → the well always lives inside the form
         const idx = Math.min(n - 1, Math.floor(wellRand(i, cyc, 1) * n)) * 3;
         const bx = P[idx], by = P[idx + 1], bz = P[idx + 2];
-        // slow drift through / around the form
-        const dr = 0.10 + 0.09 * wellRand(i, cyc, 2);
-        const wx = bx + Math.sin(t * (0.37 + 0.22 * wellRand(i, cyc, 3)) + wellRand(i, cyc, 4) * 6.283) * dr;
-        const wy = by + Math.cos(t * (0.31 + 0.20 * wellRand(i, cyc, 5)) + wellRand(i, cyc, 6) * 6.283) * dr;
-        const wz = bz + Math.sin(t * (0.43 + 0.18 * wellRand(i, cyc, 7)) + wellRand(i, cyc, 8) * 6.283) * dr;
-        const R = 0.64 + 0.36 * wellRand(i, cyc, 9);
+        // slow curved drift: an elliptical orbit with its own phase per cycle
+        const ang = t * (0.34 + 0.24 * wellRand(i, cyc, 3)) + wellRand(i, cyc, 4) * 6.283;
+        const drA = 0.09 + 0.08 * wellRand(i, cyc, 2);
+        const drB = 0.07 + 0.07 * wellRand(i, cyc, 5);
+        const wx = bx + Math.cos(ang) * drA;
+        const wy = by + Math.sin(ang * 0.87 + wellRand(i, cyc, 6) * 6.283) * drB;
+        const wz = bz + Math.sin(ang + 1.1 + wellRand(i, cyc, 7) * 6.283) * drA * 0.8;
+        // sigma of the Gaussian influence (generous, continuous to infinity)
+        const sig = 0.54 + 0.28 * wellRand(i, cyc, 9);
         let pol = 1;
         if (w.mix && wellRand(i, cyc, 10) < w.repelP) pol = -1;
-        const str = 0.88 + 0.42 * wellRand(i, cyc, 11);
-        const swirl = w.swirl * (0.82 + 0.36 * wellRand(i, cyc, 12));
-        A[i].set(wx, wy, wz, R);
+        const str = 0.86 + 0.40 * wellRand(i, cyc, 11);
+        const swirl = w.swirl * (0.84 + 0.32 * wellRand(i, cyc, 12));
+        A[i].set(wx, wy, wz, sig);
         B[i].set(str, swirl, env, pol);
       }
     }
@@ -1918,7 +1949,7 @@
       const safeName = (this.source ? this.source.name : 'stipple').replace(/[^\x20-\x7E]/g, '_');
       const header = 'ply\n' +
         'format binary_little_endian 1.0\n' +
-        'comment STIPPLE v1.2.1 - Dot & Particle 3D Studio\n' +
+        'comment STIPPLE v1.2.2 - Dot & Particle 3D Studio\n' +
         'comment source ' + safeName + '\n' +
         'comment points ' + total + ' (exported ' + count + ', drift dispersion included)\n' +
         'comment units unit-normalized, Y-up, max bounding dimension = 2.0\n' +

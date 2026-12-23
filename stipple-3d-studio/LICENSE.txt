@@ -1,0 +1,42 @@
+STIPPLE — Dot & Particle 3D Studio
+License (v1.1)
+==================================================
+
+Copyright (c) 2026 Larbqor. All rights reserved.
+
+WHAT YOU MAY DO
+---------------
+- Use STIPPLE for personal projects.
+- Use STIPPLE for commercial projects, including client work and paid
+  deliverables. Everything you create and export with STIPPLE (GLB
+  meshes, PLY point clouds, PNG snapshots, opaque or transparent) is
+  yours: sell it, publish it and hand it to clients without restriction.
+- Modify the files for your own use, and install the studio on the
+  computers used by one person (the buyer).
+- Bundle the bundled typefaces with this product as delivered.
+
+WHAT YOU MAY NOT DO
+-------------------
+- Resell, sublicense, rent, share, publish, or otherwise redistribute
+  STIPPLE or its source files (in whole or in part), whether modified
+  or not, free or paid.
+- Bundle STIPPLE or its source files into another product, template
+  pack, course, or asset marketplace listing.
+- Claim authorship of the STIPPLE studio itself.
+
+THIRD-PARTY COMPONENTS
+----------------------
+- Three.js r128 + example modules (OrbitControls, EffectComposer,
+  UnrealBloomPass, GLTFLoader, OBJLoader, GLTFExporter, PLYExporter and
+  related passes/shaders), MIT License — Copyright Three.js Authors.
+- Familjen Grotesk, Fraunces and Geist Mono are licensed separately
+  under the SIL Open Font License 1.1.
+  See assets/fonts/FONT-LICENSES.txt.
+
+NO WARRANTY
+-----------
+STIPPLE is provided "as is", without warranty of any kind, express or
+implied. In no event shall the author be liable for any claim, damages,
+or other liability arising from the use of the software.
+
+This license applies to the STIPPLE studio and its source files.

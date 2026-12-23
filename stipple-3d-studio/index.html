@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en" data-dir="obsidian">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>STIPPLE — Dot &amp; Particle 3D Studio · v1.1</title>
+<meta name="description" content="STIPPLE v1.1 — a browser-only dot & particle 3D studio. Opens on A · Micro Dust: an 84,000-grain obsidian powder sculpture. Drop a .glb/.obj or an image, restyle three directions and export GLB, PLY or high-res PNG. No install, no account, no network.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/fonts.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="app" id="app">
+
+  <!-- ───────────────────────────── TOP BAR ───────────────────────────── -->
+  <header class="topbar">
+    <div class="brand" id="brand">
+      <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="4.6" cy="17.2" r="1.25"/><circle cx="9.4" cy="10.4" r="2.15"/><circle cx="14.3" cy="14.6" r="1.55"/><circle cx="19.0" cy="6.4" r="1.05"/><circle cx="17.6" cy="18.2" r="0.85"/>
+      </svg>
+      <span class="brand-word">STIPPLE</span>
+      <span class="brand-ver">V1.1</span>
+    </div>
+
+    <nav class="dirs" id="dirTabs" aria-label="Art direction">
+      <button class="dir is-on" data-dir-btn="obsidian" aria-pressed="true" title="Direction A — Obsidian Dust">
+        <b>A</b><span class="dir-t">Obsidian Dust</span><span class="dir-s">Micro-dust · Shards</span>
+      </button>
+      <button class="dir" data-dir-btn="alabaster" aria-pressed="false" title="Direction B — Laboratory Alabaster">
+        <b>B</b><span class="dir-t">Laboratory Alabaster</span><span class="dir-s">Paper · Carbon</span>
+      </button>
+      <button class="dir" data-dir-btn="twilight" aria-pressed="false" title="Direction C — Twilight Signal">
+        <b>C</b><span class="dir-t">Twilight Signal</span><span class="dir-s">Indigo · Lumen</span>
+      </button>
+    </nav>
+
+    <div class="top-right">
+      <button class="ghost" id="resetBtn" title="Reset camera (R)">Reset view</button>
+      <button class="ghost is-on" id="autoBtn" aria-pressed="true" title="Toggle auto-rotate (Space)">Auto-rotate</button>
+      <div class="export-wrap">
+        <button class="btn-export" id="exportBtn" aria-expanded="false" aria-haspopup="true">
+          <span class="bx-t">Export</span>
+          <span class="bx-d">GLB · PLY · PNG</span>
+        </button>
+        <div class="export-menu" id="exportMenu" hidden>
+          <button data-export="glb"><b>GLB Mesh</b><i>Merged dot mesh — Blender / C4D</i></button>
+          <button data-export="ply"><b>PLY Point Cloud</b><i>Binary · RGB colour per dot</i></button>
+          <button data-export="png"><b>PNG Snapshot</b><i>Current view · high-res · alpha</i></button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ───────────────────────────── MAIN GRID ─────────────────────────── -->
+  <div class="workspace">
+
+    <!-- LEFT RAIL · SOURCE -->
+    <aside class="rail rail-left" aria-label="Source and presets">
+
+      <section class="panel">
+        <div class="panel-h"><span class="num">01</span><span class="ttl">Source</span><span class="meta" id="srcMeta">SAMPLE</span></div>
+        <div class="samples" id="samples">
+          <button class="sample is-on" data-sample="cloud" aria-pressed="true">
+            <span class="thumb" data-thumb="cloud"></span>
+            <span class="s-n">Obsidian Cloud</span><span class="s-s">Vortex form</span>
+          </button>
+          <button class="sample" data-sample="knot" aria-pressed="false">
+            <span class="thumb" data-thumb="knot"></span>
+            <span class="s-n">Torus Knot</span><span class="s-s">Sculptural</span>
+          </button>
+          <button class="sample" data-sample="monolith" aria-pressed="false">
+            <span class="thumb" data-thumb="monolith"></span>
+            <span class="s-n">Monolith</span><span class="s-s">Brutalist</span>
+          </button>
+          <button class="sample" data-sample="core" aria-pressed="false">
+            <span class="thumb" data-thumb="core"></span>
+            <span class="s-n">Atom Core</span><span class="s-s">Orbital</span>
+          </button>
+          <button class="sample" data-sample="ribbon" aria-pressed="false">
+            <span class="thumb" data-thumb="ribbon"></span>
+            <span class="s-n">Wave Ribbon</span><span class="s-s">Organic</span>
+          </button>
+        </div>
+        <label class="drop" id="drop" for="fileInput">
+          <input type="file" id="fileInput" accept=".glb,.gltf,.obj,.png,.jpg,.jpeg,.webp">
+          <span class="drop-t">Drop a 3D model or image</span>
+          <span class="drop-s">.GLB .GLTF .OBJ — .PNG .JPG .WEBP · <u>browse</u></span>
+        </label>
+        <p class="drop-err" id="dropErr" hidden></p>
+        <div class="img-opts" id="imgOpts" hidden>
+          <label class="slider-row" for="imgDepth">
+            <span class="sl-h"><span class="sl-n">Relief depth</span><output class="sl-v" id="imgDepthVal" for="imgDepth">0.80</output></span>
+            <input type="range" id="imgDepth" min="10" max="140" step="1" value="80">
+          </label>
+          <div class="sub-h"><span class="sub-t">Cutout</span></div>
+          <div class="seg seg-3" id="cutSeg" role="group" aria-label="Cutout">
+            <button data-cut="off" class="is-on" aria-pressed="true">Off</button>
+            <button data-cut="white" aria-pressed="false">White BG</button>
+            <button data-cut="black" aria-pressed="false">Black BG</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-h"><span class="num">02</span><span class="ttl">Presets</span><span class="meta" id="presetMeta">4 LOOKS</span></div>
+        <div class="presets" id="presets"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-h"><span class="num">▦</span><span class="ttl">Readout</span><span class="meta">LIVE</span></div>
+        <dl class="readout">
+          <div><dt>Dots</dt><dd id="roDots">—</dd></div>
+          <div><dt>Source</dt><dd id="roSource">—</dd></div>
+          <div><dt>Sampling</dt><dd id="roMode">—</dd></div>
+          <div><dt>Last export</dt><dd id="roLast">—</dd></div>
+        </dl>
+      </section>
+    </aside>
+
+    <!-- STAGE -->
+    <main class="stage" id="stage">
+      <div class="stage-bg" aria-hidden="true"></div>
+      <canvas id="gl" aria-label="Live 3D dot stage — drag to orbit, scroll to zoom, double-click to reset"></canvas>
+
+      <div class="stage-head">
+        <div class="stage-no" id="stageNo">A</div>
+        <div class="stage-title">
+          <span class="eyebrow" id="stageEyebrow">DIRECTION A — OBSIDIAN · MICRO-DUST</span>
+          <h1 id="stageName">Obsidian Dust</h1>
+        </div>
+      </div>
+
+      <div class="stage-hud" aria-hidden="true">
+        <span>AZ <b id="hudAz">000.0</b>°</span>
+        <span>EL <b id="hudEl">00.0</b>°</span>
+        <span>DIST <b id="hudDist">4.15</b></span>
+        <span class="hud-fps"><b id="hudFps">60</b> FPS</span>
+      </div>
+
+      <div class="stage-foot">
+        <span class="fig" id="stageFig">FIG. 00 — OBSIDIAN CLOUD · — DUST</span>
+        <span class="hint">DRAG — ORBIT · SCROLL — ZOOM · DBL-CLICK — RESET</span>
+      </div>
+
+      <div class="stage-tools" aria-label="View controls">
+        <button id="resetBtnM" type="button">Reset</button>
+        <button id="autoBtnM" type="button" aria-pressed="true">Auto</button>
+      </div>
+
+      <div class="drop-overlay" id="dropOverlay" hidden><span>DROP TO SAMPLE</span></div>
+      <div class="toast" id="toast" hidden></div>
+      <i class="cm cm-tl" aria-hidden="true"></i><i class="cm cm-tr" aria-hidden="true"></i>
+      <i class="cm cm-bl" aria-hidden="true"></i><i class="cm cm-br" aria-hidden="true"></i>
+    </main>
+
+    <!-- RIGHT RAIL · STYLE -->
+    <aside class="rail rail-right" aria-label="Form, material, light and export">
+
+      <section class="panel">
+        <div class="panel-h"><span class="num">03</span><span class="ttl">Form</span><span class="meta" id="formMeta">DUST · SURFACE</span></div>
+        <div class="seg seg-6" id="shapeSeg" role="group" aria-label="Particle shape">
+          <button data-shape="sphere" aria-pressed="false">Sphere</button>
+          <button data-shape="cube" aria-pressed="false">Cube</button>
+          <button data-shape="disk" aria-pressed="false">Disk</button>
+          <button data-shape="point" aria-pressed="false">Point</button>
+          <button data-shape="shard" aria-pressed="false">Shard</button>
+          <button data-shape="dust" class="is-on" aria-pressed="true">Dust</button>
+        </div>
+        <div class="seg seg-2 seg-gap" id="modeSeg" role="group" aria-label="Sampling mode">
+          <button data-mode="surface" class="is-on" aria-pressed="true" id="modeSurfaceBtn">Surface</button>
+          <button data-mode="voxel" aria-pressed="false" id="modeVoxelBtn">Voxel Grid</button>
+        </div>
+        <div class="sliders">
+          <label class="slider-row" for="density">
+            <span class="sl-h"><span class="sl-n">Density</span><output class="sl-v" id="densityVal" for="density">92</output></span>
+            <input type="range" id="density" min="0" max="100" step="1" value="92">
+          </label>
+          <label class="slider-row" for="size">
+            <span class="sl-h"><span class="sl-n">Particle size</span><output class="sl-v" id="sizeVal" for="size">0.55×</output></span>
+            <input type="range" id="size" min="10" max="240" step="1" value="55">
+          </label>
+          <label class="slider-row" for="drift">
+            <span class="sl-h"><span class="sl-n">Drift / Dispersion</span><output class="sl-v" id="driftVal" for="drift">0.42</output></span>
+            <input type="range" id="drift" min="0" max="100" step="1" value="42">
+          </label>
+          <label class="slider-row" for="scatter">
+            <span class="sl-h"><span class="sl-n">Scatter</span><output class="sl-v" id="scatterVal" for="scatter">0.02</output></span>
+            <input type="range" id="scatter" min="0" max="100" step="1" value="2">
+          </label>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-h"><span class="num">04</span><span class="ttl">Material</span><span class="meta" id="matMeta">OBSIDIAN</span></div>
+        <div class="chips chips-3" id="matChips" role="group" aria-label="Material">
+          <button data-mat="matte" aria-pressed="false">Matte</button>
+          <button data-mat="brushed" aria-pressed="false">Brushed</button>
+          <button data-mat="chrome" aria-pressed="false">Chrome</button>
+          <button data-mat="glass" aria-pressed="false">Glass</button>
+          <button data-mat="obsidian" class="is-on" aria-pressed="true">Obsidian</button>
+          <button data-mat="emissive" aria-pressed="false">Emissive</button>
+        </div>
+        <div class="sub-h"><span class="sub-t">Colour mode</span><span class="sub-r" id="colorMeta">RAMP</span></div>
+        <div class="seg seg-3" id="colorSeg" role="group" aria-label="Colour mode">
+          <button data-color="original" aria-pressed="false">Original</button>
+          <button data-color="ramp" class="is-on" aria-pressed="true">Ramp</button>
+          <button data-color="solid" aria-pressed="false">Solid</button>
+        </div>
+        <div class="sub-h"><span class="sub-t">Palette</span><span class="sub-r" id="paletteMeta">OBSIDIAN</span></div>
+        <div class="palettes" id="palettes" role="group" aria-label="Colour palette"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-h"><span class="num">05</span><span class="ttl">Light &amp; Stage</span><span class="meta" id="lightMeta">RIM</span></div>
+        <div class="seg seg-4" id="lightSeg" role="group" aria-label="Light preset">
+          <button data-light="studio" aria-pressed="false">Studio</button>
+          <button data-light="rim" class="is-on" aria-pressed="true">Rim</button>
+          <button data-light="soft" aria-pressed="false">Soft</button>
+          <button data-light="night" aria-pressed="false">Night</button>
+        </div>
+        <div class="sliders sl-tight sl-grid3">
+          <label class="slider-row" for="keyL">
+            <span class="sl-h"><span class="sl-n">Key</span><output class="sl-v" id="keyVal" for="keyL">1.00×</output></span>
+            <input type="range" id="keyL" min="0" max="200" step="1" value="100">
+          </label>
+          <label class="slider-row" for="rimL">
+            <span class="sl-h"><span class="sl-n">Rim</span><output class="sl-v" id="rimVal" for="rimL">1.70×</output></span>
+            <input type="range" id="rimL" min="0" max="200" step="1" value="170">
+          </label>
+          <label class="slider-row" for="ambL">
+            <span class="sl-h"><span class="sl-n">Ambient</span><output class="sl-v" id="ambVal" for="ambL">0.75×</output></span>
+            <input type="range" id="ambL" min="0" max="200" step="1" value="75">
+          </label>
+        </div>
+        <div class="stage-row">
+          <label class="color-field" for="bgColor">
+            <span class="cf-t">Background</span>
+            <input type="color" id="bgColor" value="#070709">
+            <code id="bgHex">#070709</code>
+          </label>
+          <label class="toggle" for="transTgl">
+            <span class="tg-t">Transparent</span>
+            <input type="checkbox" id="transTgl">
+            <span class="tgl" aria-hidden="true"></span>
+          </label>
+        </div>
+        <div class="stage-row stage-row-tgl">
+          <label class="toggle" for="backdropTgl">
+            <span class="tg-t">Studio backdrop</span>
+            <input type="checkbox" id="backdropTgl" checked>
+            <span class="tgl" aria-hidden="true"></span>
+          </label>
+          <label class="toggle" for="focalTgl">
+            <span class="tg-t">Focal orb</span>
+            <input type="checkbox" id="focalTgl" checked>
+            <span class="tgl" aria-hidden="true"></span>
+          </label>
+        </div>
+        <div class="bloom-block">
+          <div class="bloom-h">
+            <label class="toggle" for="bloomTgl">
+              <span class="tg-t">Bloom</span>
+              <input type="checkbox" id="bloomTgl" checked>
+              <span class="tgl" aria-hidden="true"></span>
+            </label>
+            <span class="meta" id="bloomMeta">ON · 0.34</span>
+          </div>
+          <div class="sliders sl-tight sl-grid3">
+            <label class="slider-row" for="bloomStrength">
+              <span class="sl-h"><span class="sl-n">Strength</span><output class="sl-v" id="bStrengthVal" for="bloomStrength">0.34</output></span>
+              <input type="range" id="bloomStrength" min="0" max="120" step="1" value="34">
+            </label>
+            <label class="slider-row" for="bloomThreshold">
+              <span class="sl-h"><span class="sl-n">Threshold</span><output class="sl-v" id="bThresholdVal" for="bloomThreshold">0.80</output></span>
+              <input type="range" id="bloomThreshold" min="0" max="100" step="1" value="80">
+            </label>
+            <label class="slider-row" for="bloomRadius">
+              <span class="sl-h"><span class="sl-n">Radius</span><output class="sl-v" id="bRadiusVal" for="bloomRadius">0.52</output></span>
+              <input type="range" id="bloomRadius" min="0" max="100" step="1" value="52">
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel export-dock" id="exportPanel">
+        <div class="panel-h"><span class="num">06</span><span class="ttl">Export</span><span class="meta" id="exportMeta">LOCAL · 0 NETWORK</span></div>
+        <div class="dock-row">
+          <button class="exp-btn" data-export="glb"><b>GLB</b><i>3D dot mesh</i></button>
+          <button class="exp-btn" data-export="ply"><b>PLY</b><i>point cloud</i></button>
+          <button class="exp-btn exp-btn-main" data-export="png"><b>PNG</b><i id="pngDims">—</i></button>
+        </div>
+        <div class="dock-foot">
+          <div class="seg seg-3" id="pngScaleSeg" role="group" aria-label="PNG resolution scale">
+            <button data-scale="1" aria-pressed="false">1×</button>
+            <button data-scale="2" class="is-on" aria-pressed="true">2×</button>
+            <button data-scale="3" aria-pressed="false">3×</button>
+          </div>
+          <span class="dock-note">PNG scale · alpha follows the stage toggle</span>
+        </div>
+        <p class="dock-cap" id="glbNote">GLB auto-caps to 18k shards · PLY/PNG export full density</p>
+      </section>
+    </aside>
+  </div>
+
+  <!-- ───────────────────────────── STATUS BAR ────────────────────────── -->
+  <footer class="statusbar">
+    <span class="st-left"><b id="stState">READY</b> — LOCAL ONLY · 0 NETWORK REQUESTS</span>
+    <span class="st-mid">R — RESET VIEW · SPACE — AUTO-ROTATE · 1–3 — DIRECTION</span>
+    <span class="st-right">FAMILJEN GROTESK / FRAUNCES / GEIST MONO</span>
+  </footer>
+</div>
+
+<!-- ─────────────────────────── LOCAL VENDOR BUNDLE ───────────────────── -->
+<script src="vendor/three.min.js"></script>
+<script src="vendor/CopyShader.js"></script>
+<script src="vendor/LuminosityHighPassShader.js"></script>
+<script src="vendor/GammaCorrectionShader.js"></script>
+<script src="vendor/Pass.js"></script>
+<script src="vendor/MaskPass.js"></script>
+<script src="vendor/ShaderPass.js"></script>
+<script src="vendor/RenderPass.js"></script>
+<script src="vendor/UnrealBloomPass.js"></script>
+<script src="vendor/EffectComposer.js"></script>
+<script src="vendor/OrbitControls.js"></script>
+<script src="vendor/GLTFLoader.js"></script>
+<script src="vendor/OBJLoader.js"></script>
+<script src="vendor/GLTFExporter.js"></script>
+<script src="vendor/PLYExporter.js"></script>
+<!-- ─────────────────────────── APP ───────────────────────────────────── -->
+<script src="samples.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

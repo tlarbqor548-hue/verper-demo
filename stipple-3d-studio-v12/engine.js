@@ -1,8 +1,9 @@
 /* ══════════════════════════════════════════════════════════════════════
-   STIPPLE — Dot & Particle 3D Studio · v1.2
+   STIPPLE — Dot & Particle 3D Studio · v1.2.1
    engine.js — sampling, obsidian micro-shards & dust, PBR studio lighting,
    procedural PMREM environment, drift dispersion, focal orb, exports,
-   plus v1.2 GPU Flow Motion (curl field · breathing · cursor field)
+   v1.2 GPU Flow Motion (curl field · breathing · cursor field)
+   v1.2.1 non-uniform organic clumping + emergent / dissolving gravity wells
    100% local · no network · works from file:// or any static server
    ══════════════════════════════════════════════════════════════════════ */
 (function (global) {
@@ -63,6 +64,19 @@
     const x00 = L(c000, c100, fx), x10 = L(c010, c110, fx);
     const x01 = L(c001, c101, fx), x11 = L(c011, c111, fx);
     return L(L(x00, x10, fy), L(x01, x11, fy), fz);
+  }
+
+  /* v1.2.1 — multi-scale organic density field (0 = airy void, 1 = dense pocket).
+     Large pockets + a mid-scale ridge read as drifting clusters & filaments,
+     while a fine octave breaks the edges into grains instead of TV static. */
+  function organicField(x, y, z) {
+    const a = vnoise3(x * 1.12 + 4.1, y * 1.12 + 8.3, z * 1.12 + 2.7);
+    const b = vnoise3(x * 2.55 + 9.7, y * 2.55 + 1.9, z * 2.55 + 6.3);
+    const c = vnoise3(x * 5.40 + 2.3, y * 5.40 + 7.1, z * 5.40 + 3.9);
+    const f = 0.56 * a + 0.30 * b + 0.14 * c;
+    const pocket = sm3(clamp01((f - 0.31) / 0.38));
+    const ridge = 1 - Math.min(1, Math.abs(b - 0.5) * 3.8);
+    return clamp01(pocket * 0.80 + ridge * (0.24 + 0.38 * pocket));
   }
 
   /* ─────────────────────────── palettes ─────────────────────────────── */
@@ -248,19 +262,27 @@
     return cum;
   }
 
-  /* uniform-by-area surface sampling → dot cloud */
-  function sampleSurface(raw, count, seed) {
+  /* surface sampling → dot cloud.
+     v1.2.1: `organic` (0..1) rejection-samples against organicField() so
+     pockets fill densely while neighbouring areas open into airy voids;
+     0 reproduces the old uniform-by-area distribution exactly. */
+  function sampleSurface(raw, count, seed, organic) {
     const p = raw.positions, n = raw.normals;
     const cum = triangleAreas(raw);
     const total = cum[raw.triCount - 1] || 1;
     const wts = raw.vweights || computeVertexWeights(raw, 'form');
     const cols = raw.colors;
     const rnd = mulberry32(seed || 1);
+    const clump = clamp01(organic || 0);
     const pos = new Float32Array(count * 3);
     const nrm = new Float32Array(count * 3);
     const w = new Float32Array(count);
     const srcCol = cols ? new Float32Array(count * 3) : null;
-    for (let i = 0; i < count; i++) {
+    const dens = clump > 0.001 ? new Float32Array(count) : null;
+    const maxTries = clump > 0.001 ? Math.ceil(count * (1 + 4.4 * clump)) : count;
+    let i = 0, tries = 0;
+    while (i < count && tries < maxTries) {
+      tries++;
       const r = rnd() * total;
       let lo = 0, hi = raw.triCount - 1;
       while (lo < hi) {
@@ -277,6 +299,13 @@
       const px = ax * a + bx * b + cx * c;
       const py = ay * a + by * b + cy * c;
       const pz = az * a + bz * b + cz * c;
+      let d = 0.5;
+      if (dens) {
+        // acceptance = 1 in the densest pocket, (1 - clump) in the emptiest void
+        d = organicField(px, py, pz);
+        const keep = 1 - clump * (1 - d * d * (3 - 2 * d));
+        if (rnd() > keep) continue;
+      }
       let nx = n[o] * a + n[o + 3] * b + n[o + 6] * c;
       let ny = n[o + 1] * a + n[o + 4] * b + n[o + 7] * c;
       let nz = n[o + 2] * a + n[o + 5] * b + n[o + 8] * c;
@@ -290,15 +319,26 @@
         srcCol[i * 3 + 1] = cols[o + 1] * a + cols[o + 4] * b + cols[o + 7] * c;
         srcCol[i * 3 + 2] = cols[o + 2] * a + cols[o + 5] * b + cols[o + 8] * c;
       }
+      if (dens) dens[i] = d;
+      i++;
     }
     // if the model had vertex colours, drive the ramp by their luminance as well
     if (srcCol) {
-      for (let i = 0; i < count; i++) {
-        const lu = 0.2126 * srcCol[i * 3] + 0.7152 * srcCol[i * 3 + 1] + 0.0722 * srcCol[i * 3 + 2];
-        w[i] = clamp01(w[i] * 0.45 + lu * 0.62);
+      for (let k = 0; k < i; k++) {
+        const lu = 0.2126 * srcCol[k * 3] + 0.7152 * srcCol[k * 3 + 1] + 0.0722 * srcCol[k * 3 + 2];
+        w[k] = clamp01(w[k] * 0.45 + lu * 0.62);
       }
     }
-    return { count: count, positions: pos, normals: nrm, weights: w, srcColors: srcCol, meta: { mode: 'surface' } };
+    const fit = i === count;
+    return {
+      count: i,
+      positions: fit ? pos : pos.subarray(0, i * 3),
+      normals: fit ? nrm : nrm.subarray(0, i * 3),
+      weights: fit ? w : w.subarray(0, i),
+      srcColors: srcCol ? (fit ? srcCol : srcCol.subarray(0, i * 3)) : null,
+      density: dens ? (fit ? dens : dens.subarray(0, i)) : null,
+      meta: { mode: 'surface', organic: clump, attempts: tries }
+    };
   }
 
   /* voxel grid — surface shell + even-odd solid fill along Z */
@@ -320,7 +360,7 @@
     const plane = gx * gy;
 
     const M = clamp(Math.round(gx * gy * gz * 7), 36000, 320000);
-    const s = sampleSurface(raw, M, (seed || 1) + 7);
+    const s = sampleSurface(raw, M, (seed || 1) + 7, 0);   // uniform coverage; clumping is a surface-cloud effect
     const cells = new Map(); // key -> [count, wSum, nx, ny, nz, r, g, b]
     const hasSrc = !!s.srcColors;
     for (let i = 0; i < M; i++) {
@@ -780,13 +820,17 @@
     return drift;
   }
 
-  /* ═══════════════════════ FLOW MOTION SHADER (v1.2) ═════════════════
+  /* ═══════════════════════ FLOW MOTION SHADER (v1.2 · wells v1.2.1) ══
      GPU vertex-field displacement shared by DUST / POINT and every
      instanced form (SHARD · SPHERE · CUBE · DISK).
        · curl of a 3-wave harmonic potential → divergence-free silky swirl
        · slow breathing radial ripple
+       · v1.2.1 heavy-tailed per-particle speed / phase / amplitude (calm core,
+         lively mid-field filaments, a few wandering halo grains)
+       · v1.2.1 4 staggered, ephemeral gravity wells: pull → swirl → dissolve
+         → re-spawn; occasional soft void wells part the dust to breathe
        · transient pointer field (repel / swirl) that springs back on leave
-     Displacement orbits the particle's own home position and is bounded,
+     Displacement orbits the particle's own home position and is hard-clamped,
      so the silhouette stays crisp. uFlowAmp = 0 ⇒ exact rest shape.        */
   const STIPPLE_FLOW_GLSL = [
     'uniform float uFlowTime;',
@@ -797,6 +841,12 @@
     'uniform float uCursorStr;',
     'uniform float uCursorMode;',
     'uniform float uCursorR;',
+    'uniform float uWellAmt;',
+    'uniform vec4  uWellA[4];',
+    'uniform vec4  uWellB[4];',
+    'float stippleHash3(vec3 p, float s) {',
+    '  return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719)) + s * 17.137) * 43758.5453);',
+    '}',
     'vec3 stippleCurl(vec3 q, float t) {',
     '  vec3 a1 = vec3( 1.00,  0.83,  0.61);',
     '  vec3 b1 = vec3(-0.72,  1.11,  0.94);',
@@ -820,15 +870,62 @@
     '  vec3 curl2 = vec3(g6.y - g5.z, g4.z - g6.x, g5.x - g4.y);',
     '  return curl * 0.62 + curl2 * 0.30;',
     '}',
+    '/* uWellA[i] = (centre xyz, radius).  uWellB[i] = (strength, swirl, fade 0..1, polarity +1 pull / -1 push) */',
+    'vec3 stippleWells(vec3 home) {',
+    '  if (uWellAmt <= 0.0001) return vec3(0.0);',
+    '  vec3 disp = vec3(0.0);',
+    '  for (int i = 0; i < 4; i++) {',
+    '    vec4 A = uWellA[i];',
+    '    vec4 B = uWellB[i];',
+    '    float fade = B.z;',
+    '    if (fade < 0.002) continue;',
+    '    vec3 d = A.xyz - home;',
+    '    float dist = length(d);',
+    '    float R = max(A.w, 0.08);',
+    '    if (dist > R * 1.30) continue;',
+    '    vec3 dir = d / max(dist, 0.0001);',
+    '    float fi = float(i);',
+    '    vec3 axis = normalize(vec3(sin(fi * 2.13 + 0.7), 0.55 + 0.35 * cos(fi * 1.71), cos(fi * 3.31 + 1.9)));',
+    '    vec3 tang = cross(axis, dir);',
+    '    float tl = length(tang);',
+    '    tang = tl > 0.0001 ? tang / tl : vec3(0.0);',
+    '    float r0 = R * 0.22;',
+    '    vec3 wd = vec3(0.0);',
+    '    if (B.w > 0.0) {',
+    '      // attracting well — pinch the surrounding band toward a swirling inner ring (never a single dot)',
+    '      float t = clamp((dist - r0) / max(R - r0, 0.0001), 0.0, 1.0);',
+    '      float env = 1.0 - t * t * (3.0 - 2.0 * t);',
+    '      wd += dir * (B.x * (dist - r0) * env * 1.55);',
+    '      wd += tang * (B.y * env * R * 0.92 * (0.30 + 0.70 * t));',
+    '    } else {',
+    '      // soft void well — part particles outward to open a breathing pocket',
+    '      float env = 1.0 - smoothstep(0.0, R, dist);',
+    '      wd -= dir * (B.x * R * 0.72 * env);',
+    '      wd += tang * (B.y * R * 0.48 * env);',
+    '    }',
+    '    disp += wd * (fade * uWellAmt);',
+    '  }',
+    '  return disp;',
+    '}',
     'vec3 stippleFlow(vec3 home) {',
     '  if (uFlowAmp <= 0.00001) return vec3(0.0);',
-    '  float h = fract(sin(dot(home, vec3(12.9898, 78.233, 37.719))) * 43758.5453);',
-    '  float ampVar = mix(0.55, 1.25, h);',
-    '  vec3 disp = stippleCurl(home * uFlowFreq, uFlowTime) * uFlowAmp * ampVar;',
+    '  float h1 = stippleHash3(home, 1.0);',
+    '  float h2 = stippleHash3(home, 2.0);',
+    '  float h3 = stippleHash3(home, 3.0);',
+    '  float tail = pow(h2, 4.0);',
     '  float rl = length(home);',
+    '  float live = mix(0.55, 1.16, smoothstep(0.18, 0.85, rl));',
+    '  float ampVar = (mix(0.26, 1.04, h1) + tail * 1.55) * live;',
+    '  vec3 disp = stippleCurl(home * uFlowFreq, uFlowTime) * uFlowAmp * ampVar;',
     '  vec3 rdir = rl > 0.0001 ? home / rl : vec3(0.0, 1.0, 0.0);',
-    '  float br = sin(uFlowTime * 0.82 + dot(home, vec3(0.9, 1.3, 0.7)) + h * 0.9);',
-    '  disp += rdir * (uFlowAmp * uFlowBreath * (0.30 + 0.34 * br));',
+    '  float br = sin(uFlowTime * 0.82 + dot(home, vec3(0.9, 1.3, 0.7)) + h1 * 1.7);',
+    '  disp += rdir * (uFlowAmp * uFlowBreath * (0.30 + 0.34 * br) * (0.55 + 0.45 * ampVar));',
+    '  vec3 wob = vec3(',
+    '    sin(uFlowTime * (0.85 + h3 * 1.20) + h1 * 41.0),',
+    '    sin(uFlowTime * (0.72 + h2 * 1.25) + h2 * 57.0 + 1.7),',
+    '    sin(uFlowTime * (0.95 + h1 * 1.15) + h3 * 23.0 + 4.1));',
+    '  disp += wob * (uFlowAmp * (0.045 + 0.16 * tail));',
+    '  disp += stippleWells(home) * mix(0.55, 1.30, h1);',
     '  if (uCursorStr > 0.001) {',
     '    vec3 d = home - uCursor;',
     '    float dl = length(d);',
@@ -841,6 +938,10 @@
     '      disp += (d / (dl + 0.001)) * (f * uCursorStr * 0.20);',
     '    }',
     '  }',
+    '  // hard tether — wells + flow can never tear a grain far from its home anchor',
+    '  float dl = length(disp);',
+    '  float dmax = 0.46 + 0.36 * uWellAmt;',
+    '  if (dl > dmax) disp *= dmax / dl;',
     '  return disp;',
     '}'
   ].join('\n');
@@ -858,7 +959,21 @@
   ].join('\n');
 
   /* state keys that actually require a geometry / colour re-upload */
-  const UPLOAD_KEYS = ['shape', 'material', 'colorMode', 'palette', 'bg', 'transparent', 'direction', 'size', 'drift', 'scatter'];
+  const UPLOAD_KEYS = ['shape', 'material', 'colorMode', 'palette', 'bg', 'transparent', 'direction', 'size', 'drift', 'scatter', 'clump'];
+
+  /* v1.2.1 — four staggered, non-repeating gravity wells (period in seconds at the default flow speed).
+     mix:true wells occasionally flip polarity to a soft void that parts the dust. */
+  const WELL_DEFS = [
+    { T: 5.70,  off: 2.40, swirl: 1.15, mix: false, repelP: 0.00 },
+    { T: 7.90,  off: 5.80, swirl: 1.35, mix: false, repelP: 0.00 },
+    { T: 10.30, off: 1.10, swirl: 0.95, mix: true,  repelP: 0.46 },
+    { T: 13.10, off: 9.30, swirl: 0.85, mix: true,  repelP: 0.34 }
+  ];
+  function wellRand(i, cyc, k) {
+    let h = Math.imul(i + 17, 374761393) ^ Math.imul(cyc + 31, 668265263) ^ Math.imul(k + 7, 0x7fffffff);
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+  }
 
   /* ═══════════════════════════════ ENGINE ═════════════════════════════ */
   class StippleEngine {
@@ -881,6 +996,7 @@
       this._bgLin = new T.Color('#0A0B0D');
       /* v1.2 — Flow Motion uniforms (shared object refs across all dot materials) */
       this._flowTime = 0;
+      this._wellTime = 0;
       this._flowSpeed = 0.35;
       this._cursorMode = 0;
       this._cursor = new T.Vector3(0, 0, 0);
@@ -895,7 +1011,11 @@
         uCursor: { value: new T.Vector3(0, 0, 0) },
         uCursorStr: { value: 0 },
         uCursorMode: { value: 0 },
-        uCursorR: { value: 0.62 }
+        uCursorR: { value: 0.62 },
+        /* v1.2.1 — ephemeral gravity wells (A = centre xyz + radius, B = strength, swirl, fade, polarity) */
+        uWellAmt: { value: 0 },
+        uWellA: { value: [new T.Vector4(0, 0, 0, 0.8), new T.Vector4(0, 0, 0, 0.8), new T.Vector4(0, 0, 0, 0.8), new T.Vector4(0, 0, 0, 0.8)] },
+        uWellB: { value: [new T.Vector4(1, 1, 0, 1), new T.Vector4(1, 1, 0, 1), new T.Vector4(1, 1, 0, 1), new T.Vector4(1, 1, 0, 1)] }
       };
       this._initScene();
       this._bindResize();
@@ -1170,8 +1290,9 @@
 
     /* v1.2 — inject the Flow Motion vertex field into a built-in material.
        POINTS: displacement evaluated at the point's own `position`.
-       INSTANCED: rigid displacement evaluated at instanceMatrix[3].xyz. */
-    _attachFlow(material, isInstanced) {
+       INSTANCED: rigid displacement evaluated at instanceMatrix[3].xyz.
+       v1.2.1 — POINTS also take the per-grain size / softness attribute aGrain. */
+    _attachFlow(material, isInstanced, withGrain) {
       const u = this._flowUniforms;
       material.onBeforeCompile = function (shader) {
         shader.uniforms.uFlowTime = u.uFlowTime;
@@ -1182,14 +1303,24 @@
         shader.uniforms.uCursorStr = u.uCursorStr;
         shader.uniforms.uCursorMode = u.uCursorMode;
         shader.uniforms.uCursorR = u.uCursorR;
-        shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\n' + STIPPLE_FLOW_GLSL);
+        shader.uniforms.uWellAmt = u.uWellAmt;
+        shader.uniforms.uWellA = u.uWellA;
+        shader.uniforms.uWellB = u.uWellB;
+        shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\n' + STIPPLE_FLOW_GLSL + (withGrain ? '\nattribute float aGrain;\nvarying float vGrain;' : ''));
         if (isInstanced) {
           shader.vertexShader = shader.vertexShader.replace('#include <project_vertex>', STIPPLE_FLOW_PROJECT_INST);
+        } else if (withGrain) {
+          // each grain carries its own size factor, and larger (halo) grains read softer
+          shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = vec3( position );\n\ttransformed += stippleFlow( position );\n\tvGrain = aGrain;');
+          shader.vertexShader = shader.vertexShader.replace('gl_PointSize = size;', 'gl_PointSize = size * aGrain;');
+          shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vGrain;');
+          shader.fragmentShader = shader.fragmentShader.replace('#include <map_particle_fragment>', '#include <map_particle_fragment>\n\tdiffuseColor.a *= clamp(1.30 - 0.40 * vGrain, 0.30, 1.0);');
+          material.userData.stippleGrain = true;
         } else {
           shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = vec3( position );\n\ttransformed += stippleFlow( position );');
         }
       };
-      material.customProgramCacheKey = function () { return isInstanced ? 'stipple-flow-inst-v12' : 'stipple-flow-pts-v12'; };
+      material.customProgramCacheKey = function () { return isInstanced ? 'stipple-flow-inst-v121' : (withGrain ? 'stipple-flow-pts-v121-g' : 'stipple-flow-pts-v121'); };
       material.userData.stippleFlow = true;
       return material;
     }
@@ -1207,6 +1338,7 @@
         || prev.shape !== state.shape
         || prev.imgDepth !== state.imgDepth
         || prev.imgCutout !== state.imgCutout
+        || prev.clump !== state.clump
         || !this.cloud;
       if (resample) this._rebuildCloud(state);
       // v1.2 — Flow Motion / stage sliders only touch uniforms, so skip the
@@ -1235,7 +1367,8 @@
         } else {
           const maxN = MAX_BY_SHAPE[state.shape] || 48000;
           const N = Math.round(1500 * Math.pow(maxN / 1500, clamp01(state.density / 100)));
-          this.cloud = sampleSurface(src.raw, N, 20261223);
+          // v1.2.1 — organic clumping: dense pockets + airy voids (0 = old uniform sampling)
+          this.cloud = sampleSurface(src.raw, N, 20261223, state.clump != null ? state.clump : 0.6);
         }
       } catch (err) {
         console.error('[STIPPLE] sampling failed', err);
@@ -1254,6 +1387,17 @@
         const dv = new Float32Array(this.cloud.count);
         for (let i = 0; i < dv.length; i++) dv[i] = rnd();
         this.cloud.dustVar = dv;
+        // v1.2.1 — per-grain size / softness: pocket grains are small sharp glints,
+        // void grains lean larger and softer, and ~4% delicate halo grains wander wide
+        const gn = this.cloud.count;
+        const grain = new Float32Array(gn);
+        const dens = this.cloud.density;
+        for (let i = 0; i < gn; i++) {
+          const a = rnd(), d = dens ? dens[i] : 0.55;
+          if (a < 0.04) grain[i] = 1.45 + 0.55 * rnd();
+          else grain[i] = 0.62 + 0.16 * (1 - d) + 0.42 * Math.pow(rnd(), 2.0);
+        }
+        this.cloud.grain = grain;
       }
       if (this.cloud && this.cloud.count > 0 && !this.cloud.drift) {
         computeDrift(this.cloud, 20261223 + (this.cloud.count | 0));
@@ -1359,6 +1503,7 @@
       const isDust = shape === 'dust';
       const isShard = shape === 'shard';
       const colors = this._colorsFor(cloud, state, isPoints);
+      const grain = (cloud.grain && cloud.grain.length === n) ? cloud.grain : null;
 
       // spacing estimate & particle diameter
       let spacing;
@@ -1391,6 +1536,7 @@
         const g = new T.BufferGeometry();
         g.setAttribute('position', new T.BufferAttribute(pos, 3));
         g.setAttribute('color', new T.BufferAttribute(colors, 3));
+        if (grain) g.setAttribute('aGrain', new T.BufferAttribute(grain, 1));
         const pm = (isDust ? DUST_MAT : POINT_MAT)[state.material] || (isDust ? DUST_MAT.matte : POINT_MAT.matte);
         const useAdd = !bgLight && pm.additive && (DIR_CTX[state.direction] ? DIR_CTX[state.direction].pointAdd : true);
         const mat = new T.PointsMaterial({
@@ -1399,7 +1545,7 @@
           blending: useAdd ? T.AdditiveBlending : T.NormalBlending,
           toneMapped: (state.material === 'emissive' || state.material === 'obsidian') ? false : true
         });
-        this._attachFlow(mat, false);
+        this._attachFlow(mat, false, !!grain);
         const pts = new T.Points(g, mat);
         pts.frustumCulled = false;
         pts.renderOrder = 3;
@@ -1442,15 +1588,18 @@
         if (isShard) {
           e.set(sRot[o], sRot[o + 1], sRot[o + 2]);
           q.setFromEuler(e);
-          sc.set(d * sScl[o], d * sScl[o + 1], d * sScl[o + 2]);
+          const gs = grain ? (0.66 + 0.52 * grain[i]) : 1;
+          sc.set(d * gs * sScl[o], d * gs * sScl[o + 1], d * gs * sScl[o + 2]);
         } else if (shape === 'disk') {
-          sc.set(d, d, d);
+          const gs = grain ? (0.78 + 0.30 * grain[i]) : 1;
+          sc.set(d * gs, d * gs, d * gs);
           nv.set(cloud.normals[o], cloud.normals[o + 1], cloud.normals[o + 2]);
           if (nv.lengthSq() < 1e-6) nv.set(0, 0, 1);
           nv.normalize();
           q.setFromUnitVectors(zAxis, nv);
         } else if (shape === 'cube') {
-          sc.set(d, d, d);
+          const gs = grain ? (0.78 + 0.30 * grain[i]) : 1;
+          sc.set(d * gs, d * gs, d * gs);
           if (cloud.meta.mode !== 'voxel' && state.mode !== 'voxel') {
             e.set(rot[o], rot[o + 1], rot[o + 2]);
             q.setFromEuler(e);
@@ -1458,7 +1607,8 @@
             q.set(0, 0, 0, 1);
           }
         } else {
-          sc.set(d, d, d);
+          const gs = grain ? (0.78 + 0.30 * grain[i]) : 1;
+          sc.set(d * gs, d * gs, d * gs);
           q.set(0, 0, 0, 1);
         }
         m.compose(p, q, sc);
@@ -1535,12 +1685,57 @@
       fu.uFlowAmp.value = flowOn ? (state.flowAmp != null ? state.flowAmp : 0.28) * 0.34 : 0;
       fu.uFlowFreq.value = 0.35 + (state.flowFreq != null ? state.flowFreq : 0.42) * 2.0;
       fu.uFlowBreath.value = (flowOn && state.flowBreath) ? 1 : 0;
+      // v1.2.1 — ephemeral gravity wells master amount
+      fu.uWellAmt.value = flowOn ? (state.wellAmt != null ? state.wellAmt : 0.74) : 0;
       const cm = flowOn ? ({ off: 0, repel: 1, swirl: 2 }[state.cursorField] || 0) : 0;
       this._cursorMode = cm;
       fu.uCursorMode.value = cm;
 
       // auto rotate
       this.controls.autoRotate = !!state.autoRotate;
+    }
+
+    /* v1.2.1 — ephemeral gravity wells: each one fades in → holds → dissolves to 0 →
+       lies dormant → re-spawns on a fresh grain anchor of the current form.
+       Cycles are staggered (5.7 · 7.9 · 10.3 · 13.1 s) and hashed per cycle so
+       the field never repeats visibly. */
+    _updateWells() {
+      const fu = this._flowUniforms;
+      const A = fu.uWellA.value, B = fu.uWellB.value;
+      const st = this.state, cloud = this.cloud;
+      const on = !!(st && st.flow && cloud && cloud.count && this.dots);
+      if (!on) {
+        for (let i = 0; i < 4; i++) B[i].z = 0;
+        return;
+      }
+      const P = cloud.positions, n = cloud.count;
+      const t = this._wellTime;
+      for (let i = 0; i < 4; i++) {
+        const w = WELL_DEFS[i];
+        const tt = t + w.off;
+        const cyc = Math.floor(tt / w.T);
+        const ph = tt / w.T - cyc;
+        let env = 0;
+        if (ph < 0.16) { const k = ph / 0.16; env = k * k * (3 - 2 * k); }
+        else if (ph < 0.58) env = 0.90 + 0.10 * Math.sin((ph - 0.16) * 21.0 + i * 1.7);
+        else if (ph < 0.86) { const k = 1 - (ph - 0.58) / 0.28; env = k * k * (3 - 2 * k); }
+        else env = 0;
+        // anchor: a grain of the current cloud → the well always lives inside the form
+        const idx = Math.min(n - 1, Math.floor(wellRand(i, cyc, 1) * n)) * 3;
+        const bx = P[idx], by = P[idx + 1], bz = P[idx + 2];
+        // slow drift through / around the form
+        const dr = 0.10 + 0.09 * wellRand(i, cyc, 2);
+        const wx = bx + Math.sin(t * (0.37 + 0.22 * wellRand(i, cyc, 3)) + wellRand(i, cyc, 4) * 6.283) * dr;
+        const wy = by + Math.cos(t * (0.31 + 0.20 * wellRand(i, cyc, 5)) + wellRand(i, cyc, 6) * 6.283) * dr;
+        const wz = bz + Math.sin(t * (0.43 + 0.18 * wellRand(i, cyc, 7)) + wellRand(i, cyc, 8) * 6.283) * dr;
+        const R = 0.64 + 0.36 * wellRand(i, cyc, 9);
+        let pol = 1;
+        if (w.mix && wellRand(i, cyc, 10) < w.repelP) pol = -1;
+        const str = 0.88 + 0.42 * wellRand(i, cyc, 11);
+        const swirl = w.swirl * (0.82 + 0.36 * wellRand(i, cyc, 12));
+        A[i].set(wx, wy, wz, R);
+        B[i].set(str, swirl, env, pol);
+      }
     }
 
     /* ── camera helpers ── */
@@ -1582,6 +1777,9 @@
       const stFlow = this.state;
       if (stFlow && stFlow.flow) this._flowTime += dt * (this._flowSpeed || 0.35) * 1.45;
       this._flowUniforms.uFlowTime.value = this._flowTime;
+      // v1.2.1 — advance the gravity-well clock (real seconds at the default flow speed)
+      if (stFlow && stFlow.flow) this._wellTime += dt * clamp((this._flowSpeed || 0.28) / 0.28, 0.3, 2.4);
+      this._updateWells();
       this._cursor.lerp(this._cursorTarget, Math.min(1, dt * 9));
       const wantCursor = (this._cursorInside && stFlow && stFlow.flow && this._cursorMode > 0) ? 1 : 0;
       this._cursorStrength += (wantCursor - this._cursorStrength) * Math.min(1, dt * 7);
@@ -1720,7 +1918,7 @@
       const safeName = (this.source ? this.source.name : 'stipple').replace(/[^\x20-\x7E]/g, '_');
       const header = 'ply\n' +
         'format binary_little_endian 1.0\n' +
-        'comment STIPPLE v1.2 - Dot & Particle 3D Studio\n' +
+        'comment STIPPLE v1.2.1 - Dot & Particle 3D Studio\n' +
         'comment source ' + safeName + '\n' +
         'comment points ' + total + ' (exported ' + count + ', drift dispersion included)\n' +
         'comment units unit-normalized, Y-up, max bounding dimension = 2.0\n' +

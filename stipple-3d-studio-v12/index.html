@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
-<title>STIPPLE — Dot &amp; Particle 3D Studio · v1.2</title>
-<meta name="description" content="STIPPLE v1.2 — a browser-only dot & particle 3D studio. Opens on A · Micro Dust: an 84,000-grain obsidian powder sculpture with silky, form-preserving Flow Motion. Drop a .glb/.obj or an image (local 2.5D relief, or true 360° AI 3D with your own Tripo / Meshy key), restyle three directions and export GLB, PLY or high-res PNG. No install, no account, zero network by default.">
+<title>STIPPLE — Dot &amp; Particle 3D Studio · v1.2.1</title>
+<meta name="description" content="STIPPLE v1.2.1 — a browser-only dot & particle 3D studio. Opens on A · Micro Dust: an obsidian powder sculpture with non-uniform organic clumping, emergent gravity wells that pinch, swirl and dissolve, and silky form-preserving Flow Motion. Drop a .glb/.obj or an image (local 2.5D relief, or true 360° AI 3D with your own Tripo / Meshy key), restyle three directions and export GLB, PLY or high-res PNG. No install, no account, zero network by default.">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="assets/fonts.css">
 <link rel="stylesheet" href="styles.css">
@@ -20,7 +20,7 @@
         <circle cx="4.6" cy="17.2" r="1.25"/><circle cx="9.4" cy="10.4" r="2.15"/><circle cx="14.3" cy="14.6" r="1.55"/><circle cx="19.0" cy="6.4" r="1.05"/><circle cx="17.6" cy="18.2" r="0.85"/>
       </svg>
       <span class="brand-word">STIPPLE</span>
-      <span class="brand-ver">V1.2</span>
+      <span class="brand-ver">V1.2.1</span>
     </div>
 
     <nav class="dirs" id="dirTabs" aria-label="Art direction">
@@ -369,6 +369,14 @@
             <span class="sl-h"><span class="sl-n">Turbulence / Scale</span><output class="sl-v" id="flowFreqVal" for="flowFreq">0.42</output></span>
             <input type="range" id="flowFreq" min="0" max="100" step="1" value="42">
           </label>
+          <label class="slider-row" for="wellAmt">
+            <span class="sl-h"><span class="sl-n">Gravity wells</span><output class="sl-v" id="wellAmtVal" for="wellAmt">0.78</output></span>
+            <input type="range" id="wellAmt" min="0" max="100" step="1" value="78">
+          </label>
+          <label class="slider-row" for="clumpAmt">
+            <span class="sl-h"><span class="sl-n">Organic clumping</span><output class="sl-v" id="clumpVal" for="clumpAmt">0.66</output></span>
+            <input type="range" id="clumpAmt" min="0" max="100" step="1" value="66">
+          </label>
         </div>
         <div class="sub-h"><span class="sub-t">Cursor field</span><span class="sub-r" id="cursorMeta">SWIRL</span></div>
         <div class="seg seg-3" id="cursorSeg" role="group" aria-label="Cursor field">
@@ -376,7 +384,7 @@
           <button type="button" data-cursor="repel" aria-pressed="false">Repel</button>
           <button type="button" data-cursor="swirl" class="is-on" aria-pressed="true">Swirl</button>
         </div>
-        <p class="flow-note">GPU curl-field · anchored to each dot's home · silhouette-locked · springs back when the cursor leaves</p>
+        <p class="flow-note">GPU curl-field + 4 staggered gravity wells (form → swirl → dissolve → re-spawn) · anchored to each dot's home · clumping re-samples the dust</p>
       </section>
 
       <section class="panel export-dock" id="exportPanel">

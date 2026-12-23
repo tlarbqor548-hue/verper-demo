@@ -1,7 +1,7 @@
 /* ══════════════════════════════════════════════════════════════════════
-   STIPPLE — Dot & Particle 3D Studio · v1.2
+   STIPPLE — Dot & Particle 3D Studio · v1.2.1
    app.js — state, art directions, presets, UI wiring, file input, export,
-   Flow Motion controls, Local 2.5D Relief ↔ AI 3D (API) source modes
+   Flow Motion controls (gravity wells · organic clumping), Local 2.5D Relief ↔ AI 3D (API) source modes
    ══════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
@@ -42,7 +42,8 @@
         backdrop: true, focal: true,
         bloom: { on: true, strength: 0.34, threshold: 0.80, radius: 0.52 },
         autoRotate: true, imgDepth: 0.8, imgCutout: 'off',
-        flow: true, flowSpeed: 0.28, flowAmp: 0.26, flowFreq: 0.42, flowBreath: true, cursorField: 'swirl'
+        flow: true, flowSpeed: 0.28, flowAmp: 0.26, flowFreq: 0.42, flowBreath: true, cursorField: 'swirl',
+        wellAmt: 0.78, clump: 0.66
       },
       presets: [
         { id: 'powder-storm', name: 'Micro Dust', sub: 'Ultra-fine dust · glowing focal', patch: {
@@ -72,7 +73,8 @@
         backdrop: false, focal: false,
         bloom: { on: false, strength: 0.25, threshold: 0.7, radius: 0.5 },
         autoRotate: false, imgDepth: 0.8, imgCutout: 'off',
-        flow: true, flowSpeed: 0.30, flowAmp: 0.22, flowFreq: 0.52, flowBreath: true, cursorField: 'swirl'
+        flow: true, flowSpeed: 0.30, flowAmp: 0.22, flowFreq: 0.52, flowBreath: true, cursorField: 'swirl',
+        wellAmt: 0.64, clump: 0.52
       },
       presets: [
         { id: 'paper-ribbon', name: 'Paper Ribbon', sub: 'Fine carbon dust · soft light', patch: {
@@ -102,7 +104,8 @@
         backdrop: false, focal: false,
         bloom: { on: true, strength: 0.60, threshold: 0.34, radius: 0.62 },
         autoRotate: true, imgDepth: 0.8, imgCutout: 'off',
-        flow: true, flowSpeed: 0.34, flowAmp: 0.30, flowFreq: 0.46, flowBreath: true, cursorField: 'swirl'
+        flow: true, flowSpeed: 0.34, flowAmp: 0.30, flowFreq: 0.46, flowBreath: true, cursorField: 'swirl',
+        wellAmt: 0.72, clump: 0.60
       },
       presets: [
         { id: 'signal-core', name: 'Signal Core', sub: 'Micro-dust glow · cyan → violet', patch: {
@@ -257,6 +260,13 @@
     $('#flowAmpVal').textContent = (state.flowAmp != null ? state.flowAmp : 0.28).toFixed(2);
     $('#flowFreq').value = Math.round((state.flowFreq != null ? state.flowFreq : 0.42) * 100);
     $('#flowFreqVal').textContent = (state.flowFreq != null ? state.flowFreq : 0.42).toFixed(2);
+    // v1.2.1 — gravity wells + organic clumping
+    const wellAmt = state.wellAmt != null ? state.wellAmt : 0.74;
+    $('#wellAmt').value = Math.round(wellAmt * 100);
+    $('#wellAmtVal').textContent = wellAmt.toFixed(2);
+    const clump = state.clump != null ? state.clump : 0.62;
+    $('#clumpAmt').value = Math.round(clump * 100);
+    $('#clumpVal').textContent = clump.toFixed(2);
     setSeg('#cursorSeg', 'cursor', state.cursorField || 'off');
     $('#flowMeta').textContent = (state.flow ? 'ON' : 'OFF') + ' · ' + (state.flowSpeed != null ? state.flowSpeed : 0.35).toFixed(2);
     $('#hudFlow').textContent = state.flow ? (state.flowSpeed != null ? state.flowSpeed : 0.35).toFixed(2) : 'OFF';
@@ -751,6 +761,18 @@
       state.flowFreq = parseInt(e.target.value, 10) / 100;
       $('#flowFreqVal').textContent = state.flowFreq.toFixed(2);
       scheduleApply();
+    });
+    /* v1.2.1 — gravity wells (uniform only) + organic clumping (re-samples the form) */
+    $('#wellAmt').addEventListener('input', function (e) {
+      state.wellAmt = parseInt(e.target.value, 10) / 100;
+      $('#wellAmtVal').textContent = state.wellAmt.toFixed(2);
+      scheduleApply();
+    });
+    $('#clumpAmt').addEventListener('input', function (e) {
+      state.clump = parseInt(e.target.value, 10) / 100;
+      $('#clumpVal').textContent = state.clump.toFixed(2);
+      clearActivePreset();
+      debounceApply(120);
     });
     $('#cursorSeg').addEventListener('click', function (e) {
       const b = e.target.closest('button'); if (!b) return;

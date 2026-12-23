@@ -1,10 +1,10 @@
 # STIPPLE — Dot & Particle 3D Studio
 
-**v1.2 · Flow Motion + AI 3D Bridge (bring-your-own API key)** — A browser-only studio that turns a 3D model or a single image into a 360° shard / dust / dot / voxel sculpture you can restyle live and export as GLB, PLY or high-res PNG.
+**v1.2.1 · Organic Clumping + Emergent Gravity Wells** (on top of v1.2 Flow Motion + AI 3D Bridge) — A browser-only studio that turns a 3D model or a single image into a 360° shard / dust / dot / voxel sculpture you can restyle live and export as GLB, PLY or high-res PNG.
 
-Opens on **A · Micro Dust** — an obsidian vortex cloud of ~84,000 ultra-fine dust grains that now *breathes and drifts* with a silky, form-preserving **Flow Motion** field, a glowing focal orb and a soft studio backdrop. Every other mode (**SHARD**, SPHERE, CUBE, DISK, POINT) and both other directions (**B · Laboratory Alabaster**, **C · Twilight Signal**) are one click away.
+Opens on **A · Micro Dust** — an obsidian vortex cloud of ~84,000 ultra-fine dust grains that now forms **non-uniform pockets and airy voids** and drifts under **ephemeral gravity wells** (4 staggered wells that fade in, pinch the surrounding dust into swirling filaments, dissolve to zero and re-spawn elsewhere) inside the form-preserving **Flow Motion** field, with a glowing focal orb and a soft studio backdrop. Every other mode (**SHARD**, SPHERE, CUBE, DISK, POINT) and both other directions (**B · Laboratory Alabaster**, **C · Twilight Signal**) are one click away.
 
-**Live demo (v1.1 is deployed today — v1.2 goes live with the Day 2 re-deploy):** https://tlarbqor548-hue.github.io/verper-demo/stipple-3d-studio/
+**Live previews:** v1.2.1 preview → https://tlarbqor548-hue.github.io/verper-demo/stipple-3d-studio-v12/ · v1.1 live demo → https://tlarbqor548-hue.github.io/verper-demo/stipple-3d-studio/
 
 100% local by default. No install, no account, no build step, **zero network requests on load** — open `index.html` and it runs (double-click the file, or serve the folder from any static server). The only time STIPPLE touches the network is when *you* type your own Tripo / Meshy API key and press **Generate 360° 3D Model**.
 
@@ -20,10 +20,36 @@ Opens on **A · Micro Dust** — an obsidian vortex cloud of ~84,000 ultra-fine 
      - **Local 2.5D Relief** (default, instant, 100% offline) — luminance becomes depth, producing a front-facing 2.5D relief. It is **not** a true 360° volume, and the UI says so.
      - **AI 3D · 360° (API)** — real Tripo 3D / Meshy reconstruction using your own API key (provider credits apply). See the AI section below.
 4. Choose one of the three art directions (A / B / C) or one of the 4 one-click looks in each.
-5. Tune **06 · Flow Motion** (speed, amplitude, turbulence, breathing, cursor field).
+5. Tune **06 · Flow Motion** (speed, amplitude, turbulence, breathing, **gravity wells**, **organic clumping**, cursor field).
 6. Export **GLB** (merged particle mesh for Blender / C4D), **PLY** (binary RGB point cloud) or **PNG** (1× / 2× / 3×, optional transparent alpha).
 
 No file you open ever leaves your device unless you personally press *Generate* in the AI 3D tab with your own key — the studio has no server and makes zero background requests.
+
+---
+
+## What's new in v1.2.1
+
+### 1) Non-uniform organic clumping — no more TV-static density
+- `sampleSurface()` now rejection-samples every surface dot against a **multi-scale 3D noise field** (`organicField()`: large pockets + a mid-scale ridge for filaments + a fine grain octave). Pockets keep every grain; neighbouring areas thin out to `(1 − clump)` → **airy voids next to dense clusters** while the silhouette stays recognisable (blurred-mask IoU 0.90 vs uniform at the default 0.66).
+- Works on every surface form (DUST · POINT · SHARD · SPHERE · CUBE · DISK) and every built-in/uploaded model. Voxel grids and image relief stay uniformly faithful by design.
+- **Per-grain size / softness variance:** pocket grains are small sharp glints, sparse void grains lean larger and softer, and ~4 % delicate **halo grains** (size ×1.45–2.0) wander further. Points get a per-grain size factor (`aGrain` attribute) and softer alpha; instanced shards/spheres/cubes/disks get a per-instance scale jitter.
+- **3D grid density dispersion** (cell 0.12): var/mean **36.9 → 51.1** at clump 0.66 (+38 %; 62.9 at 0.80, 89.5 at 1.00).
+
+### 2) Ephemeral gravity wells — appear, pinch, swirl, dissolve, re-spawn
+- `stippleWells()` in `STIPPLE_FLOW_GLSL` drives **4 asynchronous wells** (`uWellA[4]` = centre xyz + radius, `uWellB[4]` = strength, swirl, fade 0–1, polarity ±1). They are updated every frame from JS with **staggered cycle periods of 5.7 s · 7.9 s · 10.3 s · 13.1 s** and hashed per cycle, so the field never repeats visibly.
+- Each well's envelope is **fade in → hold/peak → dissolve completely to 0 → dormant gap → re-spawn** on a fresh grain anchor of the current cloud (so a well always lives inside the form) with a slow drift.
+- **Attracting wells** pinch the surrounding band toward a small inner ring (`r0 = 0.22 R`, never a single collapsing dot) and add a **tangential swirl** around a per-well axis, so dust curls into dense pockets and filaments. **Soft void wells** (well 3 ~46 % and well 4 ~34 % of cycles) part particles outward to open a breathing pocket of negative space.
+- All displacement is a function of each particle's **home** anchor and hard-clamped (`0.46 + 0.36 × wellAmt` world units) — the 3D form never explodes or loses identity (silhouette IoU 0.82–0.97 across a full 4 s well cycle).
+- Applies to both `THREE.Points` (DUST / POINT) and `InstancedMesh` (SHARD / SPHERE / CUBE / DISK) through the same injected vertex field.
+
+### 3) Higher per-particle motion randomness
+- Heavy-tailed amplitude curve: `ampVar = (mix(0.26, 1.04, h1) + h2⁴ × 1.55) × live(radius)` — calm core grains, livelier mid-field filaments, and a small percentage of delicate drifting halo grains that wander further.
+- New per-grain wobble term with per-particle speed and phase (`sin(t·(0.85+h·1.2) + h·41)`, ×3 axes), so grains never move in lock-step.
+
+### 4) UI
+- Version badge / title → **V1.2.1**.
+- `06 · FLOW MOTION` gains two compact sliders: **Gravity wells** (0–1.00, default A 0.78 · B 0.64 · C 0.72 — uniform only) and **Organic clumping** (0–1.00, default A 0.66 · B 0.52 · C 0.60 — re-samples the cloud, same dot count; 0 = old uniform density). Clumping re-dots the form; the Gravity wells slider is instant.
+- Motion **OFF** still zeroes `uFlowAmp` and freezes both clocks → exact rest shape (0.000 pixel diff).
 
 ---
 
@@ -85,9 +111,9 @@ stipple-3d-studio/
 ├─ index.html               studio markup · classic <script> tags (works from file://)
 ├─ styles.css               three art directions · 1px hairline UI system · responsive
 ├─ app.js                   state, presets, UI wiring, file input, export, Flow Motion + image-mode controls
-├─ engine.js                sampling (surface · voxel · image relief), instanced shards/dots/dust,
+├─ engine.js                sampling (surface · organic clumping · voxel · image relief), instanced shards/dots/dust,
 │                           PBR materials, procedural PMREM IBL, drift dispersion, studio backdrop,
-│                           focal orb, bloom, export, and the v1.2 GPU Flow Motion vertex field
+│                           focal orb, bloom, export, and the v1.2/v1.2.1 GPU Flow Motion field + ephemeral gravity wells
 ├─ ai3d.js                  v1.2 AI 3D · 360° bridge — Tripo v3/v2 + Meshy v2/v1 REST flows, BYO key,
 │                           opt-in localStorage, proxy routing, error mapping, labelled mock path
 ├─ samples.js               5 procedural sample models (no external assets)
@@ -120,7 +146,7 @@ STIPPLE's point-cloud PLY output is written by its own compact binary writer ins
 | 03 | **Form** | Particle form: **Sphere · Cube · Disk · Point · Shard · Dust**. Sampling: **Surface / Relief ↔ Voxel Grid**. Sliders: **Density** (0–100), **Particle size** (0.10–2.40×), **Drift / Dispersion** (0–1.00), **Scatter** (0–1.00). |
 | 04 | **Material** | **Matte · Brushed · Chrome · Glass · Obsidian · Emissive**. Colour mode: **Original · Ramp · Solid** + 9 palettes (Obsidian, Phosphor, Amber, Electric, Carbon, Cyanotype, Twilight, Ember, Botanic). |
 | 05 | **Light & Stage** | Light rig presets **Studio · Rim · Soft · Night** + Key / Rim / Ambient multipliers. Background colour picker + **Transparent**. **Studio backdrop** and **Focal orb** toggles. **Bloom** toggle with Strength / Threshold / Radius. |
-| 06 | **Flow Motion** | **Motion** (ON by default) · **Breathing** · **Flow speed** · **Amplitude / Drift** · **Turbulence / Scale** · **Cursor field** (`Off / Repel / Swirl`). |
+| 06 | **Flow Motion** | **Motion** (ON by default) · **Breathing** · **Flow speed** · **Amplitude / Drift** · **Turbulence / Scale** · **Gravity wells** (0–1.00) · **Organic clumping** (0–1.00) · **Cursor field** (`Off / Repel / Swirl`). |
 | 07 | **Export** | **GLB**, **PLY**, **PNG** (1× / 2× / 3×, follows the Transparent toggle) + inline GLB cap readout. |
 
 View: drag to orbit · scroll / pinch to zoom · double-click to reset.
@@ -138,14 +164,15 @@ Each direction is a full curated state (background, palette, material, light, bl
 
 ## Flow Motion — how it works
 
-- **Vertex field** (`STIPPLE_FLOW_GLSL` in `engine.js`): `stippleCurl(q, t)` is the analytical curl of a 3-wave vector potential (`A·sin(k·q + ωt)` per axis, two octaves, counter-drifting), so the displacement is incompressible swirl with zero look-up tables. A radial **breathing** term adds `sin(t·0.82 + k·home + h·0.9)` ripple. Per-particle hash varies amplitude (0.55–1.25×) and phase.
+- **Vertex field** (`STIPPLE_FLOW_GLSL` in `engine.js`): `stippleCurl(q, t)` is the analytical curl of a 3-wave vector potential (`A·sin(k·q + ωt)` per axis, two octaves, counter-drifting), so the displacement is incompressible swirl with zero look-up tables. A radial **breathing** term adds `sin(t·0.82 + k·home + h·0.9)` ripple. Since v1.2.1 the per-particle hash uses a **heavy-tailed** amplitude `(mix(0.26, 1.04, h1) + h2⁴·1.55) × live(radius)` plus a small 3-axis per-grain wobble — calm core, lively mid-field, a few far-wandering halo grains.
+- **Gravity wells (v1.2.1):** `stippleWells(home)` loops over 4 uniform wells (`uWellA[4]`, `uWellB[4]`, master `uWellAmt`). JS `_updateWells()` computes each well's cycle phase from `_wellTime` (advances in real seconds at the default flow speed, scaled by the speed slider) with periods **5.7 / 7.9 / 10.3 / 13.1 s**; envelope **fade in (0–16 %) → hold (16–58 %) → dissolve (58–86 %) → dormant (86–100 %)**. A well picks its centre from a hashed current-cloud grain each cycle and drifts slowly. Attract polarity: radial pinch toward `r0 = 0.22 R` (`env = 1 − smoothstep(t)`) + tangential swirl `0.92·R·env·(0.3 + 0.7 t)`; void polarity: outward push `0.72·R·env` + softer swirl. Everything is multiplied by `fade × uWellAmt × mix(0.55, 1.30, h1)` and the whole field is hard-clamped to `0.46 + 0.36·uWellAmt`.
 - **Anchored:** displacement is always evaluated at the particle's *home* (its scattered/drifted rest position) and added on top — nothing integrates over time, so particles ripple around the form and the silhouette stays locked.
-- **Points** (DUST / POINT): injected at `#include <begin_vertex>` → `transformed += stippleFlow(position)`.
-- **Instanced** (SHARD / SPHERE / CUBE / DISK): `<project_vertex>` replaced by `mvPosition = instanceMatrix * mvPosition; mvPosition.xyz += stippleFlow(instanceMatrix[3].xyz);` — a rigid per-shard displacement that never warps the crystal shape.
-- **Uniforms** (shared refs across every dot material): `uFlowTime`, `uFlowAmp`, `uFlowFreq`, `uFlowBreath`, `uCursor`, `uCursorStr`, `uCursorMode` (0 off / 1 repel / 2 swirl), `uCursorR` (0.62 world units).
-- **Slider mapping:** `uFlowAmp = flowAmp × 0.34` (max 0.34 world units on the 2-unit sculpture — bounded); `uFlowFreq = 0.35 + flowFreq × 2.0`; clock advances `dt × flowSpeed × 1.45`; Motion **OFF** sets `uFlowAmp = 0` and freezes the clock → exact rest shape.
+- **Points** (DUST / POINT): injected at `#include <begin_vertex>` → `transformed += stippleFlow(position)`; a per-grain `aGrain` attribute also scales `gl_PointSize` and softens alpha of large halo grains.
+- **Instanced** (SHARD / SPHERE / CUBE / DISK): `<project_vertex>` replaced by `mvPosition = instanceMatrix * mvPosition; mvPosition.xyz += stippleFlow(instanceMatrix[3].xyz);` — a rigid per-shard displacement that never warps the crystal shape; instance scale carries the per-grain size jitter.
+- **Uniforms** (shared refs across every dot material): `uFlowTime`, `uFlowAmp`, `uFlowFreq`, `uFlowBreath`, `uCursor`, `uCursorStr`, `uCursorMode` (0 off / 1 repel / 2 swirl), `uCursorR` (0.62 world units), `uWellAmt`, `uWellA[4]`, `uWellB[4]`.
+- **Slider mapping:** `uFlowAmp = flowAmp × 0.34` (max 0.34 world units on the 2-unit sculpture — bounded); `uFlowFreq = 0.35 + flowFreq × 2.0`; clock advances `dt × flowSpeed × 1.45`; Motion **OFF** sets `uFlowAmp = 0` and freezes the clocks → exact rest shape.
 - **Cursor field:** the pointer ray is intersected with the camera-facing plane through the origin; position and strength are exponential-damped in `_loop` (≈9/s and ≈7/s), so moving the mouse drags a soft vortex/repulsion and leaving lets the cloud spring back.
-- **Performance:** Flow sliders only change uniforms — `apply()` skips the geometry/colour re-upload unless an upload-relevant key changed (shape, material, palette, size, drift, scatter, density, mode, image depth/cutout, direction, bg, transparent).
+- **Performance:** Flow Motion / Gravity wells sliders only change uniforms — `apply()` skips the geometry/colour re-upload unless an upload-relevant key changed (shape, material, palette, size, drift, scatter, **clump**, density, mode, image depth/cutout, direction, bg, transparent). Organic clumping re-samples (≈0.2 s for 84k dots) and the slider is debounced.
 
 ---
 
@@ -162,11 +189,12 @@ Each direction is a full curated state (background, palette, material, light, bl
 
 ## How sampling works
 
-- **3D → surface:** triangles are sampled uniformly by area. Live count is log-mapped from Density up to the form ceiling (DUST / POINT 120,000 · SHARD 90,000 · SPHERE 60,000 · CUBE / DISK 48,000). Normals, vertex colours (if the file carries them) and a form weight gradient drive the ramp.
+- **3D → surface:** triangles are sampled uniformly by area, then **v1.2.1 organic clumping** rejection-samples each candidate against `organicField(x,y,z)` (0 = uniform): acceptance `1 − clump·(1 − smoothstep(d))` — pockets keep every grain, voids thin to `1 − clump`. The loop keeps accepting until the exact requested count is reached (`clump = 0.66` ≈ 1.47× attempts). Live count is log-mapped from Density up to the form ceiling (DUST / POINT 120,000 · SHARD 90,000 · SPHERE 60,000 · CUBE / DISK 48,000). Normals, vertex colours (if the file carries them) and a form weight gradient drive the ramp.
+- **Per-grain variance (v1.2.1):** each accepted grain stores its local field value `d`, used for size/softness: `grain = 0.62 + 0.16(1 − d) + 0.42·rand²` and ~4 % halo grains at `1.45–2.0`. Points render `gl_PointSize × grain` with alpha `clamp(1.30 − 0.40·grain, 0.30, 1.0)`; instanced forms scale by `0.66 + 0.52·grain` (shards) or `0.78 + 0.30·grain`.
 - **Drift / Dispersion:** each particle carries a seeded 3D-noise + outward-radial displacement vector (with a long tail for far-flung fragments). The slider scales it from 0 to 0.44 world units; the layout is deterministic, so it is stable while dragging.
 - **SHARD:** every instance is a flat-faceted triangular-bipyramid shard with seeded random 3D rotation and an elongated aspect ratio (0.72–2.17× length, width/depth variance), rendered with one `InstancedMesh` draw call.
 - **DUST:** crisp micro-spark point cloud (hard core + rapid falloff + faint 4-point glint) with per-grain brightness variation; additive on dark stages, normal ink blending on paper.
-- **3D → voxel grid:** the surface is rasterised into a grid (12 … 42 cells on the longest axis), then each Z column is parity-filled to a solid; you get axis-aligned voxels exactly like a massing model.
+- **3D → voxel grid:** the surface is rasterised into a grid (12 … 42 cells on the longest axis) using uniform coverage (clumping is a surface-cloud effect), then each Z column is parity-filled to a solid; you get axis-aligned voxels exactly like a massing model.
 - **Image → relief (Local 2.5D):** the image is averaged into a dot grid (up to 220 cells on the long edge). Luminance becomes Z depth and a luminance gradient becomes the normal; pixel RGB becomes the source colour. **Voxel Grid** snaps the same image into blocky relief columns. **Cutout** drops near-white or near-black backdrops for logos.
 - **Scatter** adds seeded Gaussian jitter (deterministic, so the layout is stable while you drag sliders).
 
@@ -201,9 +229,21 @@ Filenames are derived from the source, e.g. `stipple-cloud-14086dots.glb`, `stip
 
 ---
 
-## Tested (v1.2, headless Chromium / SwiftShader — Dec 2026)
+## Tested (v1.2.1, headless Chromium / SwiftShader — Dec 2026)
 
-- **Default load 1440×900, 390×844 mobile and `file://`:** 0 console errors, 0 page errors, **0 external network requests**, 0 horizontal overflow (also on the open AI 3D tab). Default state: 84,515 dots · Flow Motion ON (speed 0.28 · amp 0.26 → `uFlowAmp` 0.0884 · turbulence 0.42 → `uFlowFreq` 1.19 · breathing ON · cursor field `swirl`).
+- **Default load 1440×900, 390×844 mobile and `file://`:** 0 console errors, 0 page errors, **0 external network requests**, 0 horizontal overflow (also on the open AI 3D tab). Default state: 84,515 dots · Flow ON (speed 0.28 · amp 0.26 → `uFlowAmp` 0.0884 · turbulence 0.42 → `uFlowFreq` 1.19 · breathing ON · cursor `swirl`) · **clump 0.66** (124,134 sample attempts) · **wellAmt 0.78**.
+- **Density dispersion (3D grid, cell 0.12, var/mean):** uniform 36.95 → clump 0.40 = 40.65 → **0.66 = 51.12 (+38 %)** → 0.80 = 62.95 → 1.00 = 89.50. Blurred-mask silhouette IoU vs uniform: 0.90 at 0.66, 0.86 at 0.80. `Organic clumping` slider: 0 → 84,515 dots / 84,515 attempts / density sd 0.000; 0.66 → 84,515 dots / 124,134 attempts / density mean 0.619 sd 0.279 (clears active preset).
+- **Gravity wells (same flow clock, wells 0 vs 0.78, well clock t = 0…10 s):** mean abs pixel diff 3.6–7.1, 8.8–15.8 % pixels changed → wells visibly re-shape the dust. Timeline check: staggered 5.7 / 7.9 / 10.3 / 13.1 s cycles fade 0 → 1 → 0 with dormant gaps; 2 attract wells always on, 2 mix wells flip to a soft void in ~46 % / ~34 % of their cycles (a void well was active throughout the default capture).
+- **4 s motion capture (16 steps × 0.25 s, fixed camera):** frame-to-frame mean abs diff 7.5 (17 % pixels changed); blurred silhouette IoU 0.97 per 0.25 s step and **0.82–1.00 across the whole 4 s cycle**; 53 of 56 grid cells change per step (motion is spread, not a single blip). GIF: 30-frame ping-pong, 520×500, 130 ms/frame, 3.99 s loop, 5.27 MB.
+- **Motion OFF:** 0.000 mean abs diff between frames 0.9 s apart → exact rest shape (`uFlowAmp = 0`, `uWellAmt = 0`, clocks frozen).
+- **Every form animates on the GPU** (fresh page per form, 0 errors): shard 6.6 · sphere 9.0 · cube 17.0 · disk 9.3 · point 11.0 · dust 8.6 (mean abs diff over 0.9 s); all `userData.stippleFlow = true`; points report `stippleGrain = true` + `aGrain` attribute.
+- **Controls:** speed 1.20 · amp 1.00 → 0.34 / 0.00 → 0 · turbulence 1.00 → 2.35 · breathing toggle 1/0 · cursor off/repel/swirl → 0/1/2 · top-bar **Flow motion** button sets `uFlowAmp` and `uWellAmt` to 0 · **M** restores · **Space** toggles auto-rotate only. All 12 presets and 3 directions run (A clump 0.66 / well 0.78 · B 0.52 / 0.64 · C 0.60 / 0.72). `Gravity wells` slider 0 / 1.00 / 0.78 → `uWellAmt` 0 / 1 / 0.78 (uniform only, no resample).
+- **Exports (Flow ON):** PNG 2× 1716×1632 RGBA 2.46 MB (also clean with cursor field active) · PLY 84,515 pts 1.27 MB (header `comment STIPPLE v1.2.1 - Dot & Particle 3D Studio`, exact N×15 body) · GLB 14,086 dots 9.47 MB (`glTF` magic, capped from 84,515).
+- **AI 3D bridge / mock path:** `?mock=ai3d` → `MOCK · NO API CALL`, staged progress, `mock-360-sample-emblem.glb` (80 tris) loaded → 84,515 dots, 0 external requests, 0 errors. (v1.2 AI bridge regression details retained below.)
+- **Previews (v1.2.1):** `downloads/stipple-3d-previews-v1.2.1/` — `preview-01-a-gravity-wells-1440.png`, `preview-02-panel-1440.png`, `preview-03-b-alabaster-1440.png`, `preview-04-mobile-390.png`, `motion-preview-gravity-wells.gif` (30-frame ping-pong, 520×500, 130 ms/frame, 3.99 s loop, 5.27 MB). Package: `downloads/STIPPLE-Dot-Particle-3D-Studio-v1.2.1.zip`.
+
+### v1.2 regression (retained)
+
 - **Flow Motion pixel proof (fixed camera, 0.8 s apart):** dust mean abs diff **9.43** / 20.2% pixels changed; blurred-mask silhouette IoU **0.85–0.87** per 0.8 s step (form preserved). Motion OFF: 0.003 diff (0.0% pixels changed) → exact rest shape. Amplitude 0.8 → 0.272 uniform → 10.3 diff.
 - **Every form animates on the GPU** (fresh page per form, 0 errors): dust 9.4 · point 11.3 · shard 5.8 · sphere 9.1 · cube 17.4 · disk 9.2 (mean abs diff over 0.8 s); all report `userData.stippleFlow = true` (points + instanced paths).
 - **Cursor field:** pointer at centre → `uCursorStr` 1.0, `uCursor` [0,0,0]; pointer leaves → strength decays to ~3e-7 within 1.5 s. `Off/Repel/Swirl` → uniform mode 0/1/2.
@@ -252,4 +292,4 @@ Any current WebGL-capable browser. Desktop Chrome/Edge/Safari/Firefox recommende
 
 See `LICENSE.txt` — personal and commercial projects are allowed (including client work and selling the images, models and point clouds you export); reselling or redistributing the studio source itself is not.
 
-STIPPLE v1.2 · 2026 · built for designers, 3D artists and creative coders.
+STIPPLE v1.2.1 · 2026 · built for designers, 3D artists and creative coders.

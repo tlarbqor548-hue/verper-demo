@@ -316,7 +316,7 @@ button:focus-visible, input:focus-visible, label:focus-within { outline: 1px sol
 .ai-fallback { margin: 9px 0 0; font-size: 9.5px; line-height: 1.5; color: var(--ink-3); }
 .ai-fallback b { color: var(--ink-2); font-weight: 500; }
 
-/* ── v1.2 · 06 Flow Motion panel ── */
+/* ── v1.2 / v1.2.1 · 06 Flow Motion panel (wells + organic clumping) ── */
 .flow-tgls { display: flex; align-items: center; gap: 18px; margin-bottom: 10px; }
 .flow-tgls .tg-t { font-size: 11px; }
 .flow-note { margin: 9px 0 0; font-family: var(--f-mono); font-size: 7.5px; line-height: 1.5; letter-spacing: .02em; color: var(--ink-3); }

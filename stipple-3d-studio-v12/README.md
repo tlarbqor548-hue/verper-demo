@@ -1,10 +1,10 @@
 # STIPPLE — Dot & Particle 3D Studio
 
-**v1.2.2 · Smooth Continuous Gaussian + Domain-Warped Gravity Wells** (on top of v1.2.1 Organic Clumping, v1.2 Flow Motion + AI 3D Bridge) — A browser-only studio that turns a 3D model or a single image into a 360° shard / dust / dot / voxel sculpture you can restyle live and export as GLB, PLY or high-res PNG.
+**v1.2.3 · Rounded ObsidianCloud Vortex Eye** (on top of v1.2.2 Smooth Continuous Gaussian + Domain-Warped Gravity Wells, v1.2.1 Organic Clumping, v1.2 Flow Motion + AI 3D Bridge) — A browser-only studio that turns a 3D model or a single image into a 360° shard / dust / dot / voxel sculpture you can restyle live and export as GLB, PLY or high-res PNG.
 
 Opens on **A · Micro Dust** — an obsidian vortex cloud of ~84,000 ultra-fine dust grains that now forms **non-uniform pockets and airy voids** and drifts under **soft domain-warped Gaussian gravity wells** (4 slow wells that breathe in, curl the dust into organic curved ribbons, dissolve to zero and re-spawn elsewhere) inside the form-preserving **Flow Motion** field, with a glowing focal orb and a soft studio backdrop. Every other mode (**SHARD**, SPHERE, CUBE, DISK, POINT) and both other directions (**B · Laboratory Alabaster**, **C · Twilight Signal**) are one click away.
 
-**Live previews:** v1.2.2 preview → https://tlarbqor548-hue.github.io/verper-demo/stipple-3d-studio-v12/ · v1.1 live demo → https://tlarbqor548-hue.github.io/verper-demo/stipple-3d-studio/
+**Live previews:** v1.2.3 preview → https://tlarbqor548-hue.github.io/verper-demo/stipple-3d-studio-v12/ · v1.1 live demo → https://tlarbqor548-hue.github.io/verper-demo/stipple-3d-studio/
 
 100% local by default. No install, no account, no build step, **zero network requests on load** — open `index.html` and it runs (double-click the file, or serve the folder from any static server). The only time STIPPLE touches the network is when *you* type your own Tripo / Meshy API key and press **Generate 360° 3D Model**.
 
@@ -24,6 +24,17 @@ Opens on **A · Micro Dust** — an obsidian vortex cloud of ~84,000 ultra-fine 
 6. Export **GLB** (merged particle mesh for Blender / C4D), **PLY** (binary RGB point cloud) or **PNG** (1× / 2× / 3×, optional transparent alpha).
 
 No file you open ever leaves your device unless you personally press *Generate* in the AI 3D tab with your own key — the studio has no server and makes zero background requests.
+
+---
+
+## What's new in v1.2.3
+
+### 1) `ObsidianCloud` — smooth ellipsoidal vortex eye (no more angular dark cutout)
+- **Cause of the v1.2.2 polygonal hollow** (`samples.js → buildCloud`): the old form was a displaced `TorusGeometry(0.70, 0.31, 44, 150)` (through-hole inner limb radius R − tube = **0.39**) whose fbm skin noise (`displace(ring, 1.05, 0.18)`) and lobed radial scaling jagged the inner limb (hole radius swung ≈ 0.25–0.55), then **four intersecting lobe spheres** were merged in — the big upper-left lobe (`r 0.40` at `(-0.40, 0.34)`) reached to ≈ **0.08** from the axis and its four diagonal intersections notched the hole into an angular polygon. Surface sampling also stopped dead at the rim → hard cliff.
+- **Fix — one continuous manifold ring tube**: the inner limb now sits exactly on a smooth low-frequency ellipse `a(u)` (`AX 0.47 · AY 0.41`, + 2–3 % smooth low-frequency wobble), the tube centre radius is `cr = a + tube` so any thickness bulge only grows **outward**, and the fbm skin displacement is multiplied by `smoothstep(0.32, 1.25, |v − π|)` — **0 at the inner limb** (clean round edge) and full on the outer skin (same ragged obsidian look).
+- **Old lobes folded into the tube**: the four lobe spheres are replaced by smooth angular gaussian thickness bulges (`bulge(u)`: upper-left 0.34 · lower-right 0.26 · upper-right 0.11 · lower-left 0.20) plus one small detached satellite sphere far outside the eye — nothing can intersect the hollow any more.
+- **Soft feathered vortex veil**: three tapered spiral ribbons (`ARMS 3`, turn 1.02, `w0` 0.150/0.125/0.115, width `∝ (1−t)^1.35`, radius → 0.04, `z` receding to −0.34) curl in from the inner limb and fade to a hairline toward the centre — the hollow thins out gradually under Drift instead of ending in a cliff.
+- Particle count is unchanged (**84,515** on default A/Micro Dust), silhouette scale stays ≈ v1.2.2 (outer radius ≈ 0.96–1.16), and **v1.2.2's smooth continuous Gaussian + domain-warped gravity wells are untouched** (engine.js shader identical). Version badge / title / PLY header → **V1.2.3**.
 
 ---
 
@@ -328,4 +339,4 @@ Any current WebGL-capable browser. Desktop Chrome/Edge/Safari/Firefox recommende
 
 See `LICENSE.txt` — personal and commercial projects are allowed (including client work and selling the images, models and point clouds you export); reselling or redistributing the studio source itself is not.
 
-STIPPLE v1.2.2 · 2026 · built for designers, 3D artists and creative coders.
+STIPPLE v1.2.3 · 2026 · built for designers, 3D artists and creative coders.

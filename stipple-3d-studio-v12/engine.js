@@ -1,9 +1,10 @@
 /* ══════════════════════════════════════════════════════════════════════
-   STIPPLE — Dot & Particle 3D Studio · v1.2.2
+   STIPPLE — Dot & Particle 3D Studio · v1.2.3
    engine.js — sampling, obsidian micro-shards & dust, PBR studio lighting,
    procedural PMREM environment, drift dispersion, focal orb, exports,
    v1.2 GPU Flow Motion (curl field · breathing · cursor field)
    v1.2.2 continuous Gaussian + domain-warped gravity wells (v1.2.1 clumping kept)
+   v1.2.3 rounded ObsidianCloud vortex eye (smooth ellipsoidal aperture + feathered spiral veil, samples.js)
    100% local · no network · works from file:// or any static server
    ══════════════════════════════════════════════════════════════════════ */
 (function (global) {
@@ -1949,7 +1950,7 @@
       const safeName = (this.source ? this.source.name : 'stipple').replace(/[^\x20-\x7E]/g, '_');
       const header = 'ply\n' +
         'format binary_little_endian 1.0\n' +
-        'comment STIPPLE v1.2.2 - Dot & Particle 3D Studio\n' +
+        'comment STIPPLE v1.2.3 - Dot & Particle 3D Studio\n' +
         'comment source ' + safeName + '\n' +
         'comment points ' + total + ' (exported ' + count + ', drift dispersion included)\n' +
         'comment units unit-normalized, Y-up, max bounding dimension = 2.0\n' +

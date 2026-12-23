@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
-<title>STIPPLE — Dot &amp; Particle 3D Studio · v1.1</title>
-<meta name="description" content="STIPPLE v1.1 — a browser-only dot & particle 3D studio. Opens on A · Micro Dust: an 84,000-grain obsidian powder sculpture. Drop a .glb/.obj or an image, restyle three directions and export GLB, PLY or high-res PNG. No install, no account, no network.">
+<title>STIPPLE — Dot &amp; Particle 3D Studio · v1.3</title>
+<meta name="description" content="STIPPLE v1.3 — a browser-only dot & particle 3D studio. Opens on A · Micro Dust: an obsidian powder sculpture with a smooth rounded vortex eye, non-uniform organic clumping, domain-warped Gaussian gravity wells that breathe, swirl and dissolve with zero hard edges, and silky form-preserving Flow Motion. Drop a .glb/.obj or an image — v1.3 adds lazy in-browser AI depth (Depth Anything V2), SDF silhouette inflation, a rounded back-shell volume and smart auto-UX on upload (or true 360° AI 3D with your own Tripo / Meshy key). Restyle three directions and export GLB, PLY or high-res PNG. No install, no account, zero network on load.">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="assets/fonts.css">
 <link rel="stylesheet" href="styles.css">
@@ -20,7 +20,7 @@
         <circle cx="4.6" cy="17.2" r="1.25"/><circle cx="9.4" cy="10.4" r="2.15"/><circle cx="14.3" cy="14.6" r="1.55"/><circle cx="19.0" cy="6.4" r="1.05"/><circle cx="17.6" cy="18.2" r="0.85"/>
       </svg>
       <span class="brand-word">STIPPLE</span>
-      <span class="brand-ver">V1.1</span>
+      <span class="brand-ver">V1.3</span>
     </div>
 
     <nav class="dirs" id="dirTabs" aria-label="Art direction">
@@ -38,6 +38,7 @@
     <div class="top-right">
       <button class="ghost" id="resetBtn" title="Reset camera (R)">Reset view</button>
       <button class="ghost is-on" id="autoBtn" aria-pressed="true" title="Toggle auto-rotate (Space)">Auto-rotate</button>
+      <button class="ghost is-on" id="flowBtn" aria-pressed="true" title="Toggle organic Flow Motion (M)">Flow motion</button>
       <div class="export-wrap">
         <button class="btn-export" id="exportBtn" aria-expanded="false" aria-haspopup="true">
           <span class="bx-t">Export</span>
@@ -88,16 +89,90 @@
           <span class="drop-s">.GLB .GLTF .OBJ — .PNG .JPG .WEBP · <u>browse</u></span>
         </label>
         <p class="drop-err" id="dropErr" hidden></p>
-        <div class="img-opts" id="imgOpts" hidden>
-          <label class="slider-row" for="imgDepth">
-            <span class="sl-h"><span class="sl-n">Relief depth</span><output class="sl-v" id="imgDepthVal" for="imgDepth">0.80</output></span>
-            <input type="range" id="imgDepth" min="10" max="140" step="1" value="80">
-          </label>
-          <div class="sub-h"><span class="sub-t">Cutout</span></div>
-          <div class="seg seg-3" id="cutSeg" role="group" aria-label="Cutout">
-            <button data-cut="off" class="is-on" aria-pressed="true">Off</button>
-            <button data-cut="white" aria-pressed="false">White BG</button>
-            <button data-cut="black" aria-pressed="false">Black BG</button>
+
+        <!-- v1.2 · Image → 3D : honest split between offline relief and API 360° -->
+        <div class="img-mode">
+          <div class="sub-h"><span class="sub-t">Image → 3D</span><span class="sub-r" id="imgModeMeta">OFFLINE · 2.5D</span></div>
+          <div class="seg seg-2" id="imgModeSeg" role="group" aria-label="Image to 3D mode">
+            <button type="button" data-imgmode="relief" class="is-on" aria-pressed="true" title="Offline baseline + lazy in-browser AI depth · SDF dome · rounded volume shell">Local Relief · AI</button>
+            <button type="button" data-imgmode="ai3d" aria-pressed="false" title="True 360° mesh via Tripo / Meshy with your own API key">AI 3D · 360° (API)</button>
+          </div>
+          <p class="mode-note" id="reliefNote">Instant offline baseline, then in-browser AI depth (Depth Anything V2) on upload + silhouette inflation + a rounded back shell — an estimated 3D volume, <b>not</b> reconstructed unseen details.</p>
+
+          <div class="img-opts" id="imgOpts">
+            <label class="slider-row" for="imgDepth">
+              <span class="sl-h"><span class="sl-n">Relief depth</span><output class="sl-v" id="imgDepthVal" for="imgDepth">0.80</output></span>
+              <input type="range" id="imgDepth" min="10" max="140" step="1" value="80">
+            </label>
+            <div class="sub-h"><span class="sub-t">Cutout</span><span class="sub-r" id="cutMeta">AUTO</span></div>
+            <div class="seg seg-3" id="cutSeg" role="group" aria-label="Cutout">
+              <button data-cut="off" class="is-on" aria-pressed="true">Off</button>
+              <button data-cut="white" aria-pressed="false">White BG</button>
+              <button data-cut="black" aria-pressed="false">Black BG</button>
+            </div>
+
+            <div class="sub-h sub-gap"><span class="sub-t">Depth &amp; volume</span><span class="sub-r" id="depthModeMeta">LAZY</span></div>
+            <label class="toggle" for="aiDepthTgl">
+              <span class="tg-t">AI depth · Depth Anything V2</span>
+              <input type="checkbox" id="aiDepthTgl" checked>
+              <span class="tgl" aria-hidden="true"></span>
+            </label>
+            <div class="depth-status" id="depthStatus" data-state="idle" aria-live="polite">
+              <span class="ds-dot" aria-hidden="true"></span>
+              <span class="ds-t" id="depthStatusTxt">Loads on image upload · 0 network until then</span>
+              <div class="ds-bar" id="depthBar" hidden><i id="depthBarFill"></i></div>
+            </div>
+            <label class="toggle" for="volShellTgl">
+              <span class="tg-t">Volume shell · rounded back</span>
+              <input type="checkbox" id="volShellTgl" checked>
+              <span class="tgl" aria-hidden="true"></span>
+            </label>
+            <p class="mode-note mode-note-tight" id="volNote">AI depth + rounded back shell (estimated 3D volume, not reconstructed unseen details).</p>
+          </div>
+
+          <div class="ai-opts" id="aiOpts" hidden>
+            <p class="mode-note" id="aiNote">True 360° mesh reconstructed by Tripo or Meshy — bring your own API key. Provider credits apply; STIPPLE adds 0 server cost.</p>
+            <p class="ai-hint ai-imgline" id="aiImgLine">No image yet — drop a PNG / JPG / WebP in the drop zone above.</p>
+
+            <div class="sub-h"><span class="sub-t">Provider</span><span class="sub-r" id="aiProviderMeta">TRIPO · V3</span></div>
+            <div class="seg seg-2" id="aiProviderSeg" role="group" aria-label="AI 3D provider">
+              <button type="button" data-provider="tripo" class="is-on" aria-pressed="true">Tripo 3D (v3/v2)</button>
+              <button type="button" data-provider="meshy" aria-pressed="false">Meshy (v2/v1)</button>
+            </div>
+            <div class="seg seg-2 seg-mini seg-gap" id="aiVersionSeg" role="group" aria-label="API version"></div>
+
+            <label class="ai-field" for="aiKey">
+              <span class="af-t">API key <a id="aiKeyLink" href="https://platform.tripo3d.ai/api-keys" target="_blank" rel="noopener noreferrer">Get a key ↗</a></span>
+              <span class="ai-key-row">
+                <input type="password" id="aiKey" placeholder="tsk_…" autocomplete="off" autocapitalize="off" spellcheck="false">
+                <button type="button" id="aiClearKey" title="Clear the key from memory and browser storage">Clear</button>
+              </span>
+            </label>
+            <label class="toggle ai-save" for="aiSaveKey">
+              <span class="tg-t">Save key in this browser</span>
+              <input type="checkbox" id="aiSaveKey">
+              <span class="tgl" aria-hidden="true"></span>
+            </label>
+            <p class="ai-hint" id="aiKeyHint">Off · kept in memory for this tab only. Never sent anywhere except the provider you pick.</p>
+
+            <label class="ai-field" for="aiProxy">
+              <span class="af-t">Local proxy URL <i>optional</i></span>
+              <input type="text" id="aiProxy" placeholder="http://localhost:8787" autocomplete="off" spellcheck="false">
+            </label>
+            <p class="ai-hint">Tripo &amp; Meshy block direct browser calls (CORS). Run the bundled <code>tools/cors-proxy.py</code> and enter its address here — or download the <b>.glb</b> from Tripo / Meshy and drop it on this page.</p>
+
+            <button class="ai-gen" id="aiGenBtn" type="button">
+              <b id="aiGenTitle">Generate 360° 3D Model</b>
+              <i id="aiGenSub">Tripo 3D · v3 · ~1–2 min · your credits</i>
+            </button>
+
+            <div class="ai-prog" id="aiProg" hidden>
+              <div class="ai-prog-h"><span id="aiStage">UPLOADING IMAGE</span><span id="aiPct">0%</span></div>
+              <div class="ai-bar"><i id="aiBarFill"></i></div>
+            </div>
+
+            <p class="ai-err" id="aiErr" hidden></p>
+            <p class="ai-fallback" id="aiFallback">No key yet? Open Tripo or Meshy in a new tab, generate there, download the <b>.glb</b> and drop it straight onto this studio — it loads instantly with no proxy.</p>
           </div>
         </div>
       </section>
@@ -135,6 +210,7 @@
         <span>AZ <b id="hudAz">000.0</b>°</span>
         <span>EL <b id="hudEl">00.0</b>°</span>
         <span>DIST <b id="hudDist">4.15</b></span>
+        <span>FLOW <b id="hudFlow">0.28</b></span>
         <span class="hud-fps"><b id="hudFps">60</b> FPS</span>
       </div>
 
@@ -146,6 +222,7 @@
       <div class="stage-tools" aria-label="View controls">
         <button id="resetBtnM" type="button">Reset</button>
         <button id="autoBtnM" type="button" aria-pressed="true">Auto</button>
+        <button id="flowBtnM" type="button" aria-pressed="true" class="is-on">Flow</button>
       </div>
 
       <div class="drop-overlay" id="dropOverlay" hidden><span>DROP TO SAMPLE</span></div>
@@ -283,8 +360,53 @@
         </div>
       </section>
 
+      <section class="panel" id="flowPanel">
+        <div class="panel-h"><span class="num">06</span><span class="ttl">Flow Motion</span><span class="meta" id="flowMeta">ON · 0.28</span></div>
+        <div class="flow-tgls">
+          <label class="toggle" for="flowTgl">
+            <span class="tg-t">Motion</span>
+            <input type="checkbox" id="flowTgl" checked>
+            <span class="tgl" aria-hidden="true"></span>
+          </label>
+          <label class="toggle" for="breathTgl">
+            <span class="tg-t">Breathing</span>
+            <input type="checkbox" id="breathTgl" checked>
+            <span class="tgl" aria-hidden="true"></span>
+          </label>
+        </div>
+        <div class="sliders sl-tight">
+          <label class="slider-row" for="flowSpeed">
+            <span class="sl-h"><span class="sl-n">Flow speed</span><output class="sl-v" id="flowSpeedVal" for="flowSpeed">0.28</output></span>
+            <input type="range" id="flowSpeed" min="4" max="120" step="1" value="28">
+          </label>
+          <label class="slider-row" for="flowAmp">
+            <span class="sl-h"><span class="sl-n">Amplitude / Drift</span><output class="sl-v" id="flowAmpVal" for="flowAmp">0.26</output></span>
+            <input type="range" id="flowAmp" min="0" max="100" step="1" value="26">
+          </label>
+          <label class="slider-row" for="flowFreq">
+            <span class="sl-h"><span class="sl-n">Turbulence / Scale</span><output class="sl-v" id="flowFreqVal" for="flowFreq">0.42</output></span>
+            <input type="range" id="flowFreq" min="0" max="100" step="1" value="42">
+          </label>
+          <label class="slider-row" for="wellAmt">
+            <span class="sl-h"><span class="sl-n">Gravity wells</span><output class="sl-v" id="wellAmtVal" for="wellAmt">0.78</output></span>
+            <input type="range" id="wellAmt" min="0" max="100" step="1" value="78">
+          </label>
+          <label class="slider-row" for="clumpAmt">
+            <span class="sl-h"><span class="sl-n">Organic clumping</span><output class="sl-v" id="clumpVal" for="clumpAmt">0.66</output></span>
+            <input type="range" id="clumpAmt" min="0" max="100" step="1" value="66">
+          </label>
+        </div>
+        <div class="sub-h"><span class="sub-t">Cursor field</span><span class="sub-r" id="cursorMeta">SWIRL</span></div>
+        <div class="seg seg-3" id="cursorSeg" role="group" aria-label="Cursor field">
+          <button type="button" data-cursor="off" aria-pressed="false">Off</button>
+          <button type="button" data-cursor="repel" aria-pressed="false">Repel</button>
+          <button type="button" data-cursor="swirl" class="is-on" aria-pressed="true">Swirl</button>
+        </div>
+        <p class="flow-note">GPU curl-field + 4 slow domain-warped Gaussian gravity wells (breathe → swirl → dissolve → re-spawn) · continuous field, zero hard edges · anchored to each dot's home · clumping re-samples the dust</p>
+      </section>
+
       <section class="panel export-dock" id="exportPanel">
-        <div class="panel-h"><span class="num">06</span><span class="ttl">Export</span><span class="meta" id="exportMeta">LOCAL · 0 NETWORK</span></div>
+        <div class="panel-h"><span class="num">07</span><span class="ttl">Export</span><span class="meta" id="exportMeta">LOCAL · 0 NETWORK</span></div>
         <div class="dock-row">
           <button class="exp-btn" data-export="glb"><b>GLB</b><i>3D dot mesh</i></button>
           <button class="exp-btn" data-export="ply"><b>PLY</b><i>point cloud</i></button>
@@ -305,8 +427,8 @@
 
   <!-- ───────────────────────────── STATUS BAR ────────────────────────── -->
   <footer class="statusbar">
-    <span class="st-left"><b id="stState">READY</b> — LOCAL ONLY · 0 NETWORK REQUESTS</span>
-    <span class="st-mid">R — RESET VIEW · SPACE — AUTO-ROTATE · 1–3 — DIRECTION</span>
+    <span class="st-left"><b id="stState">READY</b> — LOCAL FIRST · 0 NETWORK BY DEFAULT</span>
+    <span class="st-mid">R — RESET VIEW · SPACE — AUTO-ROTATE · M — FLOW MOTION · 1–3 — DIRECTION</span>
     <span class="st-right">FAMILJEN GROTESK / FRAUNCES / GEIST MONO</span>
   </footer>
 </div>
@@ -330,6 +452,8 @@
 <!-- ─────────────────────────── APP ───────────────────────────────────── -->
 <script src="samples.js"></script>
 <script src="engine.js"></script>
+<script src="ai3d.js"></script>
+<script src="depth.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

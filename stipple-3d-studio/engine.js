@@ -1,7 +1,11 @@
 /* ══════════════════════════════════════════════════════════════════════
-   STIPPLE — Dot & Particle 3D Studio · v1.1
+   STIPPLE — Dot & Particle 3D Studio · v1.3
    engine.js — sampling, obsidian micro-shards & dust, PBR studio lighting,
-   procedural PMREM environment, drift dispersion, focal orb, exports
+   procedural PMREM environment, drift dispersion, focal orb, exports,
+   v1.2 GPU Flow Motion (curl field · breathing · cursor field)
+   v1.2.2 continuous Gaussian + domain-warped gravity wells (v1.2.1 clumping kept)
+   v1.2.3 rounded ObsidianCloud vortex eye (smooth ellipsoidal aperture + feathered spiral veil, samples.js)
+   v1.3 image → 3D: AI depth (Depth Anything V2, lazy) + SDF silhouette inflation + rounded back-shell volume
    100% local · no network · works from file:// or any static server
    ══════════════════════════════════════════════════════════════════════ */
 (function (global) {
@@ -62,6 +66,19 @@
     const x00 = L(c000, c100, fx), x10 = L(c010, c110, fx);
     const x01 = L(c001, c101, fx), x11 = L(c011, c111, fx);
     return L(L(x00, x10, fy), L(x01, x11, fy), fz);
+  }
+
+  /* v1.2.1 — multi-scale organic density field (0 = airy void, 1 = dense pocket).
+     Large pockets + a mid-scale ridge read as drifting clusters & filaments,
+     while a fine octave breaks the edges into grains instead of TV static. */
+  function organicField(x, y, z) {
+    const a = vnoise3(x * 1.12 + 4.1, y * 1.12 + 8.3, z * 1.12 + 2.7);
+    const b = vnoise3(x * 2.55 + 9.7, y * 2.55 + 1.9, z * 2.55 + 6.3);
+    const c = vnoise3(x * 5.40 + 2.3, y * 5.40 + 7.1, z * 5.40 + 3.9);
+    const f = 0.56 * a + 0.30 * b + 0.14 * c;
+    const pocket = sm3(clamp01((f - 0.31) / 0.38));
+    const ridge = 1 - Math.min(1, Math.abs(b - 0.5) * 3.8);
+    return clamp01(pocket * 0.80 + ridge * (0.24 + 0.38 * pocket));
   }
 
   /* ─────────────────────────── palettes ─────────────────────────────── */
@@ -247,19 +264,27 @@
     return cum;
   }
 
-  /* uniform-by-area surface sampling → dot cloud */
-  function sampleSurface(raw, count, seed) {
+  /* surface sampling → dot cloud.
+     v1.2.1: `organic` (0..1) rejection-samples against organicField() so
+     pockets fill densely while neighbouring areas open into airy voids;
+     0 reproduces the old uniform-by-area distribution exactly. */
+  function sampleSurface(raw, count, seed, organic) {
     const p = raw.positions, n = raw.normals;
     const cum = triangleAreas(raw);
     const total = cum[raw.triCount - 1] || 1;
     const wts = raw.vweights || computeVertexWeights(raw, 'form');
     const cols = raw.colors;
     const rnd = mulberry32(seed || 1);
+    const clump = clamp01(organic || 0);
     const pos = new Float32Array(count * 3);
     const nrm = new Float32Array(count * 3);
     const w = new Float32Array(count);
     const srcCol = cols ? new Float32Array(count * 3) : null;
-    for (let i = 0; i < count; i++) {
+    const dens = clump > 0.001 ? new Float32Array(count) : null;
+    const maxTries = clump > 0.001 ? Math.ceil(count * (1 + 4.4 * clump)) : count;
+    let i = 0, tries = 0;
+    while (i < count && tries < maxTries) {
+      tries++;
       const r = rnd() * total;
       let lo = 0, hi = raw.triCount - 1;
       while (lo < hi) {
@@ -276,6 +301,13 @@
       const px = ax * a + bx * b + cx * c;
       const py = ay * a + by * b + cy * c;
       const pz = az * a + bz * b + cz * c;
+      let d = 0.5;
+      if (dens) {
+        // acceptance = 1 in the densest pocket, (1 - clump) in the emptiest void
+        d = organicField(px, py, pz);
+        const keep = 1 - clump * (1 - d * d * (3 - 2 * d));
+        if (rnd() > keep) continue;
+      }
       let nx = n[o] * a + n[o + 3] * b + n[o + 6] * c;
       let ny = n[o + 1] * a + n[o + 4] * b + n[o + 7] * c;
       let nz = n[o + 2] * a + n[o + 5] * b + n[o + 8] * c;
@@ -289,15 +321,26 @@
         srcCol[i * 3 + 1] = cols[o + 1] * a + cols[o + 4] * b + cols[o + 7] * c;
         srcCol[i * 3 + 2] = cols[o + 2] * a + cols[o + 5] * b + cols[o + 8] * c;
       }
+      if (dens) dens[i] = d;
+      i++;
     }
     // if the model had vertex colours, drive the ramp by their luminance as well
     if (srcCol) {
-      for (let i = 0; i < count; i++) {
-        const lu = 0.2126 * srcCol[i * 3] + 0.7152 * srcCol[i * 3 + 1] + 0.0722 * srcCol[i * 3 + 2];
-        w[i] = clamp01(w[i] * 0.45 + lu * 0.62);
+      for (let k = 0; k < i; k++) {
+        const lu = 0.2126 * srcCol[k * 3] + 0.7152 * srcCol[k * 3 + 1] + 0.0722 * srcCol[k * 3 + 2];
+        w[k] = clamp01(w[k] * 0.45 + lu * 0.62);
       }
     }
-    return { count: count, positions: pos, normals: nrm, weights: w, srcColors: srcCol, meta: { mode: 'surface' } };
+    const fit = i === count;
+    return {
+      count: i,
+      positions: fit ? pos : pos.subarray(0, i * 3),
+      normals: fit ? nrm : nrm.subarray(0, i * 3),
+      weights: fit ? w : w.subarray(0, i),
+      srcColors: srcCol ? (fit ? srcCol : srcCol.subarray(0, i * 3)) : null,
+      density: dens ? (fit ? dens : dens.subarray(0, i)) : null,
+      meta: { mode: 'surface', organic: clump, attempts: tries }
+    };
   }
 
   /* voxel grid — surface shell + even-odd solid fill along Z */
@@ -319,7 +362,7 @@
     const plane = gx * gy;
 
     const M = clamp(Math.round(gx * gy * gz * 7), 36000, 320000);
-    const s = sampleSurface(raw, M, (seed || 1) + 7);
+    const s = sampleSurface(raw, M, (seed || 1) + 7, 0);   // uniform coverage; clumping is a surface-cloud effect
     const cells = new Map(); // key -> [count, wSum, nx, ny, nz, r, g, b]
     const hasSrc = !!s.srcColors;
     for (let i = 0; i < M; i++) {
@@ -398,14 +441,108 @@
     };
   }
 
-  /* 2D image → 2.5D relief (surface dots or voxel blocks) */
+  /* ═══════════════════════ v1.3 · offline image → volumetric dots ═══════════════════
+     · foreground mask : border-connected colour cutout (flood fill) + alpha
+     · SDF inflation   : 2D Euclidean distance transform → dn (0 at contour → 1 deep inside)
+                         dome = sqrt(1 - (1 - dn)^2)   rounded, vertical-tangent rim
+     · height source   : AI depth (Depth Anything V2, lazy in-browser) or luminance fallback,
+                         normalized (p2–p98) inside the mask, mask-aware Gaussian blurred
+     · front surface   : zF = K·depth·(0.68·src·rim + 0.32·dome), rim = smoothstep(dn / 0.16)
+     · volume shell    : zB = −K·depth·0.58·dome^1.15 — rounded, slightly compressed back,
+                         darker & cooler; same xy grid, inset 1 cell from the contour
+     · z is shifted so the whole bust volume is centred on z = 0
+     ═══════════════════════════════════════════════════════════════════════════════════ */
+  const IMG_DEPTH_MIX = 0.68;
+  const IMG_DOME_MIX = 0.32;
+  const IMG_BACK_FACTOR = 0.58;
+  const IMG_BACK_TAPER = 1.15;
+  const IMG_Z_K = 0.90;
+  const IMG_RIM_FALLOFF = 0.16;
+  const IMG_LIGHT = (function () { const v = [-0.30, 0.42, 0.86]; const l = Math.hypot(v[0], v[1], v[2]); return [v[0] / l, v[1] / l, v[2] / l]; })();
+
+  /* 1D squared Euclidean distance transform (Felzenszwalb & Huttenlocher) */
+  function edt1d(f, n, d, v, z) {
+    let k = 0;
+    v[0] = 0; z[0] = -1e30; z[1] = 1e30;
+    for (let q = 1; q < n; q++) {
+      let s = ((f[q] + q * q) - (f[v[k]] + v[k] * v[k])) / (2 * q - 2 * v[k]);
+      while (s <= z[k] && k > 0) {
+        k--;
+        s = ((f[q] + q * q) - (f[v[k]] + v[k] * v[k])) / (2 * q - 2 * v[k]);
+      }
+      k++;
+      v[k] = q; z[k] = s; z[k + 1] = 1e30;
+    }
+    k = 0;
+    for (let q = 0; q < n; q++) {
+      while (z[k + 1] < q) k++;
+      const dq = q - v[k];
+      d[q] = dq * dq + f[v[k]];
+    }
+  }
+  /* in-place 2D squared EDT over a cols×rows grid (0 = background, INF = foreground) */
+  function edt2d(grid, cols, rows) {
+    const maxN = Math.max(cols, rows);
+    const f = new Float64Array(maxN), d = new Float64Array(maxN), v = new Int32Array(maxN), z = new Float64Array(maxN + 1);
+    for (let x = 0; x < cols; x++) {
+      for (let y = 0; y < rows; y++) f[y] = grid[y * cols + x];
+      edt1d(f, rows, d, v, z);
+      for (let y = 0; y < rows; y++) grid[y * cols + x] = d[y];
+    }
+    for (let y = 0; y < rows; y++) {
+      const o = y * cols;
+      for (let x = 0; x < cols; x++) f[x] = grid[o + x];
+      edt1d(f, cols, d, v, z);
+      for (let x = 0; x < cols; x++) grid[o + x] = d[x];
+    }
+  }
+  /* mask-aware separable Gaussian blur (normalized by mask weight → no background bleed) */
+  function blurMasked(src, mask, cols, rows, sigma, passes) {
+    const r = Math.max(1, Math.ceil(sigma * 2.2));
+    const k = new Float32Array(r * 2 + 1);
+    let ks = 0;
+    for (let i = -r; i <= r; i++) { k[i + r] = Math.exp(-(i * i) / (2 * sigma * sigma)); ks += k[i + r]; }
+    for (let i = 0; i < k.length; i++) k[i] /= ks;
+    let a = Float32Array.from(src);
+    const b = new Float32Array(src.length);
+    for (let p = 0; p < passes; p++) {
+      for (let y = 0; y < rows; y++) {
+        const o = y * cols;
+        for (let x = 0; x < cols; x++) {
+          let s = 0, sw = 0;
+          for (let i = -r; i <= r; i++) {
+            const xx = x + i; if (xx < 0 || xx >= cols) continue;
+            const j = o + xx; if (!mask[j]) continue;
+            const ww = k[i + r]; s += a[j] * ww; sw += ww;
+          }
+          b[o + x] = sw > 1e-6 ? s / sw : a[o + x];
+        }
+      }
+      for (let y = 0; y < rows; y++) {
+        const o = y * cols;
+        for (let x = 0; x < cols; x++) {
+          let s = 0, sw = 0;
+          for (let i = -r; i <= r; i++) {
+            const yy = y + i; if (yy < 0 || yy >= rows) continue;
+            const j = yy * cols + x; if (!mask[j]) continue;
+            const ww = k[i + r]; s += b[j] * ww; sw += ww;
+          }
+          a[o + x] = sw > 1e-6 ? s / sw : b[o + x];
+        }
+      }
+    }
+    return a;
+  }
+
+  /* 2D image → image relief (surface dots or voxel blocks) + v1.3 volume shell */
   function sampleImage(img, opts) {
     const W0 = img.width, H0 = img.height, data = img.data;
     const aspect = W0 / H0;
     const density = opts.density;
-    const colsLong = opts.mode === 'voxel'
+    const voxel = opts.mode === 'voxel';
+    const colsLong = voxel
       ? Math.round(36 + 92 * (density / 100))
-      : Math.round(48 + 172 * (density / 100));
+      : Math.round(56 + 244 * (density / 100));   // v1.3 — finer image grid (300 cols at 100)
     let colsX, colsY;
     if (aspect >= 1) { colsX = colsLong; colsY = Math.max(8, Math.round(colsLong / aspect)); }
     else { colsY = colsLong; colsX = Math.max(8, Math.round(colsLong * aspect)); }
@@ -415,13 +552,10 @@
 
     const depth = opts.depth;
     const cutout = opts.cutout || 'off';
+    const volume = !voxel && opts.volume !== false;
+    const ai = (opts.aiDepth && opts.aiDepth.data && opts.aiDepth.width) ? opts.aiDepth : null;
     const rnd = mulberry32(99);
     const cap = colsX * colsY;
-    const pos = new Float32Array(cap * 3);
-    const nrm = new Float32Array(cap * 3);
-    const w = new Float32Array(cap);
-    const srcCol = new Float32Array(cap * 3);
-    let n = 0;
 
     function px(ix, iy) {
       ix = clamp(ix, 0, W0 - 1); iy = clamp(iy, 0, H0 - 1);
@@ -433,19 +567,12 @@
       if (a < 0.04) return 0;
       return (0.2126 * data[o] + 0.7152 * data[o + 1] + 0.0722 * data[o + 2]) / 255;
     }
-    function skip(r, g, b, luma) {
-      if (cutout === 'white') {
-        const mn = Math.min(r, g, b), mx = Math.max(r, g, b);
-        if (luma > 0.88 && (mx - mn) < 0.16) return true;
-      } else if (cutout === 'black') {
-        if (luma < 0.10) return true;
-      }
-      return false;
-    }
 
+    /* 1 · rasterise the image into the sampling grid */
+    const cr = new Float32Array(cap), cg = new Float32Array(cap), cb = new Float32Array(cap);
+    const ca = new Float32Array(cap), cl = new Float32Array(cap);
     for (let cy = 0; cy < colsY; cy++) {
       for (let cx = 0; cx < colsX; cx++) {
-        // average a small pixel window for smooth relief
         const x0 = Math.floor(cx / colsX * W0);
         const x1 = Math.max(x0 + 1, Math.floor((cx + 1) / colsX * W0));
         const y0 = Math.floor(cy / colsY * H0);
@@ -459,38 +586,204 @@
             sr += data[o]; sg += data[o + 1]; sb += data[o + 2]; sa += data[o + 3]; cnt++;
           }
         }
+        const i = cy * colsX + cx;
         if (!cnt) continue;
-        const r = sr / cnt / 255, g = sg / cnt / 255, b = sb / cnt / 255, a = sa / cnt / 255;
-        if (a < 0.12) continue;
-        const luma = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-        if (skip(r, g, b, luma)) continue;
-
-        const midX = Math.round((x0 + x1) / 2), midY = Math.round((y0 + y1) / 2);
-        const lx = lumaAt(midX + 1, midY) - lumaAt(midX - 1, midY);
-        const ly = lumaAt(midX, midY + 1) - lumaAt(midX, midY - 1);
-
-        const jx = opts.mode === 'voxel' ? 0 : (rnd() - 0.5) * cell * 0.82;
-        const jy = opts.mode === 'voxel' ? 0 : (rnd() - 0.5) * cell * 0.82;
-        const x = -WW / 2 + (cx + 0.5) / colsX * WW + jx;
-        const y = HH / 2 - (cy + 0.5) / colsY * HH + jy;
-        let z = (luma - 0.5) * depth * 0.80;
-        if (opts.mode === 'voxel') z = Math.round(z / (cell * 0.55)) * cell * 0.55;
-
-        let nx = -lx * depth * 2.4, ny = ly * depth * 2.4, nz = 1;
-        const nl = Math.sqrt(nx * nx + ny * ny + nz * nz);
-        nx /= nl; ny /= nl; nz /= nl;
-
-        pos[n * 3] = x; pos[n * 3 + 1] = y; pos[n * 3 + 2] = z;
-        nrm[n * 3] = nx; nrm[n * 3 + 1] = ny; nrm[n * 3 + 2] = nz;
-        w[n] = clamp01(luma);
-        srcCol[n * 3] = srgbToLinear(r); srcCol[n * 3 + 1] = srgbToLinear(g); srcCol[n * 3 + 2] = srgbToLinear(b);
-        n++;
+        cr[i] = sr / cnt / 255; cg[i] = sg / cnt / 255; cb[i] = sb / cnt / 255; ca[i] = sa / cnt / 255;
+        cl[i] = 0.2126 * cr[i] + 0.7152 * cg[i] + 0.0722 * cb[i];
       }
     }
+
+    /* 2 · foreground mask: border-connected colour key (flood fill keeps interior shadows) */
+    const isBg = new Uint8Array(cap);
+    for (let i = 0; i < cap; i++) {
+      if (ca[i] < 0.12) { isBg[i] = 1; continue; }
+      if (cutout === 'black') {
+        if (cl[i] < 0.10) isBg[i] = 1;
+      } else if (cutout === 'white') {
+        const mn = Math.min(cr[i], cg[i], cb[i]), mx = Math.max(cr[i], cg[i], cb[i]);
+        if (cl[i] > 0.88 && (mx - mn) < 0.16) isBg[i] = 1;
+      }
+    }
+    const blocked = new Uint8Array(cap);
+    const stack = new Int32Array(cap);
+    let sp = 0;
+    function pushBg(i) { if (!blocked[i] && isBg[i]) { blocked[i] = 1; stack[sp++] = i; } }
+    for (let x = 0; x < colsX; x++) { pushBg(x); pushBg((colsY - 1) * colsX + x); }
+    for (let y = 0; y < colsY; y++) { pushBg(y * colsX); pushBg(y * colsX + colsX - 1); }
+    while (sp > 0) {
+      const i = stack[--sp];
+      const x = i % colsX, y = (i - x) / colsX;
+      if (x > 0) pushBg(i - 1);
+      if (x < colsX - 1) pushBg(i + 1);
+      if (y > 0) pushBg(i - colsX);
+      if (y < colsY - 1) pushBg(i + colsX);
+    }
+    const fg = new Uint8Array(cap);
+    let fgCount = 0;
+    for (let i = 0; i < cap; i++) {
+      if (!blocked[i] && ca[i] >= 0.12) { fg[i] = 1; fgCount++; }
+    }
+    if (fgCount < 16) {
+      // the colour key ate everything (e.g. white subject on white BG) → keep all opaque cells
+      for (let i = 0; i < cap; i++) { fg[i] = ca[i] >= 0.12 ? 1 : 0; if (fg[i]) fgCount++; }
+      if (fgCount < 16) { for (let i = 0; i < cap; i++) { fg[i] = 1; } fgCount = cap; }
+    }
+
+    /* 3 · 2D Euclidean distance transform → silhouette inflation (SDF dome) */
+    const dist = new Float32Array(cap);
+    for (let i = 0; i < cap; i++) dist[i] = fg[i] ? 1e20 : 0;
+    edt2d(dist, colsX, colsY);
+    let maxDe = 0.5;
+    for (let i = 0; i < cap; i++) {
+      if (!fg[i]) { dist[i] = 0; continue; }
+      dist[i] = Math.sqrt(dist[i]);
+      const de = Math.max(0, dist[i] - 0.5);
+      if (de > maxDe) maxDe = de;
+    }
+    const dn = new Float32Array(cap), dome = new Float32Array(cap), rim = new Float32Array(cap);
+    for (let i = 0; i < cap; i++) {
+      if (!fg[i]) continue;
+      const de = Math.max(0, dist[i] - 0.5);
+      const x = Math.min(1, de / maxDe);
+      dn[i] = x;
+      dome[i] = Math.sqrt(Math.max(0, 1 - (1 - x) * (1 - x)));
+      const t = x >= IMG_RIM_FALLOFF ? 1 : x / IMG_RIM_FALLOFF;
+      rim[i] = t * t * (3 - 2 * t);
+    }
+
+    /* 4 · height source: AI depth map (preferred) or luminance fallback, normalized in-mask */
+    const srcN = new Float32Array(cap);
+    let depthSource = 'luma';
+    const raw = new Float32Array(fgCount);
+    let k = 0;
+    if (ai) {
+      const aw = ai.width | 0, ah = ai.height | 0;
+      for (let cy = 0; cy < colsY; cy++) {
+        for (let cx = 0; cx < colsX; cx++) {
+          const i = cy * colsX + cx;
+          if (!fg[i]) continue;
+          const u = (cx + 0.5) / colsX, v = (cy + 0.5) / colsY;
+          const fx = Math.min(aw - 1.001, Math.max(0, u * aw - 0.5));
+          const fy = Math.min(ah - 1.001, Math.max(0, v * ah - 0.5));
+          const x0 = fx | 0, y0 = fy | 0, tx = fx - x0, ty = fy - y0;
+          const o00 = y0 * aw + x0, o10 = o00 + 1, o01 = o00 + aw, o11 = o01 + 1;
+          const a = ai.data[o00] + (ai.data[o10] - ai.data[o00]) * tx;
+          const b = ai.data[o01] + (ai.data[o11] - ai.data[o01]) * tx;
+          const val = a + (b - a) * ty;
+          srcN[i] = val;
+          raw[k++] = val;
+        }
+      }
+      depthSource = 'ai';
+    } else {
+      for (let i = 0; i < cap; i++) {
+        if (!fg[i]) continue;
+        srcN[i] = cl[i];
+        raw[k++] = cl[i];
+      }
+    }
+    raw.sort();
+    const lo = raw[Math.max(0, Math.floor(raw.length * 0.02))];
+    const hi = raw[Math.min(raw.length - 1, Math.floor(raw.length * 0.98))];
+    const span = Math.max(1e-6, hi - lo);
+    for (let i = 0; i < cap; i++) if (fg[i]) srcN[i] = clamp01((srcN[i] - lo) / span);
+    const smooth = blurMasked(srcN, fg, colsX, colsY, ai ? 1.15 : 2.0, 2);   // AI depth is clean; luminance gets extra smoothing
+
+    /* 5 · front height field + rounded back shell field */
+    const depthK = depth * IMG_Z_K;
+    const zF = new Float32Array(cap), zB = new Float32Array(cap), hN = new Float32Array(cap);
+    for (let i = 0; i < cap; i++) {
+      if (!fg[i]) continue;
+      const h = clamp01(IMG_DEPTH_MIX * smooth[i] * rim[i] + IMG_DOME_MIX * dome[i]);
+      hN[i] = h;
+      zF[i] = depthK * h;
+      zB[i] = -depthK * IMG_BACK_FACTOR * Math.pow(dome[i], IMG_BACK_TAPER);
+    }
+    const zShift = depthK * (1 - IMG_BACK_FACTOR) * 0.5;
+
+    function zfAt(cx, cy) {
+      if (cx < 0 || cy < 0 || cx >= colsX || cy >= colsY) return 0;
+      const i = cy * colsX + cx;
+      return fg[i] ? zF[i] : 0;
+    }
+    function zbAt(cx, cy) {
+      if (cx < 0 || cy < 0 || cx >= colsX || cy >= colsY) return 0;
+      const i = cy * colsX + cx;
+      return fg[i] ? zB[i] : 0;
+    }
+
+    /* 6 · emit front dots (+ rounded back-shell dots) */
+    const maxN = cap * (volume ? 2 : 1);
+    const pos = new Float32Array(maxN * 3);
+    const nrm = new Float32Array(maxN * 3);
+    const w = new Float32Array(maxN);
+    const srcCol = new Float32Array(maxN * 3);
+    const tone = new Float32Array(maxN);
+    let n = 0, frontCount = 0, backCount = 0;
+    let zMin = Infinity, zMax = -Infinity;
+
+    for (let cy = 0; cy < colsY; cy++) {
+      for (let cx = 0; cx < colsX; cx++) {
+        const i = cy * colsX + cx;
+        if (!fg[i]) continue;
+        const r = cr[i], g = cg[i], b = cb[i], luma = cl[i];
+        const jx = voxel ? 0 : (rnd() - 0.5) * cell * 0.82;
+        const jy = voxel ? 0 : (rnd() - 0.5) * cell * 0.82;
+        const x = -WW / 2 + (cx + 0.5) / colsX * WW + jx;
+        const y = HH / 2 - (cy + 0.5) / colsY * HH + jy;
+
+        // ── front surface ──
+        let z = zF[i] - zShift;
+        if (voxel) z = Math.round(z / (cell * 0.55)) * cell * 0.55;
+        let nx = -(zfAt(cx + 2, cy) - zfAt(cx - 2, cy)) / (4 * cell);
+        let ny = -(zfAt(cx, cy - 2) - zfAt(cx, cy + 2)) / (4 * cell);
+        let nz = 1;
+        const nl = Math.sqrt(nx * nx + ny * ny + nz * nz);
+        nx /= nl; ny /= nl; nz /= nl;
+        const o = n * 3;
+        pos[o] = x; pos[o + 1] = y; pos[o + 2] = z;
+        nrm[o] = nx; nrm[o + 1] = ny; nrm[o + 2] = nz;
+        w[n] = clamp01(luma);
+        srcCol[o] = srgbToLinear(r); srcCol[o + 1] = srgbToLinear(g); srcCol[o + 2] = srgbToLinear(b);
+        // v1.3 — sculpted lambert tone from the true height-field normal (key from upper-left-front)
+        tone[n] = 0.26 + 1.80 * Math.pow(clamp01(nx * IMG_LIGHT[0] + ny * IMG_LIGHT[1] + nz * IMG_LIGHT[2]), 1.45);
+        if (z < zMin) zMin = z;
+        if (z > zMax) zMax = z;
+        n++; frontCount++;
+
+        // ── rounded back shell (volume) ──
+        if (volume && dist[i] >= 1.0 && dome[i] > 0.02) {
+          const bjx = (rnd() - 0.5) * cell * 0.9, bjy = (rnd() - 0.5) * cell * 0.9;
+          const bx = -WW / 2 + (cx + 0.5) / colsX * WW + bjx;
+          const by = HH / 2 - (cy + 0.5) / colsY * HH + bjy;
+          const bz = zB[i] - zShift;
+          let bnx = (zbAt(cx + 1, cy) - zbAt(cx - 1, cy)) / (2 * cell);
+          let bny = (zbAt(cx, cy - 1) - zbAt(cx, cy + 1)) / (2 * cell);
+          let bnz = -1;
+          const bnl = Math.sqrt(bnx * bnx + bny * bny + bnz * bnz);
+          bnx /= bnl; bny /= bnl; bnz /= bnl;
+          const bo = n * 3;
+          pos[bo] = bx; pos[bo + 1] = by; pos[bo + 2] = bz;
+          nrm[bo] = bnx; nrm[bo + 1] = bny; nrm[bo + 2] = bnz;
+          w[n] = clamp01(luma) * 0.30;
+          srcCol[bo] = srgbToLinear(r) * 0.34; srcCol[bo + 1] = srgbToLinear(g) * 0.38; srcCol[bo + 2] = srgbToLinear(b) * 0.46;
+          tone[n] = 0.16 + 0.34 * Math.pow(clamp01(-(bnx * IMG_LIGHT[0] + bny * IMG_LIGHT[1]) * 0.5 + bnz * -0.45), 1.0);
+          if (bz < zMin) zMin = bz;
+          if (bz > zMax) zMax = bz;
+          n++; backCount++;
+        }
+      }
+    }
+
     return {
       count: n, positions: pos.subarray(0, n * 3), normals: nrm.subarray(0, n * 3),
-      weights: w.subarray(0, n), srcColors: srcCol.subarray(0, n * 3),
-      meta: { mode: opts.mode === 'voxel' ? 'voxel' : 'image', kind: 'image', cellSize: cell, cols: [colsX, colsY], world: [WW, HH] }
+      weights: w.subarray(0, n), srcColors: srcCol.subarray(0, n * 3), tone: tone.subarray(0, n),
+      meta: {
+        mode: voxel ? 'voxel' : 'image', kind: 'image', cellSize: cell, cols: [colsX, colsY], world: [WW, HH],
+        depthSource: depthSource, volume: volume, frontCount: frontCount, backCount: backCount,
+        dMax: +maxDe.toFixed(2), zRange: [+zMin.toFixed(3), +zMax.toFixed(3)],
+        aiDims: ai ? [ai.width, ai.height] : null
+      }
     };
   }
 
@@ -779,6 +1072,186 @@
     return drift;
   }
 
+  /* ═══════════════════════ FLOW MOTION SHADER (v1.2 · wells v1.2.2) ══
+     GPU vertex-field displacement shared by DUST / POINT and every
+     instanced form (SHARD · SPHERE · CUBE · DISK).
+       · curl of a 3-wave harmonic potential → divergence-free silky swirl
+       · v1.2.2 slow low-frequency domain warp BEFORE wells & drift, so every
+         gravity region is an organic curved ribbon — never a rigid circle
+       · slow breathing radial ripple
+       · v1.2.1 heavy-tailed per-particle speed / phase / amplitude (calm core,
+         lively mid-field filaments, a few wandering halo grains)
+       · v1.2.2 continuous Gaussian gravity wells (zero hard cutoff, zero inner
+         donut ring): soft dipole pull/push + gentle vortex, asymptotic decay
+       · v1.2.2 smooth tanh displacement saturation (no invisible wall / crease)
+       · transient pointer field (repel / swirl) that springs back on leave
+     Displacement orbits the particle's own home position. uFlowAmp = 0 ⇒
+     exact rest shape.                                                    */
+  const STIPPLE_FLOW_GLSL = [
+    'uniform float uFlowTime;',
+    'uniform float uFlowAmp;',
+    'uniform float uFlowFreq;',
+    'uniform float uFlowBreath;',
+    'uniform vec3  uCursor;',
+    'uniform float uCursorStr;',
+    'uniform float uCursorMode;',
+    'uniform float uCursorR;',
+    'uniform float uWellAmt;',
+    'uniform vec4  uWellA[4];',
+    'uniform vec4  uWellB[4];',
+    'float stippleHash3(vec3 p, float s) {',
+    '  return fract(sin(dot(p, vec3(12.9898, 78.233, 37.719)) + s * 17.137) * 43758.5453);',
+    '}',
+    'vec3 stippleCurl(vec3 q, float t) {',
+    '  vec3 a1 = vec3( 1.00,  0.83,  0.61);',
+    '  vec3 b1 = vec3(-0.72,  1.11,  0.94);',
+    '  vec3 c1 = vec3( 0.86, -0.58,  1.19);',
+    '  float p1 = dot(a1, q) * 1.37 + t * 0.71;',
+    '  float p2 = dot(b1, q) * 1.71 - t * 0.63;',
+    '  float p3 = dot(c1, q) * 1.23 + t * 0.57;',
+    '  vec3 g1 = a1 * (0.62 * 1.37 * cos(p1));',
+    '  vec3 g2 = b1 * (0.58 * 1.71 * cos(p2));',
+    '  vec3 g3 = c1 * (0.54 * 1.23 * cos(p3));',
+    '  vec3 curl = vec3(g3.y - g2.z, g1.z - g3.x, g2.x - g1.y);',
+    '  vec3 a2 = vec3(-0.55,  1.31,  0.77);',
+    '  vec3 b2 = vec3( 1.17, -0.46,  0.91);',
+    '  vec3 c2 = vec3( 0.63,  0.88, -1.27);',
+    '  float p4 = dot(a2, q) * 3.10 - t * 1.51 + 1.7;',
+    '  float p5 = dot(b2, q) * 2.70 + t * 1.33 + 4.2;',
+    '  float p6 = dot(c2, q) * 3.40 - t * 1.17 + 2.6;',
+    '  vec3 g4 = a2 * (0.40 * 3.10 * cos(p4));',
+    '  vec3 g5 = b2 * (0.36 * 2.70 * cos(p5));',
+    '  vec3 g6 = c2 * (0.34 * 3.40 * cos(p6));',
+    '  vec3 curl2 = vec3(g6.y - g5.z, g4.z - g6.x, g5.x - g4.y);',
+    '  return curl * 0.62 + curl2 * 0.30;',
+    '}',
+    '/* v1.2.2 — slow low-frequency domain warp, evaluated BEFORE wells & drift. A circular Gaussian in warped space lands as a curved asymmetric organic ribbon. */',
+    'vec3 stippleWarp(vec3 p, float t) {',
+    '  float a1 = sin(p.y * 1.15 + p.z * 0.62 + t * 0.191);',
+    '  float b1 = cos(p.z * 1.07 - p.x * 0.71 - t * 0.157);',
+    '  float a2 = sin(p.x * 1.23 - p.y * 0.83 + t * 0.223);',
+    '  float b2 = cos(p.y * 0.97 + p.z * 1.11 + t * 0.139);',
+    '  float a3 = sin(p.z * 1.31 + p.x * 0.69 - t * 0.173);',
+    '  float b3 = cos(p.x * 0.94 - p.z * 0.88 + t * 0.203);',
+    '  vec3 w = vec3(',
+    '    a1 * b1 + 0.42 * sin(p.x * 2.37 + p.y * 0.71 + t * 0.117),',
+    '    a2 * b2 + 0.42 * sin(p.y * 2.21 + p.z * 0.64 - t * 0.131),',
+    '    a3 * b3 + 0.42 * sin(p.z * 2.53 + p.x * 0.58 + t * 0.149));',
+    '  return p + w * 0.34;',
+    '}',
+    '/* uWellA[i] = (centre xyz, sigma).  uWellB[i] = (strength, swirl, fade 0..1, polarity +1 pull / -1 push).',
+    '   v1.2.2 — pure continuous Gaussian influence: NO radius cutoff and NO inner donut ring.',
+    '     radial  = d * exp(-r²/2σ²)            → smooth dipole, linear at centre, zero at infinity',
+    '     swirl   = cross(axis, d)/sqrt(r²+ε²) * exp(-r²/2σ²) → gentle vortex vanishing at centre */',
+    'vec3 stippleWells(vec3 q) {',
+    '  if (uWellAmt <= 0.0001) return vec3(0.0);',
+    '  vec3 disp = vec3(0.0);',
+    '  for (int i = 0; i < 4; i++) {',
+    '    vec4 A = uWellA[i];',
+    '    vec4 B = uWellB[i];',
+    '    float fade = B.z;',
+    '    if (fade < 0.002) continue;',
+    '    float sig = max(A.w, 0.10);',
+    '    vec3 d = A.xyz - q;',
+    '    float r2 = dot(d, d);',
+    '    float g = exp(-r2 / (2.0 * sig * sig));',
+    '    float fi = float(i);',
+    '    vec3 axis = normalize(vec3(sin(fi * 2.13 + 0.7), 0.55 + 0.35 * cos(fi * 1.71), cos(fi * 3.31 + 1.9)));',
+    '    vec3 tang = cross(axis, d) * inversesqrt(r2 + 0.02);',
+    '    vec3 wd = d * (g * B.x * 0.86 * B.w);',
+    '    wd += tang * (g * B.y * sig * 0.68);',
+    '    disp += wd * (fade * uWellAmt);',
+    '  }',
+    '  return disp;',
+    '}',
+    '/* v1.2.2 — signed wake strength of the warped Gaussian field (subtle per-grain shimmer) */',
+    'float stippleWake(vec3 q) {',
+    '  if (uWellAmt <= 0.0001) return 0.0;',
+    '  float s = 0.0;',
+    '  for (int i = 0; i < 4; i++) {',
+    '    vec4 A = uWellA[i];',
+    '    vec4 B = uWellB[i];',
+    '    float fade = B.z;',
+    '    if (fade < 0.002) continue;',
+    '    float sig = max(A.w, 0.10);',
+    '    vec3 d = A.xyz - q;',
+    '    float g = exp(-dot(d, d) / (2.0 * sig * sig));',
+    '    s += g * fade * B.w * B.x;',
+    '  }',
+    '  return clamp(s * 0.85, -1.0, 1.0);',
+    '}',
+    'vec3 stippleFlow(vec3 home) {',
+    '  if (uFlowAmp <= 0.00001) return vec3(0.0);',
+    '  float h1 = stippleHash3(home, 1.0);',
+    '  float h2 = stippleHash3(home, 2.0);',
+    '  float h3 = stippleHash3(home, 3.0);',
+    '  float tail = pow(h2, 4.0);',
+    '  float rl = length(home);',
+    '  float live = mix(0.55, 1.16, smoothstep(0.18, 0.85, rl));',
+    '  float ampVar = (mix(0.26, 1.04, h1) + tail * 1.55) * live;',
+    '  vec3 q = stippleWarp(home, uFlowTime);',
+    '  vec3 disp = stippleCurl(q * uFlowFreq, uFlowTime) * uFlowAmp * ampVar;',
+    '  float ql = length(q);',
+    '  vec3 rdir = ql > 0.0001 ? q / ql : vec3(0.0, 1.0, 0.0);',
+    '  float br = sin(uFlowTime * 0.82 + dot(q, vec3(0.9, 1.3, 0.7)) + h1 * 1.7);',
+    '  disp += rdir * (uFlowAmp * uFlowBreath * (0.30 + 0.34 * br) * (0.55 + 0.45 * ampVar));',
+    '  vec3 wob = vec3(',
+    '    sin(uFlowTime * (0.85 + h3 * 1.20) + h1 * 41.0),',
+    '    sin(uFlowTime * (0.72 + h2 * 1.25) + h2 * 57.0 + 1.7),',
+    '    sin(uFlowTime * (0.95 + h1 * 1.15) + h3 * 23.0 + 4.1));',
+    '  disp += wob * (uFlowAmp * (0.045 + 0.16 * tail));',
+    '  disp += stippleWells(q) * mix(0.55, 1.30, h1);',
+    '  if (uCursorStr > 0.001) {',
+    '    vec3 d = home - uCursor;',
+    '    float dl = length(d);',
+    '    float f = 1.0 - smoothstep(0.0, uCursorR, dl);',
+    '    f = f * f;',
+    '    if (uCursorMode > 1.5) {',
+    '      vec3 ax = normalize(vec3(0.18, 1.0, 0.32));',
+    '      disp += cross(ax, d) * (f * uCursorStr * 0.62 / (dl + 0.24));',
+    '    } else {',
+    '      disp += (d / (dl + 0.001)) * (f * uCursorStr * 0.20);',
+    '    }',
+    '  }',
+    '  // v1.2.2 — smooth tanh tether: asymptotic saturation, never a hard wall or fold crease',
+    '  float dl = length(disp);',
+    '  float dmax = 0.46 + 0.36 * uWellAmt;',
+    '  disp *= dmax * tanh(dl / max(dmax, 1e-4)) / max(dl, 1e-4);',
+    '  return disp;',
+    '}'
+  ].join('\n');
+
+  /* instanced replacement: displace the instance's home in object space
+     (rigid-body field — each shard / dot keeps its own shape) */
+  const STIPPLE_FLOW_PROJECT_INST = [
+    'vec4 mvPosition = vec4( transformed, 1.0 );',
+    '#ifdef USE_INSTANCING',
+    '\tmvPosition = instanceMatrix * mvPosition;',
+    '\tmvPosition.xyz += stippleFlow( instanceMatrix[3].xyz );',
+    '#endif',
+    'mvPosition = modelViewMatrix * mvPosition;',
+    'gl_Position = projectionMatrix * mvPosition;'
+  ].join('\n');
+
+  /* state keys that actually require a geometry / colour re-upload */
+  const UPLOAD_KEYS = ['shape', 'material', 'colorMode', 'palette', 'bg', 'transparent', 'direction', 'size', 'drift', 'scatter', 'clump'];
+
+  /* v1.2.2 — four slow, non-commensurate Gaussian gravity wells (period in seconds at the
+     default flow speed: 9.3 · 11.7 · 14.1 · 16.9).  Each breathes in and out on a raised-
+     cosine envelope over `active` of its cycle, then lies dormant — never pops or snaps.
+     mix:true wells occasionally flip polarity to a soft outward push that parts the dust. */
+  const WELL_DEFS = [
+    { T: 9.30,  off: 0.00,  swirl: 1.15, mix: false, repelP: 0.00, active: 0.64 },
+    { T: 11.70, off: 4.20,  swirl: 1.30, mix: false, repelP: 0.00, active: 0.60 },
+    { T: 14.10, off: 8.10,  swirl: 0.95, mix: true,  repelP: 0.40, active: 0.62 },
+    { T: 16.90, off: 12.60, swirl: 0.85, mix: true,  repelP: 0.30, active: 0.58 }
+  ];
+  function wellRand(i, cyc, k) {
+    let h = Math.imul(i + 17, 374761393) ^ Math.imul(cyc + 31, 668265263) ^ Math.imul(k + 7, 0x7fffffff);
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+  }
+
   /* ═══════════════════════════════ ENGINE ═════════════════════════════ */
   class StippleEngine {
     constructor(canvas, opts) {
@@ -798,6 +1271,29 @@
       this._ctxLost = false;
       this._bgRaw = new T.Color('#0A0B0D');
       this._bgLin = new T.Color('#0A0B0D');
+      /* v1.2 — Flow Motion uniforms (shared object refs across all dot materials) */
+      this._flowTime = 0;
+      this._wellTime = 0;
+      this._flowSpeed = 0.35;
+      this._cursorMode = 0;
+      this._cursor = new T.Vector3(0, 0, 0);
+      this._cursorTarget = new T.Vector3(0, 0, 0);
+      this._cursorStrength = 0;
+      this._cursorInside = false;
+      this._flowUniforms = {
+        uFlowTime: { value: 0 },
+        uFlowAmp: { value: 0 },
+        uFlowFreq: { value: 1.2 },
+        uFlowBreath: { value: 1 },
+        uCursor: { value: new T.Vector3(0, 0, 0) },
+        uCursorStr: { value: 0 },
+        uCursorMode: { value: 0 },
+        uCursorR: { value: 0.62 },
+        /* v1.2.1 — ephemeral gravity wells (A = centre xyz + radius, B = strength, swirl, fade, polarity) */
+        uWellAmt: { value: 0 },
+        uWellA: { value: [new T.Vector4(0, 0, 0, 0.8), new T.Vector4(0, 0, 0, 0.8), new T.Vector4(0, 0, 0, 0.8), new T.Vector4(0, 0, 0, 0.8)] },
+        uWellB: { value: [new T.Vector4(1, 1, 0, 1), new T.Vector4(1, 1, 0, 1), new T.Vector4(1, 1, 0, 1), new T.Vector4(1, 1, 0, 1)] }
+      };
       this._initScene();
       this._bindResize();
       this._loop = this._loop.bind(this);
@@ -836,6 +1332,19 @@
       this.controls = controls;
       this._autoFit = true;
       controls.addEventListener('start', () => { this._autoFit = false; this._camTween = null; });
+
+      // v1.2 — pointer / cursor field (mouse only; transient, springs back on leave)
+      this._raycaster = new T.Raycaster();
+      this._pointerNdc = new T.Vector2();
+      this._camDirTmp = new T.Vector3();
+      const onPointerMove = (e) => {
+        if (e.pointerType && e.pointerType !== 'mouse') return;
+        this._updateCursorFromPointer(e);
+      };
+      this.canvas.addEventListener('pointermove', onPointerMove, { passive: true });
+      this.canvas.addEventListener('pointerdown', onPointerMove, { passive: true });
+      this.canvas.addEventListener('pointerleave', () => { this._cursorInside = false; });
+      window.addEventListener('blur', () => { this._cursorInside = false; });
 
       // lights
       this.hemi = new T.HemisphereLight(0xffffff, 0x1a1c20, 0.5);
@@ -1006,8 +1515,18 @@
     }
 
     setSourceImage(img, name) {
-      this.source = { kind: 'image', id: 'image', name: name, sub: img.width + ' × ' + img.height + ' px', img: img };
+      this.source = { kind: 'image', id: 'image', name: name, sub: img.width + ' × ' + img.height + ' px', img: img, depth: null };
       this.cloud = null;
+    }
+    /* v1.3 — attach a predicted depth map ({data,width,height}) to the current image source */
+    setSourceDepth(d) {
+      if (!this.source || this.source.kind !== 'image') return false;
+      this.source.depth = d || null;
+      this.cloud = null;
+      return true;
+    }
+    getSourceDepth() {
+      return (this.source && this.source.kind === 'image') ? (this.source.depth || null) : null;
     }
 
     getSamplePreview(id, count) {
@@ -1037,6 +1556,63 @@
       return out;
     }
 
+    /* v1.2 — cursor ray → point on the camera-facing plane through the origin */
+    _updateCursorFromPointer(e) {
+      const rect = this.canvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      this._pointerNdc.set(
+        ((e.clientX - rect.left) / rect.width) * 2 - 1,
+        -((e.clientY - rect.top) / rect.height) * 2 + 1
+      );
+      this._raycaster.setFromCamera(this._pointerNdc, this.camera);
+      const ray = this._raycaster.ray;
+      this.camera.getWorldDirection(this._camDirTmp);
+      const denom = ray.direction.dot(this._camDirTmp);
+      if (Math.abs(denom) < 1e-5) return;
+      const t = -ray.origin.dot(this._camDirTmp) / denom;
+      if (!isFinite(t) || t < 0) return;
+      this._cursorTarget.copy(ray.origin).addScaledVector(ray.direction, t);
+      this._cursorInside = true;
+    }
+
+    /* v1.2 — inject the Flow Motion vertex field into a built-in material.
+       POINTS: displacement evaluated at the point's own `position`.
+       INSTANCED: rigid displacement evaluated at instanceMatrix[3].xyz.
+       v1.2.1 — POINTS also take the per-grain size / softness attribute aGrain. */
+    _attachFlow(material, isInstanced, withGrain) {
+      const u = this._flowUniforms;
+      material.onBeforeCompile = function (shader) {
+        shader.uniforms.uFlowTime = u.uFlowTime;
+        shader.uniforms.uFlowAmp = u.uFlowAmp;
+        shader.uniforms.uFlowFreq = u.uFlowFreq;
+        shader.uniforms.uFlowBreath = u.uFlowBreath;
+        shader.uniforms.uCursor = u.uCursor;
+        shader.uniforms.uCursorStr = u.uCursorStr;
+        shader.uniforms.uCursorMode = u.uCursorMode;
+        shader.uniforms.uCursorR = u.uCursorR;
+        shader.uniforms.uWellAmt = u.uWellAmt;
+        shader.uniforms.uWellA = u.uWellA;
+        shader.uniforms.uWellB = u.uWellB;
+        shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\n' + STIPPLE_FLOW_GLSL + (withGrain ? '\nattribute float aGrain;\nvarying float vGrain;\nvarying float vShimmer;' : ''));
+        if (isInstanced) {
+          shader.vertexShader = shader.vertexShader.replace('#include <project_vertex>', STIPPLE_FLOW_PROJECT_INST);
+        } else if (withGrain) {
+          // each grain carries its own size factor; larger (halo) grains read softer;
+          // v1.2.2 — a faint shimmer tracks the warped Gaussian wake (dims in push wells, glints in pull ribbons)
+          shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = vec3( position );\n\ttransformed += stippleFlow( position );\n\tvGrain = aGrain;\n\tvShimmer = ( uFlowAmp > 0.00001 && uWellAmt > 0.0001 ) ? stippleWake( stippleWarp( position, uFlowTime ) ) : 0.0;');
+          shader.vertexShader = shader.vertexShader.replace('gl_PointSize = size;', 'gl_PointSize = size * aGrain * ( 1.0 + 0.12 * vShimmer );');
+          shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vGrain;\nvarying float vShimmer;');
+          shader.fragmentShader = shader.fragmentShader.replace('#include <map_particle_fragment>', '#include <map_particle_fragment>\n\tdiffuseColor.a *= clamp(1.30 - 0.40 * vGrain, 0.30, 1.0) * clamp(1.0 + 0.26 * vShimmer, 0.70, 1.30);');
+          material.userData.stippleGrain = true;
+        } else {
+          shader.vertexShader = shader.vertexShader.replace('#include <begin_vertex>', 'vec3 transformed = vec3( position );\n\ttransformed += stippleFlow( position );');
+        }
+      };
+      material.customProgramCacheKey = function () { return isInstanced ? 'stipple-flow-inst-v122' : (withGrain ? 'stipple-flow-pts-v122-g' : 'stipple-flow-pts-v122'); };
+      material.userData.stippleFlow = true;
+      return material;
+    }
+
     /* ── apply a full UI state ── */
     apply(state) {
       this.state = state;
@@ -1050,9 +1626,21 @@
         || prev.shape !== state.shape
         || prev.imgDepth !== state.imgDepth
         || prev.imgCutout !== state.imgCutout
+        || prev.imgVolume !== state.imgVolume
+        || prev.imgAiDepth !== state.imgAiDepth
+        || prev.clump !== state.clump
         || !this.cloud;
       if (resample) this._rebuildCloud(state);
-      this._upload(state);
+      // v1.2 — Flow Motion / stage sliders only touch uniforms, so skip the
+      // (expensive) geometry rebuild unless an upload-relevant key changed.
+      let needUpload = resample || !prev || !this.dots;
+      if (!needUpload) {
+        for (let i = 0; i < UPLOAD_KEYS.length; i++) {
+          const k = UPLOAD_KEYS[i];
+          if (prev[k] !== state[k]) { needUpload = true; break; }
+        }
+      }
+      if (needUpload) this._upload(state);
       this._updateStage(state);
     }
 
@@ -1061,7 +1649,12 @@
       if (!src) { this.cloud = null; return; }
       try {
         if (src.kind === 'image') {
-          this.cloud = sampleImage(src.img, { density: state.density, mode: state.mode, depth: state.imgDepth, cutout: state.imgCutout });
+          // v1.3 — AI depth (Depth Anything V2) when available + enabled, else luminance fallback
+          const aiDepth = (state.imgAiDepth !== false && src.depth) ? src.depth : null;
+          this.cloud = sampleImage(src.img, {
+            density: state.density, mode: state.mode, depth: state.imgDepth, cutout: state.imgCutout,
+            volume: state.imgVolume !== false, aiDepth: aiDepth
+          });
           this.cloud.meta.kind = 'image';
         } else if (state.mode === 'voxel') {
           const G = Math.round(12 + 30 * (state.density / 100));
@@ -1069,7 +1662,8 @@
         } else {
           const maxN = MAX_BY_SHAPE[state.shape] || 48000;
           const N = Math.round(1500 * Math.pow(maxN / 1500, clamp01(state.density / 100)));
-          this.cloud = sampleSurface(src.raw, N, 20261223);
+          // v1.2.1 — organic clumping: dense pockets + airy voids (0 = old uniform sampling)
+          this.cloud = sampleSurface(src.raw, N, 20261223, state.clump != null ? state.clump : 0.6);
         }
       } catch (err) {
         console.error('[STIPPLE] sampling failed', err);
@@ -1088,6 +1682,19 @@
         const dv = new Float32Array(this.cloud.count);
         for (let i = 0; i < dv.length; i++) dv[i] = rnd();
         this.cloud.dustVar = dv;
+        // v1.2.1 — per-grain size / softness: pocket grains are small sharp glints,
+        // void grains lean larger and softer, and ~4% delicate halo grains wander wide
+        const gn = this.cloud.count;
+        const grain = new Float32Array(gn);
+        const dens = this.cloud.density;
+        const imgCloud = !!(this.cloud.meta && this.cloud.meta.kind === 'image');
+        for (let i = 0; i < gn; i++) {
+          const a = rnd(), d = dens ? dens[i] : 0.55;
+          if (imgCloud) { grain[i] = 0.86 + 0.18 * rnd(); continue; }  // v1.3 — calm, even image dots
+          if (a < 0.04) grain[i] = 1.45 + 0.55 * rnd();
+          else grain[i] = 0.62 + 0.16 * (1 - d) + 0.42 * Math.pow(rnd(), 2.0);
+        }
+        this.cloud.grain = grain;
       }
       if (this.cloud && this.cloud.count > 0 && !this.cloud.drift) {
         computeDrift(this.cloud, 20261223 + (this.cloud.count | 0));
@@ -1103,9 +1710,12 @@
       const mode = state.colorMode;
       const s0 = stops[0], s1 = stops[1], s2 = stops[2];
       const bgLight = !state.transparent && hexLuma(state.bg) > 0.55;
-      const lift = forPoints && !bgLight && state.palette === 'obsidian' ? 0.80 : 0;
+      const isImgCloud = !!(cloud.meta && cloud.meta.kind === 'image');
+      // v1.3 — uploaded-image clouds carry their own normal-based tone; no obsidian silver lift
+      const lift = forPoints && !bgLight && state.palette === 'obsidian' && !isImgCloud ? 0.80 : 0;
       const liftCol = [0.74, 0.79, 0.88];
       const dustVar = forPoints ? cloud.dustVar : null;
+      const toneArr = (cloud.tone && cloud.tone.length === n) ? cloud.tone : null;
       for (let i = 0; i < n; i++) {
         const o = i * 3;
         if (mode === 'original' && orig) {
@@ -1122,6 +1732,11 @@
             out[o] = s1[0] + (s2[0] - s1[0]) * k; out[o + 1] = s1[1] + (s2[1] - s1[1]) * k; out[o + 2] = s1[2] + (s2[2] - s1[2]) * k;
           }
         }
+        if (toneArr) {
+          // v1.3 — relief tone: AI/luma height + dome → lighter peaks, darker skirt & back shell
+          const tn = toneArr[i];
+          out[o] = clamp01(out[o] * tn); out[o + 1] = clamp01(out[o + 1] * tn); out[o + 2] = clamp01(out[o + 2] * tn);
+        }
         if (lift > 0) {
           out[o] = out[o] * (1 - lift) + liftCol[0] * lift;
           out[o + 1] = out[o + 1] * (1 - lift) + liftCol[1] * lift;
@@ -1129,13 +1744,14 @@
         }
         if (dustVar) {
           const rv = dustVar[i];
-          const bright = bgLight ? (0.58 + 0.42 * rv) : (0.34 + 1.20 * rv);
+          const bright = bgLight ? (0.64 + 0.36 * rv) : (isImgCloud ? (0.90 + 0.20 * rv) : (0.34 + 1.20 * rv));
           out[o] = clamp01(out[o] * bright);
           out[o + 1] = clamp01(out[o + 1] * bright);
           out[o + 2] = clamp01(out[o + 2] * bright);
         }
         // studio key gradient: upper-left mass reads brighter, lower-right falls into shadow
-        if (state.palette === 'obsidian' && !bgLight && cloud.positions) {
+        // (v1.3: uploaded-image clouds already carry true normal-based lambert tone → skip the 2D gradient)
+        if (state.palette === 'obsidian' && !bgLight && cloud.positions && (!cloud.meta || cloud.meta.kind !== 'image')) {
           const x = cloud.positions[o], y = cloud.positions[o + 1];
           const key = clamp01(0.50 + 0.42 * (y * 0.72 - x * 0.48));
           const ao = 0.48 + 0.80 * key;
@@ -1193,6 +1809,7 @@
       const isDust = shape === 'dust';
       const isShard = shape === 'shard';
       const colors = this._colorsFor(cloud, state, isPoints);
+      const grain = (cloud.grain && cloud.grain.length === n) ? cloud.grain : null;
 
       // spacing estimate & particle diameter
       let spacing;
@@ -1225,6 +1842,7 @@
         const g = new T.BufferGeometry();
         g.setAttribute('position', new T.BufferAttribute(pos, 3));
         g.setAttribute('color', new T.BufferAttribute(colors, 3));
+        if (grain) g.setAttribute('aGrain', new T.BufferAttribute(grain, 1));
         const pm = (isDust ? DUST_MAT : POINT_MAT)[state.material] || (isDust ? DUST_MAT.matte : POINT_MAT.matte);
         const useAdd = !bgLight && pm.additive && (DIR_CTX[state.direction] ? DIR_CTX[state.direction].pointAdd : true);
         const mat = new T.PointsMaterial({
@@ -1233,6 +1851,7 @@
           blending: useAdd ? T.AdditiveBlending : T.NormalBlending,
           toneMapped: (state.material === 'emissive' || state.material === 'obsidian') ? false : true
         });
+        this._attachFlow(mat, false, !!grain);
         const pts = new T.Points(g, mat);
         pts.frustumCulled = false;
         pts.renderOrder = 3;
@@ -1249,7 +1868,7 @@
       else if (shape === 'disk') geo = new T.CircleGeometry(0.5, 12);
       else geo = new T.IcosahedronGeometry(0.5, n > 14000 ? 0 : 1);
 
-      const mat = this._buildMaterial(state);
+      const mat = this._attachFlow(this._buildMaterial(state), true);
       const mesh = new T.InstancedMesh(geo, mat, n);
       mesh.frustumCulled = false;
       if (state.material === 'glass') mesh.renderOrder = 2;
@@ -1275,15 +1894,18 @@
         if (isShard) {
           e.set(sRot[o], sRot[o + 1], sRot[o + 2]);
           q.setFromEuler(e);
-          sc.set(d * sScl[o], d * sScl[o + 1], d * sScl[o + 2]);
+          const gs = grain ? (0.66 + 0.52 * grain[i]) : 1;
+          sc.set(d * gs * sScl[o], d * gs * sScl[o + 1], d * gs * sScl[o + 2]);
         } else if (shape === 'disk') {
-          sc.set(d, d, d);
+          const gs = grain ? (0.78 + 0.30 * grain[i]) : 1;
+          sc.set(d * gs, d * gs, d * gs);
           nv.set(cloud.normals[o], cloud.normals[o + 1], cloud.normals[o + 2]);
           if (nv.lengthSq() < 1e-6) nv.set(0, 0, 1);
           nv.normalize();
           q.setFromUnitVectors(zAxis, nv);
         } else if (shape === 'cube') {
-          sc.set(d, d, d);
+          const gs = grain ? (0.78 + 0.30 * grain[i]) : 1;
+          sc.set(d * gs, d * gs, d * gs);
           if (cloud.meta.mode !== 'voxel' && state.mode !== 'voxel') {
             e.set(rot[o], rot[o + 1], rot[o + 2]);
             q.setFromEuler(e);
@@ -1291,7 +1913,8 @@
             q.set(0, 0, 0, 1);
           }
         } else {
-          sc.set(d, d, d);
+          const gs = grain ? (0.78 + 0.30 * grain[i]) : 1;
+          sc.set(d * gs, d * gs, d * gs);
           q.set(0, 0, 0, 1);
         }
         m.compose(p, q, sc);
@@ -1316,6 +1939,7 @@
         mode: this.cloud && this.cloud.meta ? this.cloud.meta.mode : '—',
         cell: this.cloud && this.cloud.meta && this.cloud.meta.cellSize ? this.cloud.meta.cellSize : null,
         grid: this.cloud && this.cloud.meta && this.cloud.meta.grid ? this.cloud.meta.grid : null,
+        meta: this.cloud && this.cloud.meta ? this.cloud.meta : null,
         tris: this.source && this.source.tris ? this.source.tris : null,
         direction: st ? st.direction : 'obsidian'
       };
@@ -1361,8 +1985,69 @@
       this._bgRaw.set(state.bg);
       this._bgLin.set(state.bg).convertSRGBToLinear();
 
+      // v1.2 — Flow Motion (GPU vertex field uniforms)
+      const fu = this._flowUniforms;
+      const flowOn = !!state.flow;
+      this._flowSpeed = state.flowSpeed != null ? state.flowSpeed : 0.35;
+      fu.uFlowAmp.value = flowOn ? (state.flowAmp != null ? state.flowAmp : 0.28) * 0.34 : 0;
+      fu.uFlowFreq.value = 0.35 + (state.flowFreq != null ? state.flowFreq : 0.42) * 2.0;
+      fu.uFlowBreath.value = (flowOn && state.flowBreath) ? 1 : 0;
+      // v1.2.1 — ephemeral gravity wells master amount
+      fu.uWellAmt.value = flowOn ? (state.wellAmt != null ? state.wellAmt : 0.74) : 0;
+      const cm = flowOn ? ({ off: 0, repel: 1, swirl: 2 }[state.cursorField] || 0) : 0;
+      this._cursorMode = cm;
+      fu.uCursorMode.value = cm;
+
       // auto rotate
       this.controls.autoRotate = !!state.autoRotate;
+    }
+
+    /* v1.2.2 — ephemeral Gaussian gravity wells: each one breathes in/out on a smooth
+       raised-cosine (sin²) envelope over the active part of its cycle, drifts slowly along
+       a curved orbit, then dissolves to exactly 0 before re-spawning on a fresh grain
+       anchor.  Cycles are long and non-commensurate (9.3 · 11.7 · 14.1 · 16.9 s) and
+       hashed per cycle, so the field never repeats visibly and never pops. */
+    _updateWells() {
+      const fu = this._flowUniforms;
+      const A = fu.uWellA.value, B = fu.uWellB.value;
+      const st = this.state, cloud = this.cloud;
+      const on = !!(st && st.flow && cloud && cloud.count && this.dots);
+      if (!on) {
+        for (let i = 0; i < 4; i++) B[i].z = 0;
+        return;
+      }
+      const P = cloud.positions, n = cloud.count;
+      const t = this._wellTime;
+      for (let i = 0; i < 4; i++) {
+        const w = WELL_DEFS[i];
+        const tt = t + w.off;
+        const cyc = Math.floor(tt / w.T);
+        const ph = tt / w.T - cyc;
+        // raised-cosine breathe: 0 → 1 → 0 over the active window, zero slope at both ends
+        let env = 0;
+        if (ph < w.active) {
+          const s = Math.sin(Math.PI * (ph / w.active));
+          env = Math.pow(s * s, 0.90);
+        }
+        // anchor: a grain of the current cloud → the well always lives inside the form
+        const idx = Math.min(n - 1, Math.floor(wellRand(i, cyc, 1) * n)) * 3;
+        const bx = P[idx], by = P[idx + 1], bz = P[idx + 2];
+        // slow curved drift: an elliptical orbit with its own phase per cycle
+        const ang = t * (0.34 + 0.24 * wellRand(i, cyc, 3)) + wellRand(i, cyc, 4) * 6.283;
+        const drA = 0.09 + 0.08 * wellRand(i, cyc, 2);
+        const drB = 0.07 + 0.07 * wellRand(i, cyc, 5);
+        const wx = bx + Math.cos(ang) * drA;
+        const wy = by + Math.sin(ang * 0.87 + wellRand(i, cyc, 6) * 6.283) * drB;
+        const wz = bz + Math.sin(ang + 1.1 + wellRand(i, cyc, 7) * 6.283) * drA * 0.8;
+        // sigma of the Gaussian influence (generous, continuous to infinity)
+        const sig = 0.54 + 0.28 * wellRand(i, cyc, 9);
+        let pol = 1;
+        if (w.mix && wellRand(i, cyc, 10) < w.repelP) pol = -1;
+        const str = 0.86 + 0.40 * wellRand(i, cyc, 11);
+        const swirl = w.swirl * (0.84 + 0.32 * wellRand(i, cyc, 12));
+        A[i].set(wx, wy, wz, sig);
+        B[i].set(str, swirl, env, pol);
+      }
     }
 
     /* ── camera helpers ── */
@@ -1399,6 +2084,19 @@
       const dt = Math.min(0.1, (now - this._lastFrameT) / 1000 || 0.016);
       this._lastFrameT = now;
       this._fps = this._fps * 0.92 + (1 / Math.max(dt, 0.001)) * 0.08;
+
+      // v1.2 — advance Flow Motion clock + damp the transient pointer field
+      const stFlow = this.state;
+      if (stFlow && stFlow.flow) this._flowTime += dt * (this._flowSpeed || 0.35) * 1.45;
+      this._flowUniforms.uFlowTime.value = this._flowTime;
+      // v1.2.1 — advance the gravity-well clock (real seconds at the default flow speed)
+      if (stFlow && stFlow.flow) this._wellTime += dt * clamp((this._flowSpeed || 0.28) / 0.28, 0.3, 2.4);
+      this._updateWells();
+      this._cursor.lerp(this._cursorTarget, Math.min(1, dt * 9));
+      const wantCursor = (this._cursorInside && stFlow && stFlow.flow && this._cursorMode > 0) ? 1 : 0;
+      this._cursorStrength += (wantCursor - this._cursorStrength) * Math.min(1, dt * 7);
+      this._flowUniforms.uCursor.value.copy(this._cursor);
+      this._flowUniforms.uCursorStr.value = this._cursorMode > 0 ? this._cursorStrength : 0;
 
       if (this._camTween) {
         const tw = this._camTween;
@@ -1467,6 +2165,9 @@
       renderer.getSize(prevSize);
 
       this.controls.update();
+      // v1.2 — clean snapshot: freeze the transient pointer field during capture
+      const prevCursorStr = this._flowUniforms.uCursorStr.value;
+      this._flowUniforms.uCursorStr.value = 0;
       renderer.setPixelRatio(1);
       renderer.setSize(w, h, false);
       this.camera.aspect = w / h;
@@ -1510,6 +2211,7 @@
       this.backdropMesh.visible = prevBackdrop;
       this.scene.background = prevBg;
       renderer.setClearAlpha(prevAlpha);
+      this._flowUniforms.uCursorStr.value = prevCursorStr;
 
       const bin = atob(dataURL.split(',')[1]);
       const bytes = new Uint8Array(bin.length);
@@ -1528,7 +2230,7 @@
       const safeName = (this.source ? this.source.name : 'stipple').replace(/[^\x20-\x7E]/g, '_');
       const header = 'ply\n' +
         'format binary_little_endian 1.0\n' +
-        'comment STIPPLE v1.1 - Dot & Particle 3D Studio\n' +
+        'comment STIPPLE v1.3 - Dot & Particle 3D Studio\n' +
         'comment source ' + safeName + '\n' +
         'comment points ' + total + ' (exported ' + count + ', drift dispersion included)\n' +
         'comment units unit-normalized, Y-up, max bounding dimension = 2.0\n' +

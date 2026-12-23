@@ -1,5 +1,5 @@
 /* ══════════════════════════════════════════════════════════════════════
-   STIPPLE — Dot & Particle 3D Studio · v1.1
+   STIPPLE — Dot & Particle 3D Studio · v1.3
    styles.css — three art directions:
      A · Obsidian Dust       — deep studio black, micro-shard & dust, silver HUD
      B · Laboratory Alabaster — warm paper, carbon ink, drafting grid
@@ -268,6 +268,58 @@ button:focus-visible, input:focus-visible, label:focus-within { outline: 1px sol
 .drop-s u { text-decoration-color: var(--line-2); text-underline-offset: 2px; color: var(--ink-2); }
 .drop-err { margin: 8px 0 0; font-family: var(--f-mono); font-size: 8.5px; line-height: 1.55; color: var(--accent); letter-spacing: .02em; }
 .img-opts { margin-top: 12px; padding-top: 11px; border-top: 1px solid var(--line); }
+
+/* ── v1.2 · Image → 3D mode tabs + AI 3D (bring-your-own key) ── */
+.img-mode { margin-top: 12px; padding-top: 11px; border-top: 1px solid var(--line); }
+.img-mode .sub-h { margin: 0 0 6px; }
+.sub-r.is-api { color: var(--accent); }
+.mode-note { margin: 7px 0 0; font-size: 9.5px; line-height: 1.5; color: var(--ink-3); letter-spacing: 0; }
+.mode-note b { color: var(--ink-2); font-weight: 500; }
+.img-mode .img-opts { margin-top: 10px; padding-top: 0; border-top: 0; }
+.ai-opts { margin-top: 10px; }
+.seg-mini { border-color: var(--line); }
+.seg-mini button { padding: 5px 2px; font-size: 7.5px; letter-spacing: .05em; }
+.ai-field { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; }
+.ai-field .af-t { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; font-family: var(--f-mono); font-size: 8px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); }
+.ai-field .af-t i { font-style: normal; color: var(--ink-3); letter-spacing: .06em; }
+.ai-field .af-t a { color: var(--accent); text-decoration: none; border-bottom: 1px solid var(--line-2); padding-bottom: 1px; white-space: nowrap; }
+.ai-field .af-t a:hover { border-bottom-color: var(--accent); }
+.ai-field input[type=text], .ai-field input[type=password] {
+  width: 100%; height: 28px; padding: 0 8px;
+  background: transparent; border: 1px solid var(--line-2); border-radius: 0;
+  font-family: var(--f-mono); font-size: 9.5px; letter-spacing: .03em; color: var(--ink);
+  outline: none;
+}
+.ai-field input::placeholder { color: var(--ink-3); opacity: .85; }
+.ai-field input:focus { border-color: var(--accent); }
+.ai-key-row { display: flex; gap: 6px; }
+.ai-key-row input { flex: 1 1 auto; min-width: 0; }
+#aiClearKey { flex: none; border: 1px solid var(--line-2); padding: 0 8px; font-family: var(--f-mono); font-size: 8px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); transition: border-color .12s, color .12s; }
+#aiClearKey:hover { border-color: var(--accent); color: var(--ink); }
+.ai-save { margin-top: 9px; }
+.ai-save .tg-t { font-size: 10.5px; }
+.ai-hint { margin: 6px 0 0; font-family: var(--f-mono); font-size: 7.5px; line-height: 1.55; letter-spacing: .02em; color: var(--ink-3); }
+.ai-hint code { font-family: var(--f-mono); color: var(--ink-2); border: 1px solid var(--line); padding: 0 3px; }
+.ai-gen { display: flex; flex-direction: column; gap: 3px; align-items: flex-start; width: 100%; margin-top: 12px; padding: 9px 11px; border: 1px solid var(--accent); background: transparent; text-align: left; transition: background .12s; }
+.ai-gen b { font-size: 12px; font-weight: 500; letter-spacing: -.005em; color: var(--ink); }
+.ai-gen i { font-style: normal; font-family: var(--f-mono); font-size: 7.5px; letter-spacing: .05em; color: var(--ink-3); }
+.ai-gen:hover { background: var(--accent); }
+.ai-gen:hover b, .ai-gen:hover i { color: var(--accent-ink); }
+.ai-gen.is-busy { border-color: var(--ink); }
+.ai-prog { margin-top: 10px; }
+.ai-prog-h { display: flex; justify-content: space-between; align-items: baseline; font-family: var(--f-mono); font-size: 7.5px; letter-spacing: .09em; text-transform: uppercase; color: var(--ink-2); margin-bottom: 5px; }
+.ai-prog-h span:last-child { color: var(--ink); }
+.ai-bar { height: 3px; border: 1px solid var(--line-2); position: relative; }
+.ai-bar i { position: absolute; left: 0; top: 0; bottom: 0; width: 0%; background: var(--accent); transition: width .35s ease; display: block; }
+.ai-err { margin: 9px 0 0; padding: 7px 8px; border: 1px solid var(--accent); font-family: var(--f-mono); font-size: 8px; line-height: 1.55; color: var(--ink); letter-spacing: .02em; overflow-wrap: anywhere; }
+.ai-err a { color: var(--accent); }
+.ai-fallback { margin: 9px 0 0; font-size: 9.5px; line-height: 1.5; color: var(--ink-3); }
+.ai-fallback b { color: var(--ink-2); font-weight: 500; }
+
+/* ── v1.2 / v1.2.1 · 06 Flow Motion panel (wells + organic clumping) ── */
+.flow-tgls { display: flex; align-items: center; gap: 18px; margin-bottom: 10px; }
+.flow-tgls .tg-t { font-size: 11px; }
+.flow-note { margin: 9px 0 0; font-family: var(--f-mono); font-size: 7.5px; line-height: 1.5; letter-spacing: .02em; color: var(--ink-3); }
 
 /* ── 02 · Presets ── */
 .presets { display: flex; flex-direction: column; }
@@ -583,3 +635,24 @@ input[type=color]::-webkit-color-swatch { border: 0; border-radius: 0; }
 @media (prefers-reduced-motion: reduce) {
   * { transition-duration: 0.001s !important; }
 }
+
+/* ── v1.3 · depth & volume controls ── */
+.sub-gap { margin-top: 14px; }
+.img-opts .toggle { margin-top: 6px; }
+.depth-status {
+  display: grid; grid-template-columns: 6px 1fr; column-gap: 6px; row-gap: 5px; align-items: start;
+  margin: 6px 0 9px; padding: 6px 7px; border: 1px solid var(--line);
+}
+.ds-dot { width: 5px; height: 5px; margin-top: 3px; background: var(--ink-3); }
+.ds-t { font-family: var(--f-mono); font-size: 8px; line-height: 1.5; letter-spacing: .02em; color: var(--ink-2); word-break: break-word; }
+.ds-bar { grid-column: 1 / -1; height: 2px; background: var(--line); overflow: hidden; }
+.ds-bar[hidden] { display: none; }
+.ds-bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .18s linear; }
+.depth-status[data-state="loading"] .ds-dot,
+.depth-status[data-state="running"] .ds-dot { background: var(--accent); animation: dsPulse 1s steps(2) infinite; }
+.depth-status[data-state="ready"] .ds-dot { background: var(--accent); }
+.depth-status[data-state="fallback"] .ds-dot { background: var(--accent-2); }
+.depth-status[data-state="off"] .ds-dot { background: var(--ink-2); }
+@keyframes dsPulse { 0% { opacity: 1; } 50% { opacity: .25; } 100% { opacity: 1; } }
+.mode-note-tight { margin-top: 5px; }
+

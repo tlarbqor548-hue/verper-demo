@@ -1,5 +1,5 @@
 /* ══════════════════════════════════════════════════════════════════════
-   STIPPLE — Dot & Particle 3D Studio · v1.1
+   STIPPLE — Dot & Particle 3D Studio · v1.3
    samples.js — five procedural built-in sample models (no external assets)
    Everything here is generated in code: Obsidian Cloud (organic vortex
    form) · Torus Knot · Monolith · Atom Core · Wave Ribbon. The engine
@@ -40,10 +40,9 @@
     return g;
   }
 
-  /* ── 00 · Obsidian Cloud — organic vortex form ─────────────────────────
-     A multi-frequency displaced sphere with a soft asymmetric cavity and
-     vortex lobes. Sampled + dispersed by the Drift field it reads as a
-     sculptural cloud of obsidian fragments rather than a ball.            */
+  /* ── 00 · Obsidian Cloud — shared noise helpers ────────────────────────
+     value-noise fbm3 / normal displacement used to give the vortex ring a
+     ragged organic skin (faded to zero at the v1.2.3 rounded inner eye).   */
   function hash3(ix, iy, iz) {
     let h = Math.imul(ix, 374761393) + Math.imul(iy, 668265263) + Math.imul(iz, 2147483647);
     h = (h ^ (h >>> 13));
@@ -79,44 +78,137 @@
     g.computeVertexNormals();
     return g;
   }
-  /* ── 00 · Obsidian Cloud — organic vortex form ─────────────────────────
-     A ragged fat ring (the vortex eye / cavity) merged with an upper-left
-     lobe, a lower-right tail clump and a small satellite cluster. Sampled
-     and dispersed by the Drift field it reads as a torn cloud of obsidian
-     fragments rather than a ball.                                            */
+  /* ── 00 · Obsidian Cloud — organic vortex form (v1.2.3 rounded eye) ─────
+     v1.2.3 — the dark centre hollow is now a smooth ellipsoidal vortex eye
+     instead of a ragged torus hole bitten by intersecting lobes:
+       · the ring is ONE continuous manifold tube. Its inner limb sits on a
+         clean low-frequency ellipse a(u) (rx 0.47 · ry 0.41) and the fbm
+         skin noise fades to zero toward that limb (smoothstep on |v − π|),
+         so the aperture edge is a smooth closed curve — no jagged vertices,
+         no polygonal corners, no concave sphere/ring intersection bites;
+       · the old sphere lobes are folded into the same tube as smooth
+         angular thickness bulges (upper-left, lower-right, satellites) that
+         only grow OUTWARD — they can never intrude into the hollow;
+       · three tapered spiral veil ribbons curl inward from the inner limb
+         and fade to a hairline toward the centre — a soft feathered vortex
+         enveloping the focal orbs instead of a sudden hard cliff.
+     Outer silhouette scale stays ≈ v1.2.2 (R_out ≈ 0.96–1.16).                */
+  function sstep(e0, e1, x) {
+    const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
+    return t * t * (3 - 2 * t);
+  }
+  function gaussAng(u, c, w) {
+    const d = Math.atan2(Math.sin(u - c), Math.cos(u - c));
+    return Math.exp(-(d * d) / (2 * w * w));
+  }
   function buildCloud() {
-    const ring = new T.TorusGeometry(0.70, 0.31, 44, 150);
-    displace(ring, 1.05, 0.18);
-    // lobed, slightly egg-shaped ring instead of a geometric donut
-    const rp = ring.attributes.position;
-    for (let i = 0; i < rp.count; i++) {
-      const x = rp.getX(i), y = rp.getY(i), z = rp.getZ(i);
-      const th = Math.atan2(y, x);
-      const f = 1 + 0.10 * Math.sin(2 * th + 0.9) + 0.065 * Math.sin(3 * th - 0.5) + 0.04 * Math.sin(5 * th + 1.2);
-      rp.setXYZ(i, x * f, y * f, z * 1.12);
+    const NU = 280, NV = 60;
+    const AX = 0.47, AY = 0.41;                       // aperture ellipse semi-axes
+    function aperture(u) {                            // clean smooth inner limb radius
+      const c = Math.cos(u), s = Math.sin(u);
+      const r = 1 / Math.sqrt((c * c) / (AX * AX) + (s * s) / (AY * AY));
+      return r * (1 + 0.028 * Math.sin(3 * u + 1.15) + 0.016 * Math.sin(2 * u - 0.4));
     }
+    function bulkR(u) {                               // smooth low-frequency bulk radius
+      return 0.70 * (1 + 0.050 * Math.sin(2 * u + 0.9) + 0.028 * Math.sin(3 * u - 0.5) + 0.014 * Math.sin(5 * u + 1.2));
+    }
+    function bulge(u) {                               // organic lobes as outward tube thickness
+      return 0.34 * gaussAng(u, 2.44, 0.62)           // upper-left main lobe (~140°)
+           + 0.26 * gaussAng(u, -0.66, 0.58)          // lower-right tail clump (~-38°)
+           + 0.11 * gaussAng(u, 0.72, 0.36)           // upper-right satellite (~41°)
+           + 0.20 * gaussAng(u, -2.66, 0.50);         // lower-left lobe (~-152°)
+    }
+
+    /* ── main ring tube (single manifold, inner limb = aperture ellipse) ── */
+    const pos = new Float32Array((NU + 1) * (NV + 1) * 3);
+    const idx = [];
+    for (let iu = 0; iu <= NU; iu++) {
+      const u = (iu % NU) / NU * Math.PI * 2;
+      const a = aperture(u);
+      const tube = Math.max(0.15, bulkR(u) - a) * (1 + bulge(u));
+      const cr = a + tube;                            // tube centre radius → inner limb stays at a(u)
+      const cu = Math.cos(u), su = Math.sin(u);
+      for (let iv = 0; iv <= NV; iv++) {
+        const v = (iv % NV) / NV * Math.PI * 2;       // v = π is the inner limb
+        const cv = Math.cos(v), sv = Math.sin(v);
+        const rr = cr + tube * cv;
+        let px = rr * cu, py = rr * su, pz = tube * sv;
+        const nx = cv * cu, ny = cv * su, nz = sv;   // outward tube normal
+        const dphi = Math.abs(Math.atan2(Math.sin(v - Math.PI), Math.cos(v - Math.PI)));
+        const skin = sstep(0.32, 1.25, dphi);         // 0 at the inner limb → clean round eye
+        if (skin > 0.0001) {
+          const n1 = fbm3(px * 1.05 + 1.3, py * 1.05 + 4.1, pz * 1.05 + 7.7) - 0.5;
+          const n2 = fbm3(px * 2.42 + 9.9, py * 2.42 + 2.4, pz * 2.42 + 5.1) - 0.5;
+          const d = (n1 * 1.65 + n2 * 0.70) * 0.20 * skin;
+          px += nx * d; py += ny * d; pz += nz * d;
+        }
+        const o = (iu * (NV + 1) + iv) * 3;
+        pos[o] = px; pos[o + 1] = py; pos[o + 2] = pz;
+      }
+    }
+    for (let iu = 0; iu < NU; iu++) {
+      for (let iv = 0; iv < NV; iv++) {
+        const a0 = iu * (NV + 1) + iv;
+        const b0 = a0 + 1;
+        const c0 = a0 + (NV + 1);
+        const d0 = c0 + 1;
+        idx.push(a0, c0, b0, b0, c0, d0);
+      }
+    }
+    const ring = new T.BufferGeometry();
+    ring.setAttribute('position', new T.BufferAttribute(pos, 3));
+    ring.setIndex(idx);
     ring.computeVertexNormals();
 
-    const lobeA = new T.SphereGeometry(0.40, 64, 44);
-    displace(lobeA, 1.35, 0.24);
-    lobeA.scale(1.18, 1.06, 0.94);
-    lobeA.translate(-0.40, 0.34, 0.06);
+    /* ── one small detached satellite cluster far outside the eye ── */
+    const sat = new T.SphereGeometry(0.10, 28, 20);
+    displace(sat, 2.0, 0.16);
+    sat.scale(1.15, 0.95, 0.9);
+    sat.translate(0.90, 0.50, -0.08);
 
-    const lobeB = new T.SphereGeometry(0.24, 44, 30);
-    displace(lobeB, 1.7, 0.22);
-    lobeB.scale(1.25, 0.92, 0.86);
-    lobeB.translate(0.50, -0.56, 0.12);
+    /* ── feathered vortex veil: 3 tapered spiral ribbons spiralling in from
+          the inner limb and fading to a hairline toward the centre ── */
+    const veils = [];
+    const ARMS = 3, ST = 96, SS = 6, TURN = 1.02, TILT = 0.55;
+    for (let k = 0; k < ARMS; k++) {
+      const th0 = 0.42 + k * (Math.PI * 2 / ARMS);
+      const w0 = [0.150, 0.125, 0.115][k];
+      const a0 = aperture(th0);
+      const vp = new Float32Array((ST + 1) * (SS + 1) * 3);
+      const vi = [];
+      for (let it = 0; it <= ST; it++) {
+        const t = it / ST;
+        const r = 0.04 + (a0 - 0.04) * Math.pow(1 - t, 1.25);
+        const psi = th0 + TURN * Math.PI * 2 * Math.pow(t, 1.25);
+        const w = w0 * Math.pow(1 - t, 1.35);
+        const cz = -0.34 * Math.pow(t, 1.25);
+        const cp = Math.cos(psi), sp = Math.sin(psi);
+        // cross-section spans the radial direction tilted slightly in z → a corkscrew ribbon
+        for (let is = 0; is <= SS; is++) {
+          const s = (is / SS - 0.5) * w;
+          const o = (it * (SS + 1) + is) * 3;
+          vp[o] = r * cp + s * cp * Math.cos(TILT);
+          vp[o + 1] = r * sp + s * sp * Math.cos(TILT);
+          vp[o + 2] = cz + s * Math.sin(TILT);
+        }
+      }
+      for (let it = 0; it < ST; it++) {
+        for (let is = 0; is < SS; is++) {
+          const a0i = it * (SS + 1) + is;
+          const b0i = a0i + 1;
+          const c0i = a0i + (SS + 1);
+          const d0i = c0i + 1;
+          vi.push(a0i, c0i, b0i, b0i, c0i, d0i);
+        }
+      }
+      const vg = new T.BufferGeometry();
+      vg.setAttribute('position', new T.BufferAttribute(vp, 3));
+      vg.setIndex(vi);
+      vg.computeVertexNormals();
+      veils.push(vg);
+    }
 
-    const lobeC = new T.SphereGeometry(0.14, 36, 24);
-    displace(lobeC, 2.0, 0.20);
-    lobeC.translate(0.58, 0.44, -0.06);
-
-    const lobeD = new T.SphereGeometry(0.21, 40, 28);
-    displace(lobeD, 1.8, 0.22);
-    lobeD.scale(1.25, 0.95, 0.9);
-    lobeD.translate(-0.62, -0.34, 0.10);
-
-    const g = merge([ring, lobeA, lobeB, lobeC, lobeD]);
+    const g = merge([ring, sat].concat(veils));
     g.rotateX(0.12);
     g.rotateY(-0.20);
     g.rotateZ(0.14);

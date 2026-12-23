@@ -1,6 +1,8 @@
 /* ══════════════════════════════════════════════════════════════════════
-   STIPPLE — Dot & Particle 3D Studio · v1.1
-   app.js — state, art directions, presets, UI wiring, file input, export
+   STIPPLE — Dot & Particle 3D Studio · v1.3
+   app.js — state, art directions, presets, UI wiring, file input, export,
+   Flow Motion controls (gravity wells · organic clumping), Local Relief ↔ AI 3D (API) source modes,
+   v1.3 smart auto-UX on image upload + lazy Depth Anything V2 AI depth + volume shell
    ══════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
@@ -40,7 +42,9 @@
         key: 1, rim: 1.7, ambient: 0.75, bg: '#070709', transparent: false,
         backdrop: true, focal: true,
         bloom: { on: true, strength: 0.34, threshold: 0.80, radius: 0.52 },
-        autoRotate: true, imgDepth: 0.8, imgCutout: 'off'
+        autoRotate: true, imgDepth: 0.8, imgCutout: 'off', imgVolume: true, imgAiDepth: true,
+        flow: true, flowSpeed: 0.28, flowAmp: 0.26, flowFreq: 0.42, flowBreath: true, cursorField: 'swirl',
+        wellAmt: 0.78, clump: 0.66
       },
       presets: [
         { id: 'powder-storm', name: 'Micro Dust', sub: 'Ultra-fine dust · glowing focal', patch: {
@@ -69,7 +73,9 @@
         key: 1, rim: 1, ambient: 1, bg: '#f3f1ec', transparent: false,
         backdrop: false, focal: false,
         bloom: { on: false, strength: 0.25, threshold: 0.7, radius: 0.5 },
-        autoRotate: false, imgDepth: 0.8, imgCutout: 'off'
+        autoRotate: false, imgDepth: 0.8, imgCutout: 'off', imgVolume: true, imgAiDepth: true,
+        flow: true, flowSpeed: 0.30, flowAmp: 0.22, flowFreq: 0.52, flowBreath: true, cursorField: 'swirl',
+        wellAmt: 0.64, clump: 0.52
       },
       presets: [
         { id: 'paper-ribbon', name: 'Paper Ribbon', sub: 'Fine carbon dust · soft light', patch: {
@@ -98,7 +104,9 @@
         key: 1, rim: 1, ambient: 1, bg: '#080d18', transparent: false,
         backdrop: false, focal: false,
         bloom: { on: true, strength: 0.60, threshold: 0.34, radius: 0.62 },
-        autoRotate: true, imgDepth: 0.8, imgCutout: 'off'
+        autoRotate: true, imgDepth: 0.8, imgCutout: 'off', imgVolume: true, imgAiDepth: true,
+        flow: true, flowSpeed: 0.34, flowAmp: 0.30, flowFreq: 0.46, flowBreath: true, cursorField: 'swirl',
+        wellAmt: 0.72, clump: 0.60
       },
       presets: [
         { id: 'signal-core', name: 'Signal Core', sub: 'Micro-dust glow · cyan → violet', patch: {
@@ -128,6 +136,8 @@
 
   let customSource = null;   // { kind:'3d'|'image', name } when user uploaded
   let activePreset = 'powder-storm';
+  let currentImage = null;   // v1.2 — last uploaded image { img, file, name } for Local relief / AI 3D
+  let imageMode = 'relief';  // v1.2 — 'relief' (Local 2.5D) | 'ai3d' (Tripo / Meshy API)
 
   /* ── engine ─────────────────────────────────────────────────────────── */
   const engine = new StippleEngine($('#gl'), {
@@ -142,7 +152,7 @@
       toast('Graphics context restored');
     }
   });
-  window.__stipple = { state: state, engine: engine };
+  window.__stipple = { state: state, engine: engine, loadModelBuffer: loadModelBuffer, setImageMode: setImageMode };
 
   /* ═══════════════════════════ helpers ════════════════════════════════ */
   let toastTimer = 0;
@@ -241,6 +251,33 @@
     $('#scatterVal').textContent = state.scatter.toFixed(2);
     $('#imgDepth').value = Math.round(state.imgDepth * 100);
     $('#imgDepthVal').textContent = state.imgDepth.toFixed(2);
+    // v1.3 — AI depth + volume shell toggles
+    $('#aiDepthTgl').checked = state.imgAiDepth !== false;
+    $('#volShellTgl').checked = state.imgVolume !== false;
+
+    /* v1.2 — Flow Motion */
+    $('#flowTgl').checked = state.flow !== false;
+    $('#breathTgl').checked = !!state.flowBreath;
+    $('#flowSpeed').value = Math.round((state.flowSpeed != null ? state.flowSpeed : 0.35) * 100);
+    $('#flowSpeedVal').textContent = (state.flowSpeed != null ? state.flowSpeed : 0.35).toFixed(2);
+    $('#flowAmp').value = Math.round((state.flowAmp != null ? state.flowAmp : 0.28) * 100);
+    $('#flowAmpVal').textContent = (state.flowAmp != null ? state.flowAmp : 0.28).toFixed(2);
+    $('#flowFreq').value = Math.round((state.flowFreq != null ? state.flowFreq : 0.42) * 100);
+    $('#flowFreqVal').textContent = (state.flowFreq != null ? state.flowFreq : 0.42).toFixed(2);
+    // v1.2.1 — gravity wells + organic clumping
+    const wellAmt = state.wellAmt != null ? state.wellAmt : 0.74;
+    $('#wellAmt').value = Math.round(wellAmt * 100);
+    $('#wellAmtVal').textContent = wellAmt.toFixed(2);
+    const clump = state.clump != null ? state.clump : 0.62;
+    $('#clumpAmt').value = Math.round(clump * 100);
+    $('#clumpVal').textContent = clump.toFixed(2);
+    setSeg('#cursorSeg', 'cursor', state.cursorField || 'off');
+    $('#flowMeta').textContent = (state.flow ? 'ON' : 'OFF') + ' · ' + (state.flowSpeed != null ? state.flowSpeed : 0.35).toFixed(2);
+    $('#hudFlow').textContent = state.flow ? (state.flowSpeed != null ? state.flowSpeed : 0.35).toFixed(2) : 'OFF';
+    $('#flowBtn').classList.toggle('is-on', !!state.flow);
+    $('#flowBtn').setAttribute('aria-pressed', state.flow ? 'true' : 'false');
+    $('#flowBtnM').classList.toggle('is-on', !!state.flow);
+    $('#flowBtnM').setAttribute('aria-pressed', state.flow ? 'true' : 'false');
 
     $('#keyL').value = Math.round(state.key * 100);
     $('#keyVal').textContent = state.key.toFixed(2) + '×';
@@ -285,7 +322,8 @@
     $('#paletteMeta').textContent = palView ? palView[1].toUpperCase() : '';
     $('#lightMeta').textContent = LIGHT_META[state.light];
     $('#bloomMeta').textContent = (state.bloom.on ? 'ON' : 'OFF') + ' · ' + state.bloom.strength.toFixed(2);
-    $('#imgOpts').hidden = !isImg;
+    // v1.2 — relief controls belong to the Local 2.5D Relief tab only
+    $('#imgOpts').hidden = imageMode !== 'relief';
     $('#modeSurfaceBtn').textContent = isImg ? 'Relief' : 'Surface';
     $('#srcMeta').textContent = kind === 'sample' ? 'SAMPLE' : (kind === '3d' ? '3D FILE' : 'IMAGE');
     $('#pngDims').textContent = Math.round(engine.width * state.pngScale) + ' × ' + Math.round(engine.height * state.pngScale) + ' · ' + state.pngScale + '×';
@@ -301,7 +339,10 @@
     $('#roSource').textContent = st.source || '—';
     let mode = 'SURFACE';
     if (st.mode === 'voxel') mode = st.grid ? 'VOXEL ' + st.grid.join('×') : 'VOXEL GRID';
-    else if (st.sourceKind === 'image') mode = 'RELIEF';
+    else if (st.sourceKind === 'image') {
+      const im = st.meta && st.meta.kind === 'image' ? st.meta : null;
+      mode = 'RELIEF' + (im ? (im.depthSource === 'ai' ? ' · AI DEPTH' : ' · LUMA') + (im.volume ? ' + VOL' : '') : '');
+    }
     $('#roMode').textContent = mode;
     $('#srcMeta').textContent = st.sourceKind === 'sample' ? 'SAMPLE' : (st.sourceKind === '3d' ? '3D FILE' : 'IMAGE');
 
@@ -443,6 +484,159 @@
     });
   }
 
+  /* ═══════════════════════════ image → 3D modes (v1.2) ══════════════ */
+  function setImageMode(mode) {
+    if (mode !== 'relief' && mode !== 'ai3d') return;
+    imageMode = mode;
+    $$('#imgModeSeg button').forEach(function (b) {
+      const on = b.getAttribute('data-imgmode') === mode;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    $('#imgOpts').hidden = mode !== 'relief';
+    $('#aiOpts').hidden = mode !== 'ai3d';
+    $('#reliefNote').hidden = mode !== 'relief';
+    $('#aiNote').hidden = mode !== 'ai3d';
+    $('#imgModeMeta').textContent = mode === 'relief' ? 'LOCAL · AI DEPTH' : 'API · 360°';
+    $('#imgModeMeta').classList.toggle('is-api', mode === 'ai3d');
+    // returning from an AI-generated model to the local relief of the same image
+    if (mode === 'relief' && currentImage && engine.source && engine.source.kind !== 'image') {
+      engine.setSourceImage(currentImage.img, currentImage.name);
+      if (currentImage.depth) engine.setSourceDepth(currentImage.depth);
+      customSource = { kind: 'image', name: currentImage.name };
+      state.mode = 'surface';
+      state.colorMode = 'original';
+      state.palette = state.direction === 'alabaster' ? 'graphite' : (state.direction === 'twilight' ? 'twilight' : 'obsidian');
+      clearActivePreset();
+      applyNow(); syncControls();
+      if (!currentImage.depth) requestAiDepth(currentImage);
+    }
+    if (window.StippleAI3D) window.StippleAI3D.onModeChange(mode);
+  }
+
+  /* ═══════════════════════ v1.3 — smart auto-UX on image upload ══════════
+     · border colour → automatic BLACK BG / WHITE BG cutout
+     · focal glowing orbs off (never cover the subject's face)
+     · clean dense POINT form, crisp dots, natural colour, calm flow
+     · volume shell + lazy AI depth ON                                          */
+  function detectBorderTone(img) {
+    const W = img.width, H = img.height, data = img.data;
+    const b = Math.max(2, Math.round(Math.min(W, H) * 0.02));
+    let sum = 0, sat = 0, alpha = 0, n = 0;
+    function add(x, y) {
+      const o = (y * W + x) * 4;
+      const r = data[o] / 255, g = data[o + 1] / 255, bl = data[o + 2] / 255;
+      sum += 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+      sat += Math.max(r, g, bl) - Math.min(r, g, bl);
+      alpha += data[o + 3] / 255;
+      n++;
+    }
+    for (let y = 0; y < b; y++) for (let x = 0; x < W; x++) { add(x, y); add(x, H - 1 - y); }
+    for (let x = 0; x < b; x++) for (let y = b; y < H - b; y++) { add(x, y); add(W - 1 - x, y); }
+    const luma = sum / Math.max(1, n), saturation = sat / Math.max(1, n), meanAlpha = alpha / Math.max(1, n);
+    if (meanAlpha < 0.5) return { cutout: 'off', luma: luma, saturation: saturation };  // transparent PNG — alpha cuts it out
+    if (luma < 0.22) return { cutout: 'black', luma: luma, saturation: saturation };
+    if (luma > 0.78 && saturation < 0.14) return { cutout: 'white', luma: luma, saturation: saturation };
+    return { cutout: 'off', luma: luma, saturation: saturation };
+  }
+
+  function applyImageAutoUX(img) {
+    const bd = detectBorderTone(img);
+    state.imgCutout = bd.cutout;          // dark studio BG → Black BG · light paper BG → White BG
+    state.focal = false;                  // no glowing orb over the subject
+    state.shape = 'point';                // crisp dense dots
+    state.mode = 'surface';
+    state.density = 100;
+    state.size = 1.5;
+    state.drift = 0;
+    state.scatter = 0;
+    state.colorMode = 'original';
+    state.palette = state.direction === 'alabaster' ? 'graphite' : (state.direction === 'twilight' ? 'twilight' : 'obsidian');
+    state.imgDepth = 0.8;
+    state.imgVolume = true;               // rounded back shell ON for uploads
+    state.imgAiDepth = true;              // lazy Depth Anything V2 ON (online)
+    state.flow = true;                    // keep the form readable while it still breathes
+    state.flowAmp = 0.14;
+    state.wellAmt = 0.38;
+    const cm = $('#cutMeta');
+    if (cm) cm.textContent = 'AUTO · ' + bd.cutout.toUpperCase();
+    return bd;
+  }
+
+  /* ═══════════════════════ v1.3 — lazy AI depth orchestration ════════════ */
+  function setDepthStatus(phase, txt, pct) {
+    const box = $('#depthStatus');
+    if (box) box.setAttribute('data-state', phase);
+    const t = $('#depthStatusTxt');
+    if (t && txt) t.textContent = txt;
+    const bar = $('#depthBar');
+    if (bar) bar.hidden = (pct == null);
+    const fill = $('#depthBarFill');
+    if (fill && pct != null) fill.style.width = Math.max(0, Math.min(100, pct)) + '%';
+    const meta = $('#depthModeMeta');
+    if (meta) meta.textContent = ({ idle: 'LAZY', loading: 'LOADING', running: 'RUNNING', ready: 'AI · READY', fallback: 'FALLBACK', off: 'LUMINANCE' }[phase]) || '';
+  }
+
+  function aiDepthAvailable() { return !!(window.StippleDepth && typeof window.StippleDepth.estimate === 'function'); }
+
+  function requestAiDepth(entry) {
+    if (!entry || !aiDepthAvailable()) return;
+    if (state.imgAiDepth === false) {
+      setDepthStatus('off', 'Fast offline depth · luminance + SDF dome + back shell', null);
+      return;
+    }
+    if (entry.depth) {
+      engine.setSourceDepth(entry.depth);
+      applyNow();
+      setDepthStatus('ready', 'AI depth ready · Depth Anything V2 · ' + entry.depth.ms + ' ms', null);
+      return;
+    }
+    setDepthStatus('loading', 'Loading Depth Anything V2 · q8 ONNX (' + ((window.StippleDepth && window.StippleDepth.DTYPE) || 'q8') + ')…', 0);
+    window.StippleDepth.estimate(entry.img, function (p) {
+      if (currentImage !== entry) return;
+      if (p.phase === 'loading') setDepthStatus('loading', 'Loading Depth Anything V2 weights · ' + p.pct + '%', p.pct);
+      else if (p.phase === 'running') setDepthStatus('running', 'Running AI depth in-browser (WASM · CPU)…', null);
+    }).then(function (res) {
+      if (currentImage !== entry) return;   // a newer upload superseded this one
+      entry.depth = res;
+      entry.depthFailed = false;
+      engine.setSourceDepth(res);
+      applyNow();
+      setDepthStatus('ready', 'AI depth ready · Depth Anything V2 · ' + res.ms + ' ms · depth ' + res.min.toFixed(2) + '–' + res.max.toFixed(2), null);
+      toast('AI depth applied — Depth Anything V2 (' + res.ms + ' ms)');
+    }).catch(function (err) {
+      if (currentImage !== entry) return;
+      entry.depthFailed = true;
+      entry.depthError = String((err && err.message) || err);
+      // the luminance + SDF dome + back-shell volume is already on screen — keep it
+      setDepthStatus('fallback', 'AI depth unavailable — offline fallback: luminance + dome + back shell', null);
+      console.warn('[STIPPLE] AI depth fallback:', entry.depthError);
+      toast('AI depth unavailable — using luminance + dome + back shell', true);
+    });
+  }
+
+  /* parse a generated / downloaded .glb buffer straight into the dot engine */
+  async function loadModelBuffer(buffer, name) {
+    const gltf = await new Promise(function (res, rej) {
+      new THREE.GLTFLoader().parse(buffer, '', res, function () { rej(new Error('Could not parse that .glb mesh.')); });
+    });
+    const geoms = geomsFromObject(gltf.scene);
+    if (!geoms.length) throw new Error('No mesh geometry found inside that model.');
+    engine.setSourceRaw(geoms, name || 'ai-360.glb', {});
+    customSource = { kind: '3d', name: name || 'ai-360.glb', ai3d: true };
+    state.mode = 'surface';
+    state.scatter = 0;
+    state.colorMode = engine.source.raw.hasColor && state.direction !== 'alabaster' ? 'original' : 'ramp';
+    clearActivePreset();
+    applyNow(); syncControls();
+    return { tris: engine.source.tris, name: engine.source.name };
+  }
+
+  function toggleFlow() {
+    state.flow = !state.flow;
+    syncControls(); scheduleApply();
+  }
+
   /* ═══════════════════════════ file loading ═══════════════════════════ */
   function loadImageFile(file) {
     return new Promise(function (resolve, reject) {
@@ -488,15 +682,18 @@
     try {
       if (['png', 'jpg', 'jpeg', 'webp'].indexOf(ext) !== -1) {
         const img = await loadImageFile(file);
+        const entry = { img: img, file: file, name: file.name, depth: null, depthFailed: false };
+        currentImage = entry;
+        const bd = applyImageAutoUX(img);           // v1.3 smart auto-UX (cutout · POINT · no focal orb · volume ON)
         engine.setSourceImage(img, file.name);
         customSource = { kind: 'image', name: file.name };
-        state.mode = 'surface';
-        state.colorMode = 'original';
-        state.palette = state.direction === 'alabaster' ? 'graphite' : (state.direction === 'twilight' ? 'twilight' : 'obsidian');
-        if (state.shape === 'point') state.shape = 'sphere';
         clearActivePreset();
+        if (window.StippleAI3D) window.StippleAI3D.setImage(currentImage);
+        if (imageMode !== 'ai3d') setImageMode('relief');
         applyNow(); syncControls();
-        toast('Image loaded — 2.5D relief built · drag to orbit');
+        toast('Image loaded — auto ' + (bd.cutout === 'off' ? 'relief' : bd.cutout.toUpperCase() + ' BG cutout') + ' · POINT · back shell ON · AI depth loading…');
+        if (imageMode !== 'ai3d') requestAiDepth(entry);
+        else setDepthStatus('idle', 'AI depth loads when you open Local Relief', null);
       } else if (ext === 'glb' || ext === 'gltf' || ext === 'obj') {
         let geoms = [];
         if (ext === 'obj') {
@@ -641,6 +838,80 @@
       state.imgCutout = b.getAttribute('data-cut');
       clearActivePreset(); syncControls(); applyNow();
     });
+
+    /* v1.2 — image → 3D mode tabs (Local 2.5D Relief ↔ AI 3D 360° API) */
+    $('#imgModeSeg').addEventListener('click', function (e) {
+      const b = e.target.closest('button'); if (!b) return;
+      const m = b.getAttribute('data-imgmode');
+      if (m !== imageMode) setImageMode(m);
+    });
+
+    /* v1.3 — AI depth + volume shell toggles */
+    $('#aiDepthTgl').addEventListener('change', function (e) {
+      state.imgAiDepth = e.target.checked;
+      clearActivePreset();
+      if (state.imgAiDepth) {
+        if (currentImage) requestAiDepth(currentImage);
+        else setDepthStatus('idle', 'AI depth loads on image upload · 0 network until then', null);
+      } else {
+        engine.setSourceDepth(null);   // cached depth map stays on currentImage
+        applyNow();
+        setDepthStatus('off', 'Fast offline depth · luminance + SDF dome + back shell', null);
+      }
+    });
+    $('#volShellTgl').addEventListener('change', function (e) {
+      state.imgVolume = e.target.checked;
+      clearActivePreset();
+      syncControls();
+      applyNow();
+    });
+
+    /* v1.2 — Flow Motion controls */
+    $('#flowTgl').addEventListener('change', function (e) {
+      state.flow = e.target.checked;
+      syncControls(); scheduleApply();
+    });
+    $('#breathTgl').addEventListener('change', function (e) {
+      state.flowBreath = e.target.checked;
+      scheduleApply();
+    });
+    $('#flowSpeed').addEventListener('input', function (e) {
+      state.flowSpeed = parseInt(e.target.value, 10) / 100;
+      $('#flowSpeedVal').textContent = state.flowSpeed.toFixed(2);
+      $('#flowMeta').textContent = (state.flow ? 'ON' : 'OFF') + ' · ' + state.flowSpeed.toFixed(2);
+      $('#hudFlow').textContent = state.flow ? state.flowSpeed.toFixed(2) : 'OFF';
+      scheduleApply();
+    });
+    $('#flowAmp').addEventListener('input', function (e) {
+      state.flowAmp = parseInt(e.target.value, 10) / 100;
+      $('#flowAmpVal').textContent = state.flowAmp.toFixed(2);
+      scheduleApply();
+    });
+    $('#flowFreq').addEventListener('input', function (e) {
+      state.flowFreq = parseInt(e.target.value, 10) / 100;
+      $('#flowFreqVal').textContent = state.flowFreq.toFixed(2);
+      scheduleApply();
+    });
+    /* v1.2.1 — gravity wells (uniform only) + organic clumping (re-samples the form) */
+    $('#wellAmt').addEventListener('input', function (e) {
+      state.wellAmt = parseInt(e.target.value, 10) / 100;
+      $('#wellAmtVal').textContent = state.wellAmt.toFixed(2);
+      scheduleApply();
+    });
+    $('#clumpAmt').addEventListener('input', function (e) {
+      state.clump = parseInt(e.target.value, 10) / 100;
+      $('#clumpVal').textContent = state.clump.toFixed(2);
+      clearActivePreset();
+      debounceApply(120);
+    });
+    $('#cursorSeg').addEventListener('click', function (e) {
+      const b = e.target.closest('button'); if (!b) return;
+      state.cursorField = b.getAttribute('data-cursor');
+      setSeg('#cursorSeg', 'cursor', state.cursorField);
+      scheduleApply();
+    });
+    $('#flowBtn').addEventListener('click', toggleFlow);
+    $('#flowBtnM').addEventListener('click', toggleFlow);
     $('#pngScaleSeg').addEventListener('click', function (e) {
       const b = e.target.closest('button'); if (!b) return;
       state.pngScale = parseInt(b.getAttribute('data-scale'), 10) || 2;
@@ -806,6 +1077,7 @@
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
       if (e.key === 'Escape') { closeExportMenu(); return; }
       if (e.key === 'r' || e.key === 'R') { engine.resetView(); return; }
+      if (e.key === 'm' || e.key === 'M') { toggleFlow(); return; }
       if (e.key === ' ') { e.preventDefault(); state.autoRotate = !state.autoRotate; syncControls(); scheduleApply(); return; }
       if (e.key === '1') applyDirection('obsidian');
       if (e.key === '2') applyDirection('alabaster');
@@ -819,12 +1091,24 @@
     drawPresets();
     wire();
     const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce) state.autoRotate = false;
+    if (reduce) { state.autoRotate = false; state.flow = false; }
     engine.setSourceSample(state.sample);
     applyNow();
     syncControls();
     markActivePreset();
     drawThumbs();
+    setImageMode('relief');
+    if (window.StippleAI3D) {
+      window.StippleAI3D.init({
+        onModel: async function (buffer, name) {
+          const r = await loadModelBuffer(buffer, name);
+          toast('360° model loaded — ' + r.tris.toLocaleString('en-US') + ' triangles sampled');
+          return r;
+        },
+        toast: toast,
+        setStatus: setStatus
+      });
+    }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);

@@ -1,10 +1,11 @@
 /* ══════════════════════════════════════════════════════════════════════
-   STIPPLE — Dot & Particle 3D Studio · v1.2.3
+   STIPPLE — Dot & Particle 3D Studio · v1.3
    engine.js — sampling, obsidian micro-shards & dust, PBR studio lighting,
    procedural PMREM environment, drift dispersion, focal orb, exports,
    v1.2 GPU Flow Motion (curl field · breathing · cursor field)
    v1.2.2 continuous Gaussian + domain-warped gravity wells (v1.2.1 clumping kept)
    v1.2.3 rounded ObsidianCloud vortex eye (smooth ellipsoidal aperture + feathered spiral veil, samples.js)
+   v1.3 image → 3D: AI depth (Depth Anything V2, lazy) + SDF silhouette inflation + rounded back-shell volume
    100% local · no network · works from file:// or any static server
    ══════════════════════════════════════════════════════════════════════ */
 (function (global) {
@@ -440,14 +441,108 @@
     };
   }
 
-  /* 2D image → 2.5D relief (surface dots or voxel blocks) */
+  /* ═══════════════════════ v1.3 · offline image → volumetric dots ═══════════════════
+     · foreground mask : border-connected colour cutout (flood fill) + alpha
+     · SDF inflation   : 2D Euclidean distance transform → dn (0 at contour → 1 deep inside)
+                         dome = sqrt(1 - (1 - dn)^2)   rounded, vertical-tangent rim
+     · height source   : AI depth (Depth Anything V2, lazy in-browser) or luminance fallback,
+                         normalized (p2–p98) inside the mask, mask-aware Gaussian blurred
+     · front surface   : zF = K·depth·(0.68·src·rim + 0.32·dome), rim = smoothstep(dn / 0.16)
+     · volume shell    : zB = −K·depth·0.58·dome^1.15 — rounded, slightly compressed back,
+                         darker & cooler; same xy grid, inset 1 cell from the contour
+     · z is shifted so the whole bust volume is centred on z = 0
+     ═══════════════════════════════════════════════════════════════════════════════════ */
+  const IMG_DEPTH_MIX = 0.68;
+  const IMG_DOME_MIX = 0.32;
+  const IMG_BACK_FACTOR = 0.58;
+  const IMG_BACK_TAPER = 1.15;
+  const IMG_Z_K = 0.90;
+  const IMG_RIM_FALLOFF = 0.16;
+  const IMG_LIGHT = (function () { const v = [-0.30, 0.42, 0.86]; const l = Math.hypot(v[0], v[1], v[2]); return [v[0] / l, v[1] / l, v[2] / l]; })();
+
+  /* 1D squared Euclidean distance transform (Felzenszwalb & Huttenlocher) */
+  function edt1d(f, n, d, v, z) {
+    let k = 0;
+    v[0] = 0; z[0] = -1e30; z[1] = 1e30;
+    for (let q = 1; q < n; q++) {
+      let s = ((f[q] + q * q) - (f[v[k]] + v[k] * v[k])) / (2 * q - 2 * v[k]);
+      while (s <= z[k] && k > 0) {
+        k--;
+        s = ((f[q] + q * q) - (f[v[k]] + v[k] * v[k])) / (2 * q - 2 * v[k]);
+      }
+      k++;
+      v[k] = q; z[k] = s; z[k + 1] = 1e30;
+    }
+    k = 0;
+    for (let q = 0; q < n; q++) {
+      while (z[k + 1] < q) k++;
+      const dq = q - v[k];
+      d[q] = dq * dq + f[v[k]];
+    }
+  }
+  /* in-place 2D squared EDT over a cols×rows grid (0 = background, INF = foreground) */
+  function edt2d(grid, cols, rows) {
+    const maxN = Math.max(cols, rows);
+    const f = new Float64Array(maxN), d = new Float64Array(maxN), v = new Int32Array(maxN), z = new Float64Array(maxN + 1);
+    for (let x = 0; x < cols; x++) {
+      for (let y = 0; y < rows; y++) f[y] = grid[y * cols + x];
+      edt1d(f, rows, d, v, z);
+      for (let y = 0; y < rows; y++) grid[y * cols + x] = d[y];
+    }
+    for (let y = 0; y < rows; y++) {
+      const o = y * cols;
+      for (let x = 0; x < cols; x++) f[x] = grid[o + x];
+      edt1d(f, cols, d, v, z);
+      for (let x = 0; x < cols; x++) grid[o + x] = d[x];
+    }
+  }
+  /* mask-aware separable Gaussian blur (normalized by mask weight → no background bleed) */
+  function blurMasked(src, mask, cols, rows, sigma, passes) {
+    const r = Math.max(1, Math.ceil(sigma * 2.2));
+    const k = new Float32Array(r * 2 + 1);
+    let ks = 0;
+    for (let i = -r; i <= r; i++) { k[i + r] = Math.exp(-(i * i) / (2 * sigma * sigma)); ks += k[i + r]; }
+    for (let i = 0; i < k.length; i++) k[i] /= ks;
+    let a = Float32Array.from(src);
+    const b = new Float32Array(src.length);
+    for (let p = 0; p < passes; p++) {
+      for (let y = 0; y < rows; y++) {
+        const o = y * cols;
+        for (let x = 0; x < cols; x++) {
+          let s = 0, sw = 0;
+          for (let i = -r; i <= r; i++) {
+            const xx = x + i; if (xx < 0 || xx >= cols) continue;
+            const j = o + xx; if (!mask[j]) continue;
+            const ww = k[i + r]; s += a[j] * ww; sw += ww;
+          }
+          b[o + x] = sw > 1e-6 ? s / sw : a[o + x];
+        }
+      }
+      for (let y = 0; y < rows; y++) {
+        const o = y * cols;
+        for (let x = 0; x < cols; x++) {
+          let s = 0, sw = 0;
+          for (let i = -r; i <= r; i++) {
+            const yy = y + i; if (yy < 0 || yy >= rows) continue;
+            const j = yy * cols + x; if (!mask[j]) continue;
+            const ww = k[i + r]; s += b[j] * ww; sw += ww;
+          }
+          a[o + x] = sw > 1e-6 ? s / sw : b[o + x];
+        }
+      }
+    }
+    return a;
+  }
+
+  /* 2D image → image relief (surface dots or voxel blocks) + v1.3 volume shell */
   function sampleImage(img, opts) {
     const W0 = img.width, H0 = img.height, data = img.data;
     const aspect = W0 / H0;
     const density = opts.density;
-    const colsLong = opts.mode === 'voxel'
+    const voxel = opts.mode === 'voxel';
+    const colsLong = voxel
       ? Math.round(36 + 92 * (density / 100))
-      : Math.round(48 + 172 * (density / 100));
+      : Math.round(56 + 244 * (density / 100));   // v1.3 — finer image grid (300 cols at 100)
     let colsX, colsY;
     if (aspect >= 1) { colsX = colsLong; colsY = Math.max(8, Math.round(colsLong / aspect)); }
     else { colsY = colsLong; colsX = Math.max(8, Math.round(colsLong * aspect)); }
@@ -457,13 +552,10 @@
 
     const depth = opts.depth;
     const cutout = opts.cutout || 'off';
+    const volume = !voxel && opts.volume !== false;
+    const ai = (opts.aiDepth && opts.aiDepth.data && opts.aiDepth.width) ? opts.aiDepth : null;
     const rnd = mulberry32(99);
     const cap = colsX * colsY;
-    const pos = new Float32Array(cap * 3);
-    const nrm = new Float32Array(cap * 3);
-    const w = new Float32Array(cap);
-    const srcCol = new Float32Array(cap * 3);
-    let n = 0;
 
     function px(ix, iy) {
       ix = clamp(ix, 0, W0 - 1); iy = clamp(iy, 0, H0 - 1);
@@ -475,19 +567,12 @@
       if (a < 0.04) return 0;
       return (0.2126 * data[o] + 0.7152 * data[o + 1] + 0.0722 * data[o + 2]) / 255;
     }
-    function skip(r, g, b, luma) {
-      if (cutout === 'white') {
-        const mn = Math.min(r, g, b), mx = Math.max(r, g, b);
-        if (luma > 0.88 && (mx - mn) < 0.16) return true;
-      } else if (cutout === 'black') {
-        if (luma < 0.10) return true;
-      }
-      return false;
-    }
 
+    /* 1 · rasterise the image into the sampling grid */
+    const cr = new Float32Array(cap), cg = new Float32Array(cap), cb = new Float32Array(cap);
+    const ca = new Float32Array(cap), cl = new Float32Array(cap);
     for (let cy = 0; cy < colsY; cy++) {
       for (let cx = 0; cx < colsX; cx++) {
-        // average a small pixel window for smooth relief
         const x0 = Math.floor(cx / colsX * W0);
         const x1 = Math.max(x0 + 1, Math.floor((cx + 1) / colsX * W0));
         const y0 = Math.floor(cy / colsY * H0);
@@ -501,38 +586,204 @@
             sr += data[o]; sg += data[o + 1]; sb += data[o + 2]; sa += data[o + 3]; cnt++;
           }
         }
+        const i = cy * colsX + cx;
         if (!cnt) continue;
-        const r = sr / cnt / 255, g = sg / cnt / 255, b = sb / cnt / 255, a = sa / cnt / 255;
-        if (a < 0.12) continue;
-        const luma = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-        if (skip(r, g, b, luma)) continue;
-
-        const midX = Math.round((x0 + x1) / 2), midY = Math.round((y0 + y1) / 2);
-        const lx = lumaAt(midX + 1, midY) - lumaAt(midX - 1, midY);
-        const ly = lumaAt(midX, midY + 1) - lumaAt(midX, midY - 1);
-
-        const jx = opts.mode === 'voxel' ? 0 : (rnd() - 0.5) * cell * 0.82;
-        const jy = opts.mode === 'voxel' ? 0 : (rnd() - 0.5) * cell * 0.82;
-        const x = -WW / 2 + (cx + 0.5) / colsX * WW + jx;
-        const y = HH / 2 - (cy + 0.5) / colsY * HH + jy;
-        let z = (luma - 0.5) * depth * 0.80;
-        if (opts.mode === 'voxel') z = Math.round(z / (cell * 0.55)) * cell * 0.55;
-
-        let nx = -lx * depth * 2.4, ny = ly * depth * 2.4, nz = 1;
-        const nl = Math.sqrt(nx * nx + ny * ny + nz * nz);
-        nx /= nl; ny /= nl; nz /= nl;
-
-        pos[n * 3] = x; pos[n * 3 + 1] = y; pos[n * 3 + 2] = z;
-        nrm[n * 3] = nx; nrm[n * 3 + 1] = ny; nrm[n * 3 + 2] = nz;
-        w[n] = clamp01(luma);
-        srcCol[n * 3] = srgbToLinear(r); srcCol[n * 3 + 1] = srgbToLinear(g); srcCol[n * 3 + 2] = srgbToLinear(b);
-        n++;
+        cr[i] = sr / cnt / 255; cg[i] = sg / cnt / 255; cb[i] = sb / cnt / 255; ca[i] = sa / cnt / 255;
+        cl[i] = 0.2126 * cr[i] + 0.7152 * cg[i] + 0.0722 * cb[i];
       }
     }
+
+    /* 2 · foreground mask: border-connected colour key (flood fill keeps interior shadows) */
+    const isBg = new Uint8Array(cap);
+    for (let i = 0; i < cap; i++) {
+      if (ca[i] < 0.12) { isBg[i] = 1; continue; }
+      if (cutout === 'black') {
+        if (cl[i] < 0.10) isBg[i] = 1;
+      } else if (cutout === 'white') {
+        const mn = Math.min(cr[i], cg[i], cb[i]), mx = Math.max(cr[i], cg[i], cb[i]);
+        if (cl[i] > 0.88 && (mx - mn) < 0.16) isBg[i] = 1;
+      }
+    }
+    const blocked = new Uint8Array(cap);
+    const stack = new Int32Array(cap);
+    let sp = 0;
+    function pushBg(i) { if (!blocked[i] && isBg[i]) { blocked[i] = 1; stack[sp++] = i; } }
+    for (let x = 0; x < colsX; x++) { pushBg(x); pushBg((colsY - 1) * colsX + x); }
+    for (let y = 0; y < colsY; y++) { pushBg(y * colsX); pushBg(y * colsX + colsX - 1); }
+    while (sp > 0) {
+      const i = stack[--sp];
+      const x = i % colsX, y = (i - x) / colsX;
+      if (x > 0) pushBg(i - 1);
+      if (x < colsX - 1) pushBg(i + 1);
+      if (y > 0) pushBg(i - colsX);
+      if (y < colsY - 1) pushBg(i + colsX);
+    }
+    const fg = new Uint8Array(cap);
+    let fgCount = 0;
+    for (let i = 0; i < cap; i++) {
+      if (!blocked[i] && ca[i] >= 0.12) { fg[i] = 1; fgCount++; }
+    }
+    if (fgCount < 16) {
+      // the colour key ate everything (e.g. white subject on white BG) → keep all opaque cells
+      for (let i = 0; i < cap; i++) { fg[i] = ca[i] >= 0.12 ? 1 : 0; if (fg[i]) fgCount++; }
+      if (fgCount < 16) { for (let i = 0; i < cap; i++) { fg[i] = 1; } fgCount = cap; }
+    }
+
+    /* 3 · 2D Euclidean distance transform → silhouette inflation (SDF dome) */
+    const dist = new Float32Array(cap);
+    for (let i = 0; i < cap; i++) dist[i] = fg[i] ? 1e20 : 0;
+    edt2d(dist, colsX, colsY);
+    let maxDe = 0.5;
+    for (let i = 0; i < cap; i++) {
+      if (!fg[i]) { dist[i] = 0; continue; }
+      dist[i] = Math.sqrt(dist[i]);
+      const de = Math.max(0, dist[i] - 0.5);
+      if (de > maxDe) maxDe = de;
+    }
+    const dn = new Float32Array(cap), dome = new Float32Array(cap), rim = new Float32Array(cap);
+    for (let i = 0; i < cap; i++) {
+      if (!fg[i]) continue;
+      const de = Math.max(0, dist[i] - 0.5);
+      const x = Math.min(1, de / maxDe);
+      dn[i] = x;
+      dome[i] = Math.sqrt(Math.max(0, 1 - (1 - x) * (1 - x)));
+      const t = x >= IMG_RIM_FALLOFF ? 1 : x / IMG_RIM_FALLOFF;
+      rim[i] = t * t * (3 - 2 * t);
+    }
+
+    /* 4 · height source: AI depth map (preferred) or luminance fallback, normalized in-mask */
+    const srcN = new Float32Array(cap);
+    let depthSource = 'luma';
+    const raw = new Float32Array(fgCount);
+    let k = 0;
+    if (ai) {
+      const aw = ai.width | 0, ah = ai.height | 0;
+      for (let cy = 0; cy < colsY; cy++) {
+        for (let cx = 0; cx < colsX; cx++) {
+          const i = cy * colsX + cx;
+          if (!fg[i]) continue;
+          const u = (cx + 0.5) / colsX, v = (cy + 0.5) / colsY;
+          const fx = Math.min(aw - 1.001, Math.max(0, u * aw - 0.5));
+          const fy = Math.min(ah - 1.001, Math.max(0, v * ah - 0.5));
+          const x0 = fx | 0, y0 = fy | 0, tx = fx - x0, ty = fy - y0;
+          const o00 = y0 * aw + x0, o10 = o00 + 1, o01 = o00 + aw, o11 = o01 + 1;
+          const a = ai.data[o00] + (ai.data[o10] - ai.data[o00]) * tx;
+          const b = ai.data[o01] + (ai.data[o11] - ai.data[o01]) * tx;
+          const val = a + (b - a) * ty;
+          srcN[i] = val;
+          raw[k++] = val;
+        }
+      }
+      depthSource = 'ai';
+    } else {
+      for (let i = 0; i < cap; i++) {
+        if (!fg[i]) continue;
+        srcN[i] = cl[i];
+        raw[k++] = cl[i];
+      }
+    }
+    raw.sort();
+    const lo = raw[Math.max(0, Math.floor(raw.length * 0.02))];
+    const hi = raw[Math.min(raw.length - 1, Math.floor(raw.length * 0.98))];
+    const span = Math.max(1e-6, hi - lo);
+    for (let i = 0; i < cap; i++) if (fg[i]) srcN[i] = clamp01((srcN[i] - lo) / span);
+    const smooth = blurMasked(srcN, fg, colsX, colsY, ai ? 1.15 : 2.0, 2);   // AI depth is clean; luminance gets extra smoothing
+
+    /* 5 · front height field + rounded back shell field */
+    const depthK = depth * IMG_Z_K;
+    const zF = new Float32Array(cap), zB = new Float32Array(cap), hN = new Float32Array(cap);
+    for (let i = 0; i < cap; i++) {
+      if (!fg[i]) continue;
+      const h = clamp01(IMG_DEPTH_MIX * smooth[i] * rim[i] + IMG_DOME_MIX * dome[i]);
+      hN[i] = h;
+      zF[i] = depthK * h;
+      zB[i] = -depthK * IMG_BACK_FACTOR * Math.pow(dome[i], IMG_BACK_TAPER);
+    }
+    const zShift = depthK * (1 - IMG_BACK_FACTOR) * 0.5;
+
+    function zfAt(cx, cy) {
+      if (cx < 0 || cy < 0 || cx >= colsX || cy >= colsY) return 0;
+      const i = cy * colsX + cx;
+      return fg[i] ? zF[i] : 0;
+    }
+    function zbAt(cx, cy) {
+      if (cx < 0 || cy < 0 || cx >= colsX || cy >= colsY) return 0;
+      const i = cy * colsX + cx;
+      return fg[i] ? zB[i] : 0;
+    }
+
+    /* 6 · emit front dots (+ rounded back-shell dots) */
+    const maxN = cap * (volume ? 2 : 1);
+    const pos = new Float32Array(maxN * 3);
+    const nrm = new Float32Array(maxN * 3);
+    const w = new Float32Array(maxN);
+    const srcCol = new Float32Array(maxN * 3);
+    const tone = new Float32Array(maxN);
+    let n = 0, frontCount = 0, backCount = 0;
+    let zMin = Infinity, zMax = -Infinity;
+
+    for (let cy = 0; cy < colsY; cy++) {
+      for (let cx = 0; cx < colsX; cx++) {
+        const i = cy * colsX + cx;
+        if (!fg[i]) continue;
+        const r = cr[i], g = cg[i], b = cb[i], luma = cl[i];
+        const jx = voxel ? 0 : (rnd() - 0.5) * cell * 0.82;
+        const jy = voxel ? 0 : (rnd() - 0.5) * cell * 0.82;
+        const x = -WW / 2 + (cx + 0.5) / colsX * WW + jx;
+        const y = HH / 2 - (cy + 0.5) / colsY * HH + jy;
+
+        // ── front surface ──
+        let z = zF[i] - zShift;
+        if (voxel) z = Math.round(z / (cell * 0.55)) * cell * 0.55;
+        let nx = -(zfAt(cx + 2, cy) - zfAt(cx - 2, cy)) / (4 * cell);
+        let ny = -(zfAt(cx, cy - 2) - zfAt(cx, cy + 2)) / (4 * cell);
+        let nz = 1;
+        const nl = Math.sqrt(nx * nx + ny * ny + nz * nz);
+        nx /= nl; ny /= nl; nz /= nl;
+        const o = n * 3;
+        pos[o] = x; pos[o + 1] = y; pos[o + 2] = z;
+        nrm[o] = nx; nrm[o + 1] = ny; nrm[o + 2] = nz;
+        w[n] = clamp01(luma);
+        srcCol[o] = srgbToLinear(r); srcCol[o + 1] = srgbToLinear(g); srcCol[o + 2] = srgbToLinear(b);
+        // v1.3 — sculpted lambert tone from the true height-field normal (key from upper-left-front)
+        tone[n] = 0.26 + 1.80 * Math.pow(clamp01(nx * IMG_LIGHT[0] + ny * IMG_LIGHT[1] + nz * IMG_LIGHT[2]), 1.45);
+        if (z < zMin) zMin = z;
+        if (z > zMax) zMax = z;
+        n++; frontCount++;
+
+        // ── rounded back shell (volume) ──
+        if (volume && dist[i] >= 1.0 && dome[i] > 0.02) {
+          const bjx = (rnd() - 0.5) * cell * 0.9, bjy = (rnd() - 0.5) * cell * 0.9;
+          const bx = -WW / 2 + (cx + 0.5) / colsX * WW + bjx;
+          const by = HH / 2 - (cy + 0.5) / colsY * HH + bjy;
+          const bz = zB[i] - zShift;
+          let bnx = (zbAt(cx + 1, cy) - zbAt(cx - 1, cy)) / (2 * cell);
+          let bny = (zbAt(cx, cy - 1) - zbAt(cx, cy + 1)) / (2 * cell);
+          let bnz = -1;
+          const bnl = Math.sqrt(bnx * bnx + bny * bny + bnz * bnz);
+          bnx /= bnl; bny /= bnl; bnz /= bnl;
+          const bo = n * 3;
+          pos[bo] = bx; pos[bo + 1] = by; pos[bo + 2] = bz;
+          nrm[bo] = bnx; nrm[bo + 1] = bny; nrm[bo + 2] = bnz;
+          w[n] = clamp01(luma) * 0.30;
+          srcCol[bo] = srgbToLinear(r) * 0.34; srcCol[bo + 1] = srgbToLinear(g) * 0.38; srcCol[bo + 2] = srgbToLinear(b) * 0.46;
+          tone[n] = 0.16 + 0.34 * Math.pow(clamp01(-(bnx * IMG_LIGHT[0] + bny * IMG_LIGHT[1]) * 0.5 + bnz * -0.45), 1.0);
+          if (bz < zMin) zMin = bz;
+          if (bz > zMax) zMax = bz;
+          n++; backCount++;
+        }
+      }
+    }
+
     return {
       count: n, positions: pos.subarray(0, n * 3), normals: nrm.subarray(0, n * 3),
-      weights: w.subarray(0, n), srcColors: srcCol.subarray(0, n * 3),
-      meta: { mode: opts.mode === 'voxel' ? 'voxel' : 'image', kind: 'image', cellSize: cell, cols: [colsX, colsY], world: [WW, HH] }
+      weights: w.subarray(0, n), srcColors: srcCol.subarray(0, n * 3), tone: tone.subarray(0, n),
+      meta: {
+        mode: voxel ? 'voxel' : 'image', kind: 'image', cellSize: cell, cols: [colsX, colsY], world: [WW, HH],
+        depthSource: depthSource, volume: volume, frontCount: frontCount, backCount: backCount,
+        dMax: +maxDe.toFixed(2), zRange: [+zMin.toFixed(3), +zMax.toFixed(3)],
+        aiDims: ai ? [ai.width, ai.height] : null
+      }
     };
   }
 
@@ -1264,8 +1515,18 @@
     }
 
     setSourceImage(img, name) {
-      this.source = { kind: 'image', id: 'image', name: name, sub: img.width + ' × ' + img.height + ' px', img: img };
+      this.source = { kind: 'image', id: 'image', name: name, sub: img.width + ' × ' + img.height + ' px', img: img, depth: null };
       this.cloud = null;
+    }
+    /* v1.3 — attach a predicted depth map ({data,width,height}) to the current image source */
+    setSourceDepth(d) {
+      if (!this.source || this.source.kind !== 'image') return false;
+      this.source.depth = d || null;
+      this.cloud = null;
+      return true;
+    }
+    getSourceDepth() {
+      return (this.source && this.source.kind === 'image') ? (this.source.depth || null) : null;
     }
 
     getSamplePreview(id, count) {
@@ -1365,6 +1626,8 @@
         || prev.shape !== state.shape
         || prev.imgDepth !== state.imgDepth
         || prev.imgCutout !== state.imgCutout
+        || prev.imgVolume !== state.imgVolume
+        || prev.imgAiDepth !== state.imgAiDepth
         || prev.clump !== state.clump
         || !this.cloud;
       if (resample) this._rebuildCloud(state);
@@ -1386,7 +1649,12 @@
       if (!src) { this.cloud = null; return; }
       try {
         if (src.kind === 'image') {
-          this.cloud = sampleImage(src.img, { density: state.density, mode: state.mode, depth: state.imgDepth, cutout: state.imgCutout });
+          // v1.3 — AI depth (Depth Anything V2) when available + enabled, else luminance fallback
+          const aiDepth = (state.imgAiDepth !== false && src.depth) ? src.depth : null;
+          this.cloud = sampleImage(src.img, {
+            density: state.density, mode: state.mode, depth: state.imgDepth, cutout: state.imgCutout,
+            volume: state.imgVolume !== false, aiDepth: aiDepth
+          });
           this.cloud.meta.kind = 'image';
         } else if (state.mode === 'voxel') {
           const G = Math.round(12 + 30 * (state.density / 100));
@@ -1419,8 +1687,10 @@
         const gn = this.cloud.count;
         const grain = new Float32Array(gn);
         const dens = this.cloud.density;
+        const imgCloud = !!(this.cloud.meta && this.cloud.meta.kind === 'image');
         for (let i = 0; i < gn; i++) {
           const a = rnd(), d = dens ? dens[i] : 0.55;
+          if (imgCloud) { grain[i] = 0.86 + 0.18 * rnd(); continue; }  // v1.3 — calm, even image dots
           if (a < 0.04) grain[i] = 1.45 + 0.55 * rnd();
           else grain[i] = 0.62 + 0.16 * (1 - d) + 0.42 * Math.pow(rnd(), 2.0);
         }
@@ -1440,9 +1710,12 @@
       const mode = state.colorMode;
       const s0 = stops[0], s1 = stops[1], s2 = stops[2];
       const bgLight = !state.transparent && hexLuma(state.bg) > 0.55;
-      const lift = forPoints && !bgLight && state.palette === 'obsidian' ? 0.80 : 0;
+      const isImgCloud = !!(cloud.meta && cloud.meta.kind === 'image');
+      // v1.3 — uploaded-image clouds carry their own normal-based tone; no obsidian silver lift
+      const lift = forPoints && !bgLight && state.palette === 'obsidian' && !isImgCloud ? 0.80 : 0;
       const liftCol = [0.74, 0.79, 0.88];
       const dustVar = forPoints ? cloud.dustVar : null;
+      const toneArr = (cloud.tone && cloud.tone.length === n) ? cloud.tone : null;
       for (let i = 0; i < n; i++) {
         const o = i * 3;
         if (mode === 'original' && orig) {
@@ -1459,6 +1732,11 @@
             out[o] = s1[0] + (s2[0] - s1[0]) * k; out[o + 1] = s1[1] + (s2[1] - s1[1]) * k; out[o + 2] = s1[2] + (s2[2] - s1[2]) * k;
           }
         }
+        if (toneArr) {
+          // v1.3 — relief tone: AI/luma height + dome → lighter peaks, darker skirt & back shell
+          const tn = toneArr[i];
+          out[o] = clamp01(out[o] * tn); out[o + 1] = clamp01(out[o + 1] * tn); out[o + 2] = clamp01(out[o + 2] * tn);
+        }
         if (lift > 0) {
           out[o] = out[o] * (1 - lift) + liftCol[0] * lift;
           out[o + 1] = out[o + 1] * (1 - lift) + liftCol[1] * lift;
@@ -1466,13 +1744,14 @@
         }
         if (dustVar) {
           const rv = dustVar[i];
-          const bright = bgLight ? (0.58 + 0.42 * rv) : (0.34 + 1.20 * rv);
+          const bright = bgLight ? (0.64 + 0.36 * rv) : (isImgCloud ? (0.90 + 0.20 * rv) : (0.34 + 1.20 * rv));
           out[o] = clamp01(out[o] * bright);
           out[o + 1] = clamp01(out[o + 1] * bright);
           out[o + 2] = clamp01(out[o + 2] * bright);
         }
         // studio key gradient: upper-left mass reads brighter, lower-right falls into shadow
-        if (state.palette === 'obsidian' && !bgLight && cloud.positions) {
+        // (v1.3: uploaded-image clouds already carry true normal-based lambert tone → skip the 2D gradient)
+        if (state.palette === 'obsidian' && !bgLight && cloud.positions && (!cloud.meta || cloud.meta.kind !== 'image')) {
           const x = cloud.positions[o], y = cloud.positions[o + 1];
           const key = clamp01(0.50 + 0.42 * (y * 0.72 - x * 0.48));
           const ao = 0.48 + 0.80 * key;
@@ -1660,6 +1939,7 @@
         mode: this.cloud && this.cloud.meta ? this.cloud.meta.mode : '—',
         cell: this.cloud && this.cloud.meta && this.cloud.meta.cellSize ? this.cloud.meta.cellSize : null,
         grid: this.cloud && this.cloud.meta && this.cloud.meta.grid ? this.cloud.meta.grid : null,
+        meta: this.cloud && this.cloud.meta ? this.cloud.meta : null,
         tris: this.source && this.source.tris ? this.source.tris : null,
         direction: st ? st.direction : 'obsidian'
       };
@@ -1950,7 +2230,7 @@
       const safeName = (this.source ? this.source.name : 'stipple').replace(/[^\x20-\x7E]/g, '_');
       const header = 'ply\n' +
         'format binary_little_endian 1.0\n' +
-        'comment STIPPLE v1.2.3 - Dot & Particle 3D Studio\n' +
+        'comment STIPPLE v1.3 - Dot & Particle 3D Studio\n' +
         'comment source ' + safeName + '\n' +
         'comment points ' + total + ' (exported ' + count + ', drift dispersion included)\n' +
         'comment units unit-normalized, Y-up, max bounding dimension = 2.0\n' +

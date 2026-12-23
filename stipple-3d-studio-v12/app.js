@@ -1,7 +1,8 @@
 /* ══════════════════════════════════════════════════════════════════════
-   STIPPLE — Dot & Particle 3D Studio · v1.2.3
+   STIPPLE — Dot & Particle 3D Studio · v1.3
    app.js — state, art directions, presets, UI wiring, file input, export,
-   Flow Motion controls (gravity wells · organic clumping), Local 2.5D Relief ↔ AI 3D (API) source modes
+   Flow Motion controls (gravity wells · organic clumping), Local Relief ↔ AI 3D (API) source modes,
+   v1.3 smart auto-UX on image upload + lazy Depth Anything V2 AI depth + volume shell
    ══════════════════════════════════════════════════════════════════════ */
 (function () {
   'use strict';
@@ -41,7 +42,7 @@
         key: 1, rim: 1.7, ambient: 0.75, bg: '#070709', transparent: false,
         backdrop: true, focal: true,
         bloom: { on: true, strength: 0.34, threshold: 0.80, radius: 0.52 },
-        autoRotate: true, imgDepth: 0.8, imgCutout: 'off',
+        autoRotate: true, imgDepth: 0.8, imgCutout: 'off', imgVolume: true, imgAiDepth: true,
         flow: true, flowSpeed: 0.28, flowAmp: 0.26, flowFreq: 0.42, flowBreath: true, cursorField: 'swirl',
         wellAmt: 0.78, clump: 0.66
       },
@@ -72,7 +73,7 @@
         key: 1, rim: 1, ambient: 1, bg: '#f3f1ec', transparent: false,
         backdrop: false, focal: false,
         bloom: { on: false, strength: 0.25, threshold: 0.7, radius: 0.5 },
-        autoRotate: false, imgDepth: 0.8, imgCutout: 'off',
+        autoRotate: false, imgDepth: 0.8, imgCutout: 'off', imgVolume: true, imgAiDepth: true,
         flow: true, flowSpeed: 0.30, flowAmp: 0.22, flowFreq: 0.52, flowBreath: true, cursorField: 'swirl',
         wellAmt: 0.64, clump: 0.52
       },
@@ -103,7 +104,7 @@
         key: 1, rim: 1, ambient: 1, bg: '#080d18', transparent: false,
         backdrop: false, focal: false,
         bloom: { on: true, strength: 0.60, threshold: 0.34, radius: 0.62 },
-        autoRotate: true, imgDepth: 0.8, imgCutout: 'off',
+        autoRotate: true, imgDepth: 0.8, imgCutout: 'off', imgVolume: true, imgAiDepth: true,
         flow: true, flowSpeed: 0.34, flowAmp: 0.30, flowFreq: 0.46, flowBreath: true, cursorField: 'swirl',
         wellAmt: 0.72, clump: 0.60
       },
@@ -250,6 +251,9 @@
     $('#scatterVal').textContent = state.scatter.toFixed(2);
     $('#imgDepth').value = Math.round(state.imgDepth * 100);
     $('#imgDepthVal').textContent = state.imgDepth.toFixed(2);
+    // v1.3 — AI depth + volume shell toggles
+    $('#aiDepthTgl').checked = state.imgAiDepth !== false;
+    $('#volShellTgl').checked = state.imgVolume !== false;
 
     /* v1.2 — Flow Motion */
     $('#flowTgl').checked = state.flow !== false;
@@ -335,7 +339,10 @@
     $('#roSource').textContent = st.source || '—';
     let mode = 'SURFACE';
     if (st.mode === 'voxel') mode = st.grid ? 'VOXEL ' + st.grid.join('×') : 'VOXEL GRID';
-    else if (st.sourceKind === 'image') mode = 'RELIEF';
+    else if (st.sourceKind === 'image') {
+      const im = st.meta && st.meta.kind === 'image' ? st.meta : null;
+      mode = 'RELIEF' + (im ? (im.depthSource === 'ai' ? ' · AI DEPTH' : ' · LUMA') + (im.volume ? ' + VOL' : '') : '');
+    }
     $('#roMode').textContent = mode;
     $('#srcMeta').textContent = st.sourceKind === 'sample' ? 'SAMPLE' : (st.sourceKind === '3d' ? '3D FILE' : 'IMAGE');
 
@@ -490,19 +497,122 @@
     $('#aiOpts').hidden = mode !== 'ai3d';
     $('#reliefNote').hidden = mode !== 'relief';
     $('#aiNote').hidden = mode !== 'ai3d';
-    $('#imgModeMeta').textContent = mode === 'relief' ? 'OFFLINE · 2.5D' : 'API · 360°';
+    $('#imgModeMeta').textContent = mode === 'relief' ? 'LOCAL · AI DEPTH' : 'API · 360°';
     $('#imgModeMeta').classList.toggle('is-api', mode === 'ai3d');
     // returning from an AI-generated model to the local relief of the same image
     if (mode === 'relief' && currentImage && engine.source && engine.source.kind !== 'image') {
       engine.setSourceImage(currentImage.img, currentImage.name);
+      if (currentImage.depth) engine.setSourceDepth(currentImage.depth);
       customSource = { kind: 'image', name: currentImage.name };
       state.mode = 'surface';
       state.colorMode = 'original';
       state.palette = state.direction === 'alabaster' ? 'graphite' : (state.direction === 'twilight' ? 'twilight' : 'obsidian');
       clearActivePreset();
       applyNow(); syncControls();
+      if (!currentImage.depth) requestAiDepth(currentImage);
     }
     if (window.StippleAI3D) window.StippleAI3D.onModeChange(mode);
+  }
+
+  /* ═══════════════════════ v1.3 — smart auto-UX on image upload ══════════
+     · border colour → automatic BLACK BG / WHITE BG cutout
+     · focal glowing orbs off (never cover the subject's face)
+     · clean dense POINT form, crisp dots, natural colour, calm flow
+     · volume shell + lazy AI depth ON                                          */
+  function detectBorderTone(img) {
+    const W = img.width, H = img.height, data = img.data;
+    const b = Math.max(2, Math.round(Math.min(W, H) * 0.02));
+    let sum = 0, sat = 0, alpha = 0, n = 0;
+    function add(x, y) {
+      const o = (y * W + x) * 4;
+      const r = data[o] / 255, g = data[o + 1] / 255, bl = data[o + 2] / 255;
+      sum += 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+      sat += Math.max(r, g, bl) - Math.min(r, g, bl);
+      alpha += data[o + 3] / 255;
+      n++;
+    }
+    for (let y = 0; y < b; y++) for (let x = 0; x < W; x++) { add(x, y); add(x, H - 1 - y); }
+    for (let x = 0; x < b; x++) for (let y = b; y < H - b; y++) { add(x, y); add(W - 1 - x, y); }
+    const luma = sum / Math.max(1, n), saturation = sat / Math.max(1, n), meanAlpha = alpha / Math.max(1, n);
+    if (meanAlpha < 0.5) return { cutout: 'off', luma: luma, saturation: saturation };  // transparent PNG — alpha cuts it out
+    if (luma < 0.22) return { cutout: 'black', luma: luma, saturation: saturation };
+    if (luma > 0.78 && saturation < 0.14) return { cutout: 'white', luma: luma, saturation: saturation };
+    return { cutout: 'off', luma: luma, saturation: saturation };
+  }
+
+  function applyImageAutoUX(img) {
+    const bd = detectBorderTone(img);
+    state.imgCutout = bd.cutout;          // dark studio BG → Black BG · light paper BG → White BG
+    state.focal = false;                  // no glowing orb over the subject
+    state.shape = 'point';                // crisp dense dots
+    state.mode = 'surface';
+    state.density = 100;
+    state.size = 1.5;
+    state.drift = 0;
+    state.scatter = 0;
+    state.colorMode = 'original';
+    state.palette = state.direction === 'alabaster' ? 'graphite' : (state.direction === 'twilight' ? 'twilight' : 'obsidian');
+    state.imgDepth = 0.8;
+    state.imgVolume = true;               // rounded back shell ON for uploads
+    state.imgAiDepth = true;              // lazy Depth Anything V2 ON (online)
+    state.flow = true;                    // keep the form readable while it still breathes
+    state.flowAmp = 0.14;
+    state.wellAmt = 0.38;
+    const cm = $('#cutMeta');
+    if (cm) cm.textContent = 'AUTO · ' + bd.cutout.toUpperCase();
+    return bd;
+  }
+
+  /* ═══════════════════════ v1.3 — lazy AI depth orchestration ════════════ */
+  function setDepthStatus(phase, txt, pct) {
+    const box = $('#depthStatus');
+    if (box) box.setAttribute('data-state', phase);
+    const t = $('#depthStatusTxt');
+    if (t && txt) t.textContent = txt;
+    const bar = $('#depthBar');
+    if (bar) bar.hidden = (pct == null);
+    const fill = $('#depthBarFill');
+    if (fill && pct != null) fill.style.width = Math.max(0, Math.min(100, pct)) + '%';
+    const meta = $('#depthModeMeta');
+    if (meta) meta.textContent = ({ idle: 'LAZY', loading: 'LOADING', running: 'RUNNING', ready: 'AI · READY', fallback: 'FALLBACK', off: 'LUMINANCE' }[phase]) || '';
+  }
+
+  function aiDepthAvailable() { return !!(window.StippleDepth && typeof window.StippleDepth.estimate === 'function'); }
+
+  function requestAiDepth(entry) {
+    if (!entry || !aiDepthAvailable()) return;
+    if (state.imgAiDepth === false) {
+      setDepthStatus('off', 'Fast offline depth · luminance + SDF dome + back shell', null);
+      return;
+    }
+    if (entry.depth) {
+      engine.setSourceDepth(entry.depth);
+      applyNow();
+      setDepthStatus('ready', 'AI depth ready · Depth Anything V2 · ' + entry.depth.ms + ' ms', null);
+      return;
+    }
+    setDepthStatus('loading', 'Loading Depth Anything V2 · q8 ONNX (' + ((window.StippleDepth && window.StippleDepth.DTYPE) || 'q8') + ')…', 0);
+    window.StippleDepth.estimate(entry.img, function (p) {
+      if (currentImage !== entry) return;
+      if (p.phase === 'loading') setDepthStatus('loading', 'Loading Depth Anything V2 weights · ' + p.pct + '%', p.pct);
+      else if (p.phase === 'running') setDepthStatus('running', 'Running AI depth in-browser (WASM · CPU)…', null);
+    }).then(function (res) {
+      if (currentImage !== entry) return;   // a newer upload superseded this one
+      entry.depth = res;
+      entry.depthFailed = false;
+      engine.setSourceDepth(res);
+      applyNow();
+      setDepthStatus('ready', 'AI depth ready · Depth Anything V2 · ' + res.ms + ' ms · depth ' + res.min.toFixed(2) + '–' + res.max.toFixed(2), null);
+      toast('AI depth applied — Depth Anything V2 (' + res.ms + ' ms)');
+    }).catch(function (err) {
+      if (currentImage !== entry) return;
+      entry.depthFailed = true;
+      entry.depthError = String((err && err.message) || err);
+      // the luminance + SDF dome + back-shell volume is already on screen — keep it
+      setDepthStatus('fallback', 'AI depth unavailable — offline fallback: luminance + dome + back shell', null);
+      console.warn('[STIPPLE] AI depth fallback:', entry.depthError);
+      toast('AI depth unavailable — using luminance + dome + back shell', true);
+    });
   }
 
   /* parse a generated / downloaded .glb buffer straight into the dot engine */
@@ -572,18 +682,18 @@
     try {
       if (['png', 'jpg', 'jpeg', 'webp'].indexOf(ext) !== -1) {
         const img = await loadImageFile(file);
-        currentImage = { img: img, file: file, name: file.name };
+        const entry = { img: img, file: file, name: file.name, depth: null, depthFailed: false };
+        currentImage = entry;
+        const bd = applyImageAutoUX(img);           // v1.3 smart auto-UX (cutout · POINT · no focal orb · volume ON)
         engine.setSourceImage(img, file.name);
         customSource = { kind: 'image', name: file.name };
-        state.mode = 'surface';
-        state.colorMode = 'original';
-        state.palette = state.direction === 'alabaster' ? 'graphite' : (state.direction === 'twilight' ? 'twilight' : 'obsidian');
-        if (state.shape === 'point') state.shape = 'sphere';
         clearActivePreset();
         if (window.StippleAI3D) window.StippleAI3D.setImage(currentImage);
         if (imageMode !== 'ai3d') setImageMode('relief');
         applyNow(); syncControls();
-        toast('Image loaded — 2.5D relief built · switch to AI 3D (API) for a 360° mesh');
+        toast('Image loaded — auto ' + (bd.cutout === 'off' ? 'relief' : bd.cutout.toUpperCase() + ' BG cutout') + ' · POINT · back shell ON · AI depth loading…');
+        if (imageMode !== 'ai3d') requestAiDepth(entry);
+        else setDepthStatus('idle', 'AI depth loads when you open Local Relief', null);
       } else if (ext === 'glb' || ext === 'gltf' || ext === 'obj') {
         let geoms = [];
         if (ext === 'obj') {
@@ -734,6 +844,26 @@
       const b = e.target.closest('button'); if (!b) return;
       const m = b.getAttribute('data-imgmode');
       if (m !== imageMode) setImageMode(m);
+    });
+
+    /* v1.3 — AI depth + volume shell toggles */
+    $('#aiDepthTgl').addEventListener('change', function (e) {
+      state.imgAiDepth = e.target.checked;
+      clearActivePreset();
+      if (state.imgAiDepth) {
+        if (currentImage) requestAiDepth(currentImage);
+        else setDepthStatus('idle', 'AI depth loads on image upload · 0 network until then', null);
+      } else {
+        engine.setSourceDepth(null);   // cached depth map stays on currentImage
+        applyNow();
+        setDepthStatus('off', 'Fast offline depth · luminance + SDF dome + back shell', null);
+      }
+    });
+    $('#volShellTgl').addEventListener('change', function (e) {
+      state.imgVolume = e.target.checked;
+      clearActivePreset();
+      syncControls();
+      applyNow();
     });
 
     /* v1.2 — Flow Motion controls */

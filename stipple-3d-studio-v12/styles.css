@@ -1,5 +1,5 @@
 /* ══════════════════════════════════════════════════════════════════════
-   STIPPLE — Dot & Particle 3D Studio · v1.1
+   STIPPLE — Dot & Particle 3D Studio · v1.3
    styles.css — three art directions:
      A · Obsidian Dust       — deep studio black, micro-shard & dust, silver HUD
      B · Laboratory Alabaster — warm paper, carbon ink, drafting grid
@@ -635,3 +635,24 @@ input[type=color]::-webkit-color-swatch { border: 0; border-radius: 0; }
 @media (prefers-reduced-motion: reduce) {
   * { transition-duration: 0.001s !important; }
 }
+
+/* ── v1.3 · depth & volume controls ── */
+.sub-gap { margin-top: 14px; }
+.img-opts .toggle { margin-top: 6px; }
+.depth-status {
+  display: grid; grid-template-columns: 6px 1fr; column-gap: 6px; row-gap: 5px; align-items: start;
+  margin: 6px 0 9px; padding: 6px 7px; border: 1px solid var(--line);
+}
+.ds-dot { width: 5px; height: 5px; margin-top: 3px; background: var(--ink-3); }
+.ds-t { font-family: var(--f-mono); font-size: 8px; line-height: 1.5; letter-spacing: .02em; color: var(--ink-2); word-break: break-word; }
+.ds-bar { grid-column: 1 / -1; height: 2px; background: var(--line); overflow: hidden; }
+.ds-bar[hidden] { display: none; }
+.ds-bar i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .18s linear; }
+.depth-status[data-state="loading"] .ds-dot,
+.depth-status[data-state="running"] .ds-dot { background: var(--accent); animation: dsPulse 1s steps(2) infinite; }
+.depth-status[data-state="ready"] .ds-dot { background: var(--accent); }
+.depth-status[data-state="fallback"] .ds-dot { background: var(--accent-2); }
+.depth-status[data-state="off"] .ds-dot { background: var(--ink-2); }
+@keyframes dsPulse { 0% { opacity: 1; } 50% { opacity: .25; } 100% { opacity: 1; } }
+.mode-note-tight { margin-top: 5px; }
+

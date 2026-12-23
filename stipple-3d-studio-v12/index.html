@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
-<title>STIPPLE — Dot &amp; Particle 3D Studio · v1.2.3</title>
-<meta name="description" content="STIPPLE v1.2.3 — a browser-only dot & particle 3D studio. Opens on A · Micro Dust: an obsidian powder sculpture with a smooth rounded vortex eye, non-uniform organic clumping, domain-warped Gaussian gravity wells that breathe, swirl and dissolve with zero hard edges, and silky form-preserving Flow Motion. Drop a .glb/.obj or an image (local 2.5D relief, or true 360° AI 3D with your own Tripo / Meshy key), restyle three directions and export GLB, PLY or high-res PNG. No install, no account, zero network by default.">
+<title>STIPPLE — Dot &amp; Particle 3D Studio · v1.3</title>
+<meta name="description" content="STIPPLE v1.3 — a browser-only dot & particle 3D studio. Opens on A · Micro Dust: an obsidian powder sculpture with a smooth rounded vortex eye, non-uniform organic clumping, domain-warped Gaussian gravity wells that breathe, swirl and dissolve with zero hard edges, and silky form-preserving Flow Motion. Drop a .glb/.obj or an image — v1.3 adds lazy in-browser AI depth (Depth Anything V2), SDF silhouette inflation, a rounded back-shell volume and smart auto-UX on upload (or true 360° AI 3D with your own Tripo / Meshy key). Restyle three directions and export GLB, PLY or high-res PNG. No install, no account, zero network on load.">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="assets/fonts.css">
 <link rel="stylesheet" href="styles.css">
@@ -20,7 +20,7 @@
         <circle cx="4.6" cy="17.2" r="1.25"/><circle cx="9.4" cy="10.4" r="2.15"/><circle cx="14.3" cy="14.6" r="1.55"/><circle cx="19.0" cy="6.4" r="1.05"/><circle cx="17.6" cy="18.2" r="0.85"/>
       </svg>
       <span class="brand-word">STIPPLE</span>
-      <span class="brand-ver">V1.2.3</span>
+      <span class="brand-ver">V1.3</span>
     </div>
 
     <nav class="dirs" id="dirTabs" aria-label="Art direction">
@@ -94,22 +94,40 @@
         <div class="img-mode">
           <div class="sub-h"><span class="sub-t">Image → 3D</span><span class="sub-r" id="imgModeMeta">OFFLINE · 2.5D</span></div>
           <div class="seg seg-2" id="imgModeSeg" role="group" aria-label="Image to 3D mode">
-            <button type="button" data-imgmode="relief" class="is-on" aria-pressed="true" title="Instant · 100% offline · depth-mapped front relief">Local 2.5D Relief</button>
+            <button type="button" data-imgmode="relief" class="is-on" aria-pressed="true" title="Offline baseline + lazy in-browser AI depth · SDF dome · rounded volume shell">Local Relief · AI</button>
             <button type="button" data-imgmode="ai3d" aria-pressed="false" title="True 360° mesh via Tripo / Meshy with your own API key">AI 3D · 360° (API)</button>
           </div>
-          <p class="mode-note" id="reliefNote">Instant &amp; offline. Luminance becomes depth — a front-facing relief, <b>not</b> a true 360° volume.</p>
+          <p class="mode-note" id="reliefNote">Instant offline baseline, then in-browser AI depth (Depth Anything V2) on upload + silhouette inflation + a rounded back shell — an estimated 3D volume, <b>not</b> reconstructed unseen details.</p>
 
           <div class="img-opts" id="imgOpts">
             <label class="slider-row" for="imgDepth">
               <span class="sl-h"><span class="sl-n">Relief depth</span><output class="sl-v" id="imgDepthVal" for="imgDepth">0.80</output></span>
               <input type="range" id="imgDepth" min="10" max="140" step="1" value="80">
             </label>
-            <div class="sub-h"><span class="sub-t">Cutout</span></div>
+            <div class="sub-h"><span class="sub-t">Cutout</span><span class="sub-r" id="cutMeta">AUTO</span></div>
             <div class="seg seg-3" id="cutSeg" role="group" aria-label="Cutout">
               <button data-cut="off" class="is-on" aria-pressed="true">Off</button>
               <button data-cut="white" aria-pressed="false">White BG</button>
               <button data-cut="black" aria-pressed="false">Black BG</button>
             </div>
+
+            <div class="sub-h sub-gap"><span class="sub-t">Depth &amp; volume</span><span class="sub-r" id="depthModeMeta">LAZY</span></div>
+            <label class="toggle" for="aiDepthTgl">
+              <span class="tg-t">AI depth · Depth Anything V2</span>
+              <input type="checkbox" id="aiDepthTgl" checked>
+              <span class="tgl" aria-hidden="true"></span>
+            </label>
+            <div class="depth-status" id="depthStatus" data-state="idle" aria-live="polite">
+              <span class="ds-dot" aria-hidden="true"></span>
+              <span class="ds-t" id="depthStatusTxt">Loads on image upload · 0 network until then</span>
+              <div class="ds-bar" id="depthBar" hidden><i id="depthBarFill"></i></div>
+            </div>
+            <label class="toggle" for="volShellTgl">
+              <span class="tg-t">Volume shell · rounded back</span>
+              <input type="checkbox" id="volShellTgl" checked>
+              <span class="tgl" aria-hidden="true"></span>
+            </label>
+            <p class="mode-note mode-note-tight" id="volNote">AI depth + rounded back shell (estimated 3D volume, not reconstructed unseen details).</p>
           </div>
 
           <div class="ai-opts" id="aiOpts" hidden>
@@ -435,6 +453,7 @@
 <script src="samples.js"></script>
 <script src="engine.js"></script>
 <script src="ai3d.js"></script>
+<script src="depth.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

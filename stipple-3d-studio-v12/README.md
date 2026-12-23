@@ -1,12 +1,12 @@
 # STIPPLE — Dot & Particle 3D Studio
 
-**v1.2.3 · Rounded ObsidianCloud Vortex Eye** (on top of v1.2.2 Smooth Continuous Gaussian + Domain-Warped Gravity Wells, v1.2.1 Organic Clumping, v1.2 Flow Motion + AI 3D Bridge) — A browser-only studio that turns a 3D model or a single image into a 360° shard / dust / dot / voxel sculpture you can restyle live and export as GLB, PLY or high-res PNG.
+**v1.3 · AI Depth + Rounded Volume Shell** (on top of v1.2.3 Rounded ObsidianCloud Vortex Eye, v1.2.2 Smooth Continuous Gaussian + Domain-Warped Gravity Wells, v1.2.1 Organic Clumping, v1.2 Flow Motion + AI 3D Bridge) — A browser-only studio that turns a 3D model or a single image into a 360° shard / dust / dot / voxel sculpture you can restyle live and export as GLB, PLY or high-res PNG. Upload an image and v1.3 adds **lazy in-browser AI depth (Depth Anything V2)**, **SDF silhouette inflation**, a **rounded back-shell volume** and **smart auto-UX** — an estimated 3D volume, honestly labelled as such.
 
 Opens on **A · Micro Dust** — an obsidian vortex cloud of ~84,000 ultra-fine dust grains that now forms **non-uniform pockets and airy voids** and drifts under **soft domain-warped Gaussian gravity wells** (4 slow wells that breathe in, curl the dust into organic curved ribbons, dissolve to zero and re-spawn elsewhere) inside the form-preserving **Flow Motion** field, with a glowing focal orb and a soft studio backdrop. Every other mode (**SHARD**, SPHERE, CUBE, DISK, POINT) and both other directions (**B · Laboratory Alabaster**, **C · Twilight Signal**) are one click away.
 
-**Live previews:** v1.2.3 preview → https://tlarbqor548-hue.github.io/verper-demo/stipple-3d-studio-v12/ · v1.1 live demo → https://tlarbqor548-hue.github.io/verper-demo/stipple-3d-studio/
+**Live previews:** v1.3 preview → https://tlarbqor548-hue.github.io/verper-demo/stipple-3d-studio-v12/ · v1.1 live demo → https://tlarbqor548-hue.github.io/verper-demo/stipple-3d-studio/
 
-100% local by default. No install, no account, no build step, **zero network requests on load** — open `index.html` and it runs (double-click the file, or serve the folder from any static server). The only time STIPPLE touches the network is when *you* type your own Tripo / Meshy API key and press **Generate 360° 3D Model**.
+100% local by default. No install, no account, no build step, **zero network requests on load** — open `index.html` and it runs (double-click the file, or serve the folder from any static server). The only times STIPPLE touches the network are ones you start: typing your own Tripo / Meshy API key and pressing **Generate 360° 3D Model**, or uploading an image with **AI depth** enabled (it lazy-loads Depth Anything V2 from jsDelivr / Hugging Face; toggle it off or stay offline and the local fallback is used).
 
 ---
 
@@ -17,13 +17,39 @@ Opens on **A · Micro Dust** — an obsidian vortex cloud of ~84,000 ultra-fine 
 3. The studio opens on **A · Micro Dust** with **Flow Motion ON**. Pick another preset, one of the five built-in procedural samples, or drop in your own file:
    - **3D files** — `.glb`, `.gltf`, `.obj` → sampled on the surface or voxelised into a solid dot grid.
    - **Images** — `.png`, `.jpg`, `.webp` → **two honest modes** in `01 SOURCE`:
-     - **Local 2.5D Relief** (default, instant, 100% offline) — luminance becomes depth, producing a front-facing 2.5D relief. It is **not** a true 360° volume, and the UI says so.
+     - **Local Relief · AI** (default) — instant offline baseline (luminance + SDF silhouette dome + rounded back shell), then **lazy in-browser AI depth (Depth Anything V2)** refines the relief on the same upload. The result is an **estimated 3D volume** (front depth + rounded back shell), **not** reconstructed unseen details — the UI says so.
      - **AI 3D · 360° (API)** — real Tripo 3D / Meshy reconstruction using your own API key (provider credits apply). See the AI section below.
 4. Choose one of the three art directions (A / B / C) or one of the 4 one-click looks in each.
 5. Tune **06 · Flow Motion** (speed, amplitude, turbulence, breathing, **gravity wells**, **organic clumping**, cursor field).
 6. Export **GLB** (merged particle mesh for Blender / C4D), **PLY** (binary RGB point cloud) or **PNG** (1× / 2× / 3×, optional transparent alpha).
 
 No file you open ever leaves your device unless you personally press *Generate* in the AI 3D tab with your own key — the studio has no server and makes zero background requests.
+
+---
+
+## What's new in v1.3
+
+### 1) Image → 3D: lazy AI depth + SDF silhouette inflation + rounded back shell
+- **Depth Anything V2 Small, in-browser** (`depth.js`): ONNX `onnx-community/depth-anything-v2-small`, quantized **q8** (`onnx/model_quantized.onnx`, 27,259,300 bytes) on CPU **WASM (SIMD)** via Transformers.js **3.8.1**. **Zero network on page open** — the library + weights are fetched *only* when an image is uploaded with **AI depth** enabled (default ON). The status box shows `Loading Depth Anything V2 weights · n%` (27 MB download, browser-cached) → `Running AI depth in-browser (WASM · CPU)…` → `AI depth ready · Depth Anything V2 · <ms> · depth <min>–<max>`. If the CDN / WASM / network fails, `FALLBACK` is shown and the offline luminance + dome + back shell stays on screen — `file://` is never blocked.
+- **Depth normalization**: predicted depth (larger = closer) is bilinearly resampled to the dot grid, **p2–p98 normalized inside the foreground mask**, then mask-aware Gaussian smoothed (σ 1.15 cells × 2 passes) so there are no stair-step spikes.
+- **2D Euclidean distance transform** (Felzenszwalb & Huttenlocher, O(N)) inside the foreground mask → edge distance `de = max(0, d − 0.5)`, `dn = de / max(de)` (0 at the contour → 1 deep inside). **SDF dome** `dome = sqrt(1 − (1 − dn)²)` — vertical tangent at the rim → a rounded, carved edge instead of a flat cliff. Rim falloff `rim = smoothstep(dn / 0.16)`.
+- **Height blend** (`engine.js → sampleImage`): `zF = K·depth·(0.68·src·rim + 0.32·dome)`, `K = 0.90`, `depth` = the Relief depth slider (0.10–1.40). `src` = normalized AI depth, or luminance when AI depth is off/offline.
+- **Volume Shell (default ON for uploads)**: a rounded back shell `zB = −K·depth·0.58·dome^1.15` on the same xy grid, inset 1 cell from the contour, meeting the front at the rim (front+back = one closed volume). z is shifted by `−K·depth·(1 − 0.58)/2` so the volume is centred on z = 0. Back dots are darker & cooler (×0.34 / 0.38 / 0.46, weight ×0.30).
+- **Normal-based lambert tone**: front normals from ±2-cell height differences; key light `(-0.30, 0.42, 0.86)` (upper-left-front) → `tone = 0.26 + 1.80·max(0, N·L)^1.45`. Image clouds skip the obsidian silver lift, the 2D studio gradient and the halo grains so the depth shading survives.
+- **Foreground mask**: border-connected colour key (flood fill from the image border — interior dark shadows stay in the subject) + alpha. Cutout thresholds unchanged (black luma < 0.10 · white luma > 0.88 & saturation < 0.16).
+- **Honest UI note**: `AI depth + rounded back shell (estimated 3D volume, not reconstructed unseen details).`
+
+### 2) Smart auto-UX on image upload
+- **Border tone → cutout**: outer 2 % ring mean luma/saturation → dark `< 0.22` ⇒ **Black BG**, light `> 0.78` & saturation `< 0.14` ⇒ **White BG**, transparent border ⇒ **Off** (label `AUTO · BLACK / WHITE / OFF`).
+- **Focal orb OFF** (glowing orbs never cover the subject).
+- **POINT** form, Density **100**, Particle size **1.5×**, Drift 0, Scatter 0, Colour **Original**, Relief depth 0.80, **Volume Shell ON**, **AI depth ON**, Flow ON with a calmer amplitude 0.14 / gravity wells 0.38 so the form stays readable.
+- **Finer image grid**: 56 → 300 cols on the long side at density 100 (225 × 300 for the 3:4 marble bust = 29,295 front + 29,295 back = **58,590 dots**).
+- ObsidianCloud (**84,515** dots on default A/Micro Dust), v1.2.2 gravity wells, v1.2.3 vortex eye and every sample/preset are untouched.
+
+### 3) UI
+- Image tab **`Local Relief · AI`**; new `DEPTH & VOLUME` block: `AI depth · Depth Anything V2` toggle + status/progress box, `Volume shell · rounded back` toggle, honest note.
+- Readout: `RELIEF · AI DEPTH + VOL` (or `RELIEF · LUMA + VOL`).
+- Version → **V1.3** (title, badge, headers, PLY header).
 
 ---
 
@@ -150,6 +176,8 @@ stipple-3d-studio/
 │                           focal orb, bloom, export, and the v1.2/v1.2.1/v1.2.2 GPU Flow Motion field + domain-warped Gaussian gravity wells
 ├─ ai3d.js                  v1.2 AI 3D · 360° bridge — Tripo v3/v2 + Meshy v2/v1 REST flows, BYO key,
 │                           opt-in localStorage, proxy routing, error mapping, labelled mock path
+├─ depth.js                 v1.3 lazy in-browser AI depth — Depth Anything V2 Small (ONNX q8 / WASM,
+│                           Transformers.js from jsDelivr), progress + diagnostics, nothing on page load
 ├─ samples.js               5 procedural sample models (no external assets)
 ├─ tools/
 │  ├─ cors-proxy.py         tiny local CORS proxy (Python 3, stdlib only)
@@ -350,4 +378,4 @@ Any current WebGL-capable browser. Desktop Chrome/Edge/Safari/Firefox recommende
 
 See `LICENSE.txt` — personal and commercial projects are allowed (including client work and selling the images, models and point clouds you export); reselling or redistributing the studio source itself is not.
 
-STIPPLE v1.2.3 · 2026 · built for designers, 3D artists and creative coders.
+STIPPLE v1.3 · 2026 · built for designers, 3D artists and creative coders.
